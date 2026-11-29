@@ -145,7 +145,7 @@ $('teambar-fol').addEventListener('click', () => { if (!team) return; peek = tea
 // ---------- Live ----------
 const currentMatches = () => (view === 'fav' ? (teamData() || {}).matches || []
   : view === 'team' ? mergeMatches(teams.follow.map((t) => (teamData(t) || {}).matches || []))
-  : view === 'matches' ? L(league).league || [] : []);
+  : view === 'matches' || view === 'table' ? L(league).league || [] : []);   // Tabell följer också pågående matcher (live-tabell)
 function scheduleLive() {
   clearTimeout(liveTimer);
   const live = currentMatches().filter((m) => m.state === 'in');

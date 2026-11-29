@@ -116,14 +116,14 @@ T.test('Tabell: hela tabellen med zoner', async () => {
   tab('table');
   await settle();
   T.eq(location.hash, '#table');
-  T.eq(T.$('#table-title').textContent, 'Premier League');
+  T.ok(/^Premier League( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
   T.eq(tableRows().length, 20);
   T.ok(tableRows()[0].classList.contains('zone-cl') && tableRows()[19].classList.contains('zone-rel'), 'zoner');
 });
 T.test('ligaväljare: LaLiga sparas och visas på båda flikarna', async () => {
   pickLeague('esp.1');
   await settle();
-  T.eq(T.$('#table-title').textContent, 'LaLiga');
+  T.ok(/^LaLiga( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
   T.eq(localStorage.getItem('fns.league.v1'), '"esp.1"');
   T.eq([...document.querySelectorAll('[data-league="esp.1"]')].map((b) => b.getAttribute('aria-pressed')), ['true', 'true']);
   tab('matches');

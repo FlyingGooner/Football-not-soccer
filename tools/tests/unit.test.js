@@ -208,3 +208,15 @@ T.test('lagtema: andra färgen blir understrykning bara när den syns, skräp av
   T.eq(teamTheme('#ef0107', 'x;y').stripeLight, null);
   T.eq(teamTheme('#034694', '#034694').stripeLight, null);   // samma färg → ingen linje
 });
+
+T.test('live-tabell: pågående match räknas in och tabellen sorteras om', () => {
+  const rows = [{ id: 'a', name: 'A', rank: 1, played: 10, w: 8, d: 1, l: 1, gd: 10, pts: 25 }, { id: 'b', name: 'B', rank: 2, played: 10, w: 7, d: 2, l: 1, gd: 12, pts: 23 }, { id: 'c', name: 'C', rank: 3, played: 10, w: 1, d: 0, l: 9, gd: -20, pts: 3 }];
+  const m = { state: 'in', home: { id: 'c' }, away: { id: 'a' }, homeScore: 2, awayScore: 0 };
+  const m2 = { state: 'in', home: { id: 'b' }, away: { id: 'x' }, homeScore: 1, awayScore: 0 };   // motståndaren finns inte i tabellen → räknas inte
+  const t = liveTable(rows, [m, m2, { state: 'post', home: { id: 'b' }, away: { id: 'c' }, homeScore: 5, awayScore: 0 }]);
+  T.eq(t.map((r) => [r.id, r.rank, r.pts, r.played, r.gd, !!r.live]), [['a', 1, 25, 11, 8, true], ['b', 2, 23, 10, 12, false], ['c', 3, 6, 11, -18, true]]);
+  const t2 = liveTable(rows, [{ state: 'in', home: { id: 'b' }, away: { id: 'a' }, homeScore: 3, awayScore: 0 }]);
+  T.eq(t2.map((r) => [r.id, r.rank, r.pts, r.was]), [['b', 1, 26, 2], ['a', 2, 25, 1], ['c', 3, 3, 3]]);
+  T.eq(rows[0].pts, 25, 'indata oförändrad');
+  T.eq(liveTable(rows, []), rows, 'inga pågående matcher → samma tabell');
+});

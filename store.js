@@ -332,6 +332,33 @@ function parseStandings(data) {
     return rows;
   });
 }
+// Live-tabell (2026-11-29): ESPN:s tabell uppdateras först efter slutsignal. Pågående matcher (state 'in') läggs till här:
+// spelade +1, målskillnad, 3/1/0 poäng. Sorteras om på poäng, målskillnad och sedan ESPN:s ordning. Rader med pågående match får live = true.
+// Gruppspel (rader med group) sorteras inom gruppen. Ändrar aldrig indata.
+function liveTable(rows, matches) {
+  if (!Array.isArray(rows) || !rows.length) return rows;
+  const live = (matches || []).filter((m) => m && m.state === 'in' && Number.isInteger(m.homeScore) && Number.isInteger(m.awayScore));
+  if (!live.length) return rows;
+  const out = rows.map((r) => ({ ...r })), byId = new Map(out.map((r) => [r.id, r]));
+  let any = false;
+  for (const m of live) {
+    const h = byId.get(m.home && m.home.id), a = byId.get(m.away && m.away.id);
+    if (!h || !a || (h.group || null) !== (a.group || null)) continue;
+    any = true;
+    const add = (r, gf, ga) => {
+      r.live = true; r.played = (r.played ?? 0) + 1; r.gd = (r.gd ?? 0) + gf - ga;
+      if (gf > ga) { r.w = (r.w ?? 0) + 1; r.pts = (r.pts ?? 0) + 3; } else if (gf === ga) { r.d = (r.d ?? 0) + 1; r.pts = (r.pts ?? 0) + 1; } else r.l = (r.l ?? 0) + 1;
+    };
+    add(h, m.homeScore, m.awayScore); add(a, m.awayScore, m.homeScore);
+  }
+  if (!any) return rows;
+  const groups = [...new Set(out.map((r) => r.group || ''))];
+  return groups.flatMap((g) => {
+    const part = out.filter((r) => (r.group || '') === g).map((r, i) => ({ r, i }));
+    part.sort((x, y) => (y.r.pts ?? 0) - (x.r.pts ?? 0) || (y.r.gd ?? 0) - (x.r.gd ?? 0) || x.i - y.i);
+    return part.map(({ r }, i) => { r.was = r.rank; r.rank = i + 1; return r; });
+  });
+}
 const STATE_RANK = { pre: 0, in: 1, post: 2 };
 // Same match from several sources: the most advanced state wins, goal details are kept.
 function mergeMatches(lists) {

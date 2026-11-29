@@ -35,7 +35,7 @@ function tableRow(r, lid, rows, pickable) {
   const followed = teams.follow.find((t) => t.id === r.id);
   const tr = el('tr', { class: [z ? z.cls : '', followed ? 'me' : ''].join(' ').trim() || null },
     el('td', { class: 'pos', text: v(r.rank) }),
-    el('td', { class: 'team' }, el('span', { class: 'tname' }, logo(r.logo), el('span', { text: r.name }),
+    el('td', { class: 'team' }, el('span', { class: 'tname' }, logo(r.logo), el('span', { text: r.name }), r.live ? el('span', { class: 'live-dot', 'aria-label': 'Spelar nu', title: 'Spelar nu' }) : null,
       followed ? el('span', { class: 'fstar', 'aria-label': 'Följer', text: '★' }) : null)),   // stjärna i stället för färg (2026-11-21)
     el('td', { text: v(r.played) }),
     el('td', { class: 'wdl', text: v(r.w) }), el('td', { class: 'wdl', text: v(r.d) }), el('td', { class: 'wdl', text: v(r.l) }),
@@ -65,8 +65,9 @@ const tableLegend = (lid) => el('div', { class: 'legend' },
 const fullTable = (rows, lid) => el('table', { class: 'full' }, tableHead(), el('tbody', { class: 'pick' }, rows.map((r) => tableRow(r, lid, rows.length, true))));
 const noTable = () => el('p', { class: 'muted pad-x', text: 'Ingen tabell tillgänglig.' });
 function renderTable() {
-  const rows = L(league).table;
-  $('table-title').textContent = leagueById(league).name;
+  const rows = liveTable(L(league).table, L(league).league);   // pågående matcher räknas in (2026-11-29)
+  const isLive = Array.isArray(rows) && rows.some((r) => r.live);
+  $('table-title').textContent = leagueById(league).name + (isLive ? ' · live' : '');
   if (!rows || !rows.length) { fill($('table-full'), noTable()); return; }
   // Group tables (World Cup, Euro …): one table per group with its name, no zones.
   const groups = [...new Set(rows.map((r) => r.group).filter(Boolean))];

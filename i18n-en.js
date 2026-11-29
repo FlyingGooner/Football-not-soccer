@@ -3,6 +3,7 @@
 // Lag- och liganamn kommer från ESPN (engelska) och lämnas som de är.
 I18N.setKey('fns.lang');
 I18N.add({
+ "Spelar nu": "Playing now",
   'Försök igen': 'Try again', 'Offline – ingen sparad data': 'Offline – no saved data', 'Kunde inte hämta data. Kontrollera nätet och försök igen.': 'Could not fetch data. Check the network and try again.', 'Nästa:': 'Next:', 'Senaste:': 'Latest:', 'Texten är för lång för en backup.': 'The text is too long for a backup.',
   'Svep åt sidan för att byta liga': 'Swipe sideways to change league',
   'Öppnas snabbare och fungerar utan nät': 'Opens faster and works offline', 'Installera': 'Install', 'Visa hur': 'Show how', '📲 Installera som app': '📲 Install as an app',
