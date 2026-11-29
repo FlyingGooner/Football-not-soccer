@@ -626,5 +626,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.32); -webkit-backdrop-filter: none;
 body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 #snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
 
+/* Ingen markering (2026-11-29): text som inte är klickbar eller skrivbar markeras inte vid långt tryck – som en app.
+   Fält att skriva i går att markera som vanligt. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* Fokus (State layers / focus indicator). */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
