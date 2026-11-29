@@ -484,12 +484,12 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
 /* Matchkortet (2026-11-22, åter från Material 3-blocket 2026-11-21): två fasta halvor – vinnaren i grön container, förloraren i röd –
    med on-färgerna som text, neutral resultatruta, live i röd. Menyraden förblir glas. */
 :root {
-  --win-c: #b4f1b4; --on-win-c: #002106; --loss-c: #ffdad6; --on-loss-c: #410002;
+  --win-c: #b4f1b4; --on-win-c: #002106; --loss-c: #ffdad6; --on-loss-c: #410002; --draw-c: #d6e3ff; --on-draw-c: #001b3d;
   --score-c: #ffffff; --on-error: #ffffff; --on-score-c: #1a1a1d;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --win-c: #164d24; --on-win-c: #c6f7c4; --loss-c: #7a1c18; --on-loss-c: #ffdad6;
+    --win-c: #164d24; --on-win-c: #c6f7c4; --loss-c: #7a1c18; --on-loss-c: #ffdad6; --draw-c: #1d3a5f; --on-draw-c: #d6e3ff;
     --score-c: #36363c; --on-error: #690005; --on-score-c: #f4f4f6;
   }
 }
@@ -497,6 +497,9 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
 .lm.mc.lead-a { background: linear-gradient(90deg, var(--loss-c) 0 50%, var(--win-c) 50% 100%); }
 .lm.mc.lead-h > .t.h, .lm.mc.lead-a > .t:last-child { color: var(--on-win-c); }
 .lm.mc.lead-h > .t:last-child, .lm.mc.lead-a > .t.h { color: var(--on-loss-c); }
+/* Lika (2026-11-29): neutral ljusblå över hela kortet, både slutresultat och pågående match som står lika. */
+.lm.mc.lead-d { background: var(--draw-c); } .lm.mc.lead-d > .t { color: var(--on-draw-c); }
+ul.mlist li.draw { box-shadow: inset 3px 0 #5b8fd6; }
 .lm.mc > .s { background: var(--score-c); color: var(--on-score-c); }
 .lm.mc > .s .end { color: color-mix(in srgb, var(--on-score-c) 72%, transparent); }
 .lm.mc > .s:has(.live) { background: var(--score-c); }

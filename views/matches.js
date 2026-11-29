@@ -74,7 +74,7 @@ function teamMatchList(list, past, id = favId()) {
   return el('ul', { class: 'mlist' }, list.map((m) => {
     const d = new Date(m.date), o = opponent(m, id), r = resultOf(m, id), home = isHomeFor(m, id);
     const comp = compShort(m);
-    return expandable(el('li', { class: past && r === 'W' ? 'win' : past && r === 'L' ? 'lose' : null },
+    return expandable(el('li', { class: past && r === 'W' ? 'win' : past && r === 'L' ? 'lose' : past && r === 'D' ? 'draw' : null },
       el('span', { class: 'd', text: past ? fmtShort.format(d) : `${fmtShort.format(d)} ${fmtTime.format(d)}` }),
       el('span', { class: 'o' }, teamName(o, m.leagueId), ` (${home ? 'H' : 'B'})`),
       el('span', { class: 'c', text: comp }),
@@ -112,7 +112,7 @@ function leagueMatchList(list, emptyText) {
       : el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }),
         m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : el('span', { class: 'end', text: 'Slut' }));
     // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
-    const lead = scored && hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : '';
+    const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
     const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id },
       el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)), mid,
       el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
