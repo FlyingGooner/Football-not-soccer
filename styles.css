@@ -662,3 +662,8 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list .dleague .lm.mc { min-height: 0; height: 36px; }
 #match-list .dleague .lm.mc > .s .sc, #match-list .dleague .lm.mc > .s:not(:has(.sc)) { font-size: .875rem; line-height: 1.1; }
 #match-list .dleague .lm.mc > .s { padding: 1px 0; min-height: 0; height: 30px; }
+/* Mörkt tema (2026-12-01): ljusare matchkort och en svag ljus kant runt märkena, så att mörka klubbmärken syns */
+@media (prefers-color-scheme: dark) {
+  #match-list .dleague .lm.mc:not(.lead):not(.lead-d) { background: #34343a; }
+  .lm .t img { filter: drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 2px rgba(255,255,255,.25)); }
+}
