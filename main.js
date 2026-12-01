@@ -556,7 +556,7 @@ try {
   league = pickerLeagues(s.layout).includes(s.league) ? s.league : pickerLeagues(s.layout)[0]; layout = s.layout;
   cache = loadCache(store.get(k.cache));
   goals = loadGoals(store.get(k.goals));
-  startView = loadTab(location.hash.slice(1)) || loadTab(store.get(k.tab)) || (team ? 'fav' : 'matches');
+  startView = (performance.getEntriesByType('navigation')[0]?.type === 'reload') ? loadTab(location.hash.slice(1)) || loadTab(store.get(k.tab)) || 'matches' : 'matches';   // 2026-12-01: ny start → alltid vänstra fliken; bara omladdning (språkbyte, ny version) behåller fliken
 } catch {
   cache = emptyCache();
   store.set(CONFIG.keys.cache, null);

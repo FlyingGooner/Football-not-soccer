@@ -18,7 +18,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 ## Follow a team
 
 - Choose teams (under Following, Favourite or Settings → Teams) shows the leagues. Tap a league, then + to follow a team and ☆ to make it your favourite. If you tap a team in the table it is shown as under Favourite – there you follow it with + and make it your favourite with ☆. At most eight teams can be followed.
-- Favourite (in the middle of the menu) shows the favourite team's next and latest match in all competitions and the form in the last five league matches. Show more opens more matches. The app opens on the same tab next time.
+- Favourite (in the middle of the menu) shows the favourite team's next and latest match in all competitions and the form in the last five league matches. Show more opens more matches. The app always opens on Matches.
 
 ## Following
 
