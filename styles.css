@@ -649,3 +649,16 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .dl-h { margin: 0 0 2px 4px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .dempty { text-align: center; padding: 12px 0; }
 .dempty .btn { margin-top: 4px; }
+/* Kompaktare dagvy (2026-12-01) */
+.day-bar { margin: 0 0 4px; }
+.day-bar .dnav, .day-bar .dtitle { min-height: 36px; }
+.day-bar .dmain { font-size: 1rem; }
+.dleague + .dleague { margin-top: 10px; }
+.dleague .lm.mc { min-height: 34px; margin: 3px 0; border-radius: 12px; padding: 0 2px; }
+.dleague .lm.mc > .t { padding: 2px 6px; font-size: .875rem; gap: 5px; }
+.dleague .lm .t img, .dleague .lm .t .ph { width: 16px; height: 16px; }
+.dleague .lm.mc .s { width: 58px; min-width: 58px; margin: 3px 4px !important; border-radius: 8px; font-size: .875rem; }
+.dleague .lm .s .live, .dleague .lm .s .end { font-size: .5625rem; padding: 0 4px; }
+#match-list .dleague .lm.mc { min-height: 0; height: 36px; }
+#match-list .dleague .lm.mc > .s .sc, #match-list .dleague .lm.mc > .s:not(:has(.sc)) { font-size: .875rem; line-height: 1.1; }
+#match-list .dleague .lm.mc > .s { padding: 1px 0; min-height: 0; height: 30px; }
