@@ -28,35 +28,28 @@ De flesta fotbollsappar är fulla av nyheter, reklam, notiser och konton. Den h�
 ## Skärmar
 Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens namn och versionsetikett, och under namnet en liten statusrad ("Uppdaterad 14:32", datum bara om inte idag, fel och offline; beslut 2026-11-11, sparar plats), innehållet i en kolumn (max 520 px) och menyn nertill: **⚽ Matcher · 📋 Tabell · [favoritens märke] · ⭐ Följer · ⚙️ Inst.** Bara mobillayout (se `../STIL.md`); på bredare skärm centreras kolumnen. Ingen uppdatera-knapp.
 
-### 1. Matcher
+### 1. Matcher (ombyggd 2026-12-01: en dag i taget)
 ```
 ┌──────────────────────────────┐
-│ Football, not soccer  v0.13.0│
-│ PL  LaLiga  Serie A  CL      │
-│ ━━                           │
+│ Football, not soccer  v0.17.0│
+│  ‹        Idag          ›    │
+│        tis 1 dec.            │
 │ ┌──────────────────────────┐ │
-│ │Aktuella Kommande Spelade │ │
-│ │━━━━━━━━                  │ │
-│ │ PÅGÅR NU                 │ │
+│ │ PREMIER LEAGUE           │ │
 │ │ Arsenal   2–1   Chelsea  │ │
-│ │       LIVE 45'+3         │ │
-│ │ IDAG                     │ │
 │ │ Spurs    17:30  Liverpool│ │
-│ │ [ Visa fler ]            │ │
+│ │ LALIGA                   │ │
+│ │ Barcelona 21:00 Sevilla  │ │
 │ └──────────────────────────┘ │
 ├──────────────────────────────┤
-│ ⚽Matcher 📋Tabell ⭐Lag ⚙️Inst.│
+│ ⚽Matcher 📋Tabell ☆ ⭐ ⚙️     │
 └──────────────────────────────┘
 ```
-- **Ligaväljare** överst: textflikar utan ramar, centrerade och symmetriska (lika breda), vald i fetstil med tunn linje under (beslut 2026-11-11); många ligor → raden scrollar i sidled, samma på Matcher och Tabell. Byte visar sparad data direkt och hämtar bara det som behövs (se Datakälla och uppdatering).
-- **Kortet Matcher** ersätter korten Aktuella matcher och Senaste resultat (beslut 2026-11-11). Ingen rubrik. Flikar överst i kortet, samma centrerade textflikar som ligaväljaren:
-  - **Aktuella**: pågående matcher ("Pågår nu") och resten av dagens matcher ("Idag"). Matcher öppnas på **Aktuella** om det finns pågående matcher eller matcher i dag, annars på **Kommande** (beslut 2026-11-11).
-  - **Kommande**: matcher efter i dag, per dag ("I morgon", datum), äldst först.
-  - **Spelade**: resultat per dag, nyaste först.
-  - Vald flik och utfällda matcher (även Visa fler) återställs när man byter vy (ingen ny lagring).
-  - **Svep** åt vänster/höger på listan byter till nästa/föregående flik (Aktuella → Kommande → Spelade). Bara tydligt vågräta svep (minst 50 px, mer vågrätt än lodrätt), så att lodrät scroll inte påverkas.
-- **Längd:** listan fyller skärmen ner till menyn (så många rader som får plats, minst 5) och slutar med **Visa fler**. Visa fler visar fler rader ur cachen; när cachen är slut hämtas en vecka till åt det hållet (Kommande framåt, Spelade bakåt). Aktuella har ingen Visa fler. Utfällt läge gäller bara under sessionen.
-- **Tomt läge:** "Inga matcher i dag", "Inga kommande matcher", "Inga spelade matcher".
+- **Dagraden** överst: ‹ dag › med "Idag", "I morgon", "I går" (och datum under) eller datumet. Tryck på dagen = tillbaka till idag; tryck på fliken Matcher när den är öppen = idag. Vald dag gäller sessionen.
+- **Svep** åt vänster/höger byter till nästa/föregående dag (tydligt vågräta svep, minst 50 px). Högst 14 dagar bakåt och framåt – det ryms i månaderna som redan hämtas (föregående, nuvarande, nästa).
+- **Innehåll:** dagens matcher under varje liga i ligaväljarens urval och ordning (Inställningar → Utseende → Ligor), en liten rubrik per liga, matcherna i avsparksordning. Ligor utan matcher den dagen visas inte. Ingen ligaväljare i Matcher (den finns kvar i Tabell).
+- **Tomt läge:** "Inga matcher den här dagen." och knappen **Nästa matchdag · datum** (annars Föregående matchdag).
+- **Hämtning:** alla ligor i urvalet hämtas per månad som tidigare (leagueJob), parallellt; under pågående match uppdateras alla pågående matcher.
 - **Matchrad, ihopfälld:** hemmalag (märke, namn), mitten, bortalag. Namn kortas med ellips, mitten står alltid centrerad. Radhöjd som i Tabell.
   - Kommande: avsparkstid.
   - Pågående: ställning, LIVE och tid med tilläggstid, t.ex. `45'+3` (första halvleken, tre tilläggsminuter) eller `67'`; `HT` i paus. Halvleken framgår av tiden, ingen egen etikett.
@@ -109,7 +102,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
   - **Europacuper:** Champions League `uefa.champions`, Europa League `uefa.europa`, Conference League `uefa.europa.conf` – ligafasens tabell med zonerna Åttondelsfinal (1–8) och Playoff (9–24). Inget slutspelsträd.
   - **Landslag:** VM `fifa.world`, EM `uefa.euro`, Copa América `conmebol.america`, Afrikanska mästerskapen `caf.nations`, Gold Cup `concacaf.gold` (Asiatiska mästerskapen saknar data). Tabellen visas per grupp (gruppens namn som rubrik), utan zoner. Mellan turneringarna visas senaste turneringens data eller tomt läge.
 - **Ligaväljaren** visar de ligor användaren valt, i vald ordning (standard: PL, LaLiga, Serie A, CL; övriga dolda). Fler än fyra → raden kan scrollas i sidled. Väljs under Inställningar → Utseende → **Ligor**: samma lista som Kortordning (↑ ↓ flyttar, ●/○ visar/döljer, Återställ). Minst en måste visas. Döljs den valda ligan byts till första synliga. Gäller både Matcher och Tabell. Sparas i `fns.layout.v1` under `leagues` (exporteras som övrig kortordning).
-- **Svep på Tabell** åt vänster/höger byter till nästa/föregående liga i ligaväljaren (samma regel som svep på Matcher).
+- **Svep på Tabell** åt vänster/höger byter till nästa/föregående liga i ligaväljaren. På Matcher byter svep dag (2026-12-01).
 - Lag i en europacups tabell kan följas; laget får då sin inhemska liga om den är en av ligorna ovan, annars visas bara cupens data. **Landslag** kan följas från turneringens tabell; laget får turneringen som liga och bara den turneringens matcher hämtas (inga europacuper).
 - Reserven "varje lags schema" används bara för ligor, aldrig för cuper och landslagsturneringar (för många anrop).
 

@@ -5,8 +5,7 @@ const tab = (v) => click(`#tabbar [data-view="${v}"]`);
 const settle = () => T.until(() => !busy && !again && !leagueTimer, 'refresh blev inte klar');
 const tableRows = () => [...document.querySelectorAll('#table-full tbody tr')];
 const pickLeague = (id) => click(`#view-${view} [data-league="${id}"]`);
-const secs = () => [...document.querySelectorAll('#match-list details.lm-sec')];   // [Kommande, Spelade]
-const openSec = (i) => { if (!secs()[i].open) click(secs()[i].querySelector('summary')); };
+const heads = () => [...document.querySelectorAll('#match-list .dl-h')].map((n) => n.textContent);
 // Swipe handled on document (bubbles), only clearly horizontal.
 const swipe = (node, x0, x1, y1 = 100) => {
   const t = (x, y) => new Touch({ identifier: 1, target: node, clientX: x, clientY: y });
@@ -28,51 +27,45 @@ T.test('struktur: rubrik med version, meny nertill med fyra flikar', () => {
   T.ok(T.$('#version').textContent.startsWith('v'), 'version');
   T.eq([...document.querySelectorAll('#tabbar .tab')].map((t) => t.textContent), ['⚽Matcher', '📋Tabell', '☆Favorit', '⭐Följer', '⚙️Inst.']);
 });
-T.test('första start: Matcher i PL, pågående överst, resultat', async () => {
+T.test('första start: Matcher idag, matcherna under varje liga, pågående med minut', async () => {
   await settle();
   T.eq(view, 'matches');
   T.ok(!T.$('#view-matches').hidden && T.$('#view-table').hidden, 'bara Matcher syns');
   T.eq(T.$('#tabbar .tab.on').dataset.view, 'matches');
-  T.ok(T.$('#match-list .day').textContent === 'Pågår nu', 'pågående match överst');
+  T.eq(T.$('#day-bar .dmain').textContent, 'Idag');
+  T.eq(heads(), ['Premier League', 'LaLiga', 'Serie A', 'Champions League'], 'ligorna i väljarens ordning');
   T.eq(T.$('#match-list .live').textContent, "67'", 'live med minut');
-  T.eq(secs().map((d) => d.open), [false, false], 'Kommande och Spelade hopfällda när det spelas i dag');
-  T.ok(!T.$('#today'), 'Idag-raden borttagen');
+  T.ok(!T.$('#view-matches .league-picker'), 'ingen ligaväljare i Matcher');
 });
-T.test('Matcher: avsnitten Kommande och Spelade fälls ut, Visa fler', async () => {
-  openSec(0);
-  T.ok(!secs()[0].textContent.includes('Senare idag'), 'Kommande har inte dagens matcher');
-  T.ok(secs()[0].querySelectorAll('.lm').length >= 5, 'minst 5 rader');
-  openSec(1);
-  const rows = () => secs()[1].querySelectorAll('.lm').length, n = rows();
-  T.ok(n >= 5 && secs()[1].querySelector('.end').textContent === 'Slut', 'spelade med Slut');
-  const more = secs()[1].querySelector('.more-btn');
-  T.ok(more, 'Visa fler');
-  const before = __calls.length;
-  click(more);
-  await T.until(() => !loadingMore, 'Visa fler blev inte klar');
-  T.ok(rows() >= n, 'inte färre rader');
-  if (__calls.length > before) T.ok(/dates=\d{6}$/.test(__calls[__calls.length - 1].url), 'en månad till hämtas');
-});
-T.test('Matcher: ingen rubrik, svep byter liga, lodrätt svep ignoreras', async () => {
+T.test('Matcher: svep byter dag, lodrätt svep ignoreras, ‹ › och tryck på fliken = idag', async () => {
   T.ok(!T.$('#card-matches h2'), 'ingen rubrik Matcher');
   swipe(T.$('#card-matches'), 300, 100, 400);
-  T.eq(league, 'eng.1', 'lodrätt svep ignoreras');
+  T.eq(dayOff, 0, 'lodrätt svep ignoreras');
   swipe(T.$('#card-matches'), 300, 100);
-  T.eq(league, 'esp.1');
-  await settle();
-  swipe(T.$('#card-matches'), 100, 300);
-  T.eq(league, 'eng.1');
-  await settle();
+  T.eq(T.$('#day-bar .dmain').textContent, 'I morgon');
+  T.ok(!T.$('#match-list .live'), 'ingen live i morgon');
+  swipe(T.$('#card-matches'), 100, 300); swipe(T.$('#card-matches'), 100, 300);
+  T.eq(T.$('#day-bar .dmain').textContent, 'I går');
+  T.ok(T.$('#match-list .end').textContent === 'Slut', 'spelade med Slut');
+  for (let i = 0; i < 20; i++) click('#day-bar .dnav:first-child');
+  T.eq(dayOff, -DAY_MAX, 'högst två veckor bakåt');
+  T.ok(T.$('#day-bar .dnav:first-child').disabled, '‹ avstängd');
+  tab('matches');
+  T.eq(dayOff, 0, 'tryck på Matcher = idag');
 });
 T.test('cache: ingen ny hämtning av tabell eller intervall vid flikbyte', async () => {
-  const before = __calls.length;
   tab('table');
   await settle();
+  const before = __calls.length;
   tab('matches');
+  await settle();
+  tab('table');
   await settle();
   const urls = __calls.slice(before).map((c) => c.url);
   T.ok(!urls.some((u) => u.includes('standings')), 'tabellen hämtas inte igen: ' + urls.join());
   T.ok(urls.every((u) => !u.includes('dates=')), 'bara dagens scoreboard (pågående match)');
+  tab('matches');
+  await settle();
 });
 T.test('säkerhet: bara ESPN:s API, utan cookies och referer, med tidsgräns', () => {
   T.ok(__calls.length > 0, 'inga anrop');
@@ -125,7 +118,7 @@ T.test('ligaväljare: LaLiga sparas och visas på båda flikarna', async () => {
   await settle();
   T.ok(/^LaLiga( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
   T.eq(localStorage.getItem('fns.league.v1'), '"esp.1"');
-  T.eq([...document.querySelectorAll('[data-league="esp.1"]')].map((b) => b.getAttribute('aria-pressed')), ['true', 'true']);
+  T.eq([...document.querySelectorAll('[data-league="esp.1"]')].map((b) => b.getAttribute('aria-pressed')), ['true'], 'väljaren bara i Tabell');
   tab('matches');
   await settle();
 });
@@ -274,7 +267,7 @@ T.test('CL: lag får sin inhemska liga', async () => {
   await settle();
   pickLeague('uefa.champions');
   await settle();
-  T.eq(T.$('#table-title').textContent, 'Champions League');
+  T.ok(/^Champions League( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
   click(tableRows()[3]);   // Ita 1 → Favorit-vyn, + följer
   click('#teambar-fol');
   await T.until(() => (JSON.parse(localStorage.getItem('fns.teams.v1')).follow.find((t) => t.id === '301') || {}).leagueId === 'ita.1', 'inhemsk liga hittades inte');
@@ -282,13 +275,14 @@ T.test('CL: lag får sin inhemska liga', async () => {
 T.test('matchdetaljer: spelad visar bara mål, pågående även kort', async () => {
   tab('matches');
   await settle();
-  openSec(1);
-  const row = secs()[1].querySelector('.lm.tap');
+  setDay(-1);
+  const row = T.$('#match-list .lm.tap');
   click(row);
-  T.ok(secs()[1].querySelector('.evs').textContent.includes('A. Skytt'), 'målskytt');
-  T.ok(!secs()[1].querySelector('.evs').textContent.includes('🟨'), 'inget kort');
+  T.ok(row.nextElementSibling.textContent.includes('A. Skytt'), 'målskytt');
+  T.ok(!row.nextElementSibling.textContent.includes('🟨'), 'inget kort');
   T.eq(row.getAttribute('aria-expanded'), 'true');
-  const live = T.$('#match-list > div .lm.tap');   // pågående överst, utanför avsnitten
+  setDay(0);
+  const live = T.$('#match-list .live').closest('.lm');
   click(live);
   T.ok(live.nextElementSibling.textContent.includes('🟨'), 'gult kort i pågående');
 });
@@ -364,41 +358,41 @@ T.test('lagnamn i matchrad öppnar lagets vy, fäller inte ut matchen', async ()
   T.ok(row.getAttribute('aria-expanded') !== 'true', 'matchen fälldes inte ut');
   tab('matches');
 });
-T.test('byte av vy: utfällda matcher återställs, utfällda avsnitt gäller sessionen', async () => {
+T.test('byte av vy: utfällda matcher återställs', async () => {
   tab('matches');
   await settle();
-  openSec(1);
-  click(secs()[1].querySelector('.lm.tap'));
+  click(T.$('#match-list .live').closest('.lm'));
   T.ok(T.$('#match-list .evs'), 'utfälld');
   tab('table');
   tab('matches');
   await settle();
-  T.ok(secs()[1].open, 'Spelade fortfarande utfälld');
   T.ok(!T.$('#match-list .evs'), 'matchen ihopfälld igen');
-  click(secs()[1].querySelector('summary'));
-  await T.until(() => !secOpen.has('past'), 'toggle-händelsen');
 });
-T.test('Matcher utan matcher i dag: Kommande utfälld', () => {
-  const e = L(league), saved = e.league;
-  e.league = saved.filter((m) => m.state === 'pre' && new Date(m.date) - Date.now() > 2 * 864e5);
+T.test('Matcher utan matcher en dag: tomt läge med Nästa matchdag', () => {
+  const ids = pickerLeagues(layout), saved = ids.map((id) => L(id).league);
+  ids.forEach((id) => { L(id).league = L(id).league.filter((m) => new Date(m.date) - Date.now() > 2 * 864e5); });
   renderLeagueMatches();
-  T.eq(secs().map((d) => d.open), [true, false]);
-  e.league = saved;
-  renderLeagueMatches();
+  T.eq(T.$('#match-list .dempty p').textContent, 'Inga matcher den här dagen.');
+  click('#match-list .dempty .btn');
+  T.ok(dayOff >= 2 && T.$('#match-list .lm'), 'hoppar till nästa dag med matcher');
+  ids.forEach((id, i) => { L(id).league = saved[i]; });
+  setDay(0);
 });
-T.test('anrop: ligor per månad (3 parallellt), inga lagscheman per lag, CL har kommande', async () => {
-  tab('matches');
-  await settle();
+T.test('anrop: alla ligor i väljaren per månad, inga lagscheman', async () => {
+  const lg = cache.leagues;
+  for (const id of Object.keys(lg)) delete lg[id];
   const before = __calls.length;
-  pickLeague('uefa.champions');
+  tab('table'); tab('matches');
   await settle();
   const urls = __calls.slice(before).map((c) => c.url);
   T.ok(!urls.some((u) => /\/teams\//.test(u)), 'inga lagscheman: ' + urls.join());
   T.ok(urls.every((u) => !u.includes('dates=') || /dates=\d{6}$/.test(u)), 'bara månader');
-  openSec(0);
-  T.ok(secs()[0].querySelectorAll('.lm').length > 0, 'CL: kommande matcher');
+  T.ok(['eng.1', 'esp.1', 'ita.1', 'uefa.champions'].every((id) => L(id).range && L(id).league.length), 'alla fyra ligorna');
+  T.ok(heads().includes('Champions League'), 'CL: dagens matcher');
 });
 T.test('anrop: snabbt ligabyte hämtar bara sista ligan, samma URL högst en gång per minut', async () => {
+  tab('table');
+  await settle();
   const before = __calls.length;
   pickLeague('eng.1'); pickLeague('esp.1'); pickLeague('ita.1');
   await settle();
@@ -417,6 +411,7 @@ T.test('Lag: all-schema (2 anrop), vänskapsmatcher bort, live var 20:e sekund',
 T.test('lag-hero visar bara mål; vyn spränger inte bredden', () => {
   const m = { home: { id: '1' }, away: { id: '2' }, events: [{ kind: 'goal', min: "10'", name: 'G', teamId: '1' }, { kind: 'yellow', min: "20'", name: 'Y', teamId: '2' }] };
   T.eq(eventsView(m, true).querySelectorAll('.ev').length, 1);
+  tab('matches');
   T.eq(getComputedStyle(T.$('#view-matches')).gridTemplateColumns.split(' ').length, 1);
 });
 

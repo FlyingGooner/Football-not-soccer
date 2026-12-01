@@ -15,6 +15,7 @@ function renderSettings() {
 function lastUpdated() {
   if (view === 'team') return Math.min(...teams.follow.map((t) => (cache.teams[t.id] || {}).ts || 0)) || null;
   if (view === 'pick') return null;
+  if (view === 'matches') return Math.min(...pickerLeagues(layout).map((id) => ((cache.leagues[id] || {}).updatedAt || {}).league || 0)) || null;
   const e = cache.leagues[viewLeague()], u = e ? e.updatedAt : {};
   if (view === 'table') return u.table || null;
   const other = teamView() ? (cache.teams[team.id] || {}).ts : u.league;

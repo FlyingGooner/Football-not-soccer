@@ -95,85 +95,63 @@ function liveText(m) {
   const c = (m.clock || '').replace(/'\+(\d+)'?$/, "'+$1");
   return c || 'LIVE';   // 2026-11-21: bara tiden, röd bakgrund visar att det är live
 }
-function leagueMatchList(list, emptyText) {
-  if (!list.length) return el('p', { class: 'muted', text: emptyText });
-  const wrap = el('div');
-  let lastDay = null, group = null;
-  // Pågår först, sedan kommande, sist spelade (2026-11-21); stabil sortering behåller ordningen inom varje grupp.
-  const rank = { in: 0, pre: 1, post: 2 };
-  list = [...list].sort((a, b) => (rank[a.state] ?? 1) - (rank[b.state] ?? 1));
-  for (const m of list) {
-    const today = fmtDayKey.format(m.date) === fmtDayKey.format(Date.now());
-    const key = m.state === 'in' ? 'live' : today ? `today-${m.state}` : fmtDayKey.format(m.date);
-    const label = m.state === 'in' ? 'Pågår nu' : today ? (m.state === 'post' ? 'Spelade idag' : 'Senare idag') : dayLabel(m.date);
-    if (key !== lastDay) { group = el('div', { class: 'dgroup' }, el('div', { class: 'day', text: label })); wrap.append(group); lastDay = key; }
-    const { hs, as, scored, cls } = sides(m);
-    const mid = m.state === 'pre' ? el('span', { class: 's', text: fmtTime.format(m.date) })
-      : el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }),
-        m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : el('span', { class: 'end', text: 'Slut' }));
-    // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
-    const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
-    const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id },
-      el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)), mid,
-      el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
-    group.append(...expandable(row, m));
+// One match as a card row (Matcher): time or score in the middle, the leader's side tinted.
+function matchRow(m) {
+  const { hs, as, scored, cls } = sides(m);
+  const mid = m.state === 'pre' ? el('span', { class: 's', text: fmtTime.format(m.date) })
+    : el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }),
+      m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : el('span', { class: 'end', text: 'Slut' }));
+  // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
+  const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
+  const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id },
+    el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)), mid,
+    el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
+  return expandable(row, m);
+}
+// ---------- Matcher (2026-12-01): en dag i taget, dagens matcher under varje liga man visar; svep byter dag ----------
+let extra = { next: 0, past: 0 };   // Lag/Favorit: rows added with Visa fler (reset by go())
+let dayOff = 0;                     // days from today (session only)
+const DAY_MAX = 14;                 // ±14 days: always inside the fetched months (previous, current, next)
+const dayAt = (off) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
+const sameDay = (m, key) => fmtDayKey.format(m.date) === key;
+const dayLeagues = () => pickerLeagues(layout);
+function nextMatchDay(dir) {
+  for (let o = dayOff + dir; Math.abs(o) <= DAY_MAX; o += dir) {
+    const key = fmtDayKey.format(dayAt(o));
+    if (dayLeagues().some((id) => (L(id).league || []).some((m) => sameDay(m, key)))) return o;
   }
-  return wrap;
+  return null;
 }
-// ---------- Card Matcher: pågående/dagens, sedan Kommande och Spelade (session only) ----------
-let extra = { next: 0, past: 0 }; // rows added with Visa fler
-let loadingMore = false;
-function matchLists(ms) {
-  const today = fmtDayKey.format(Date.now()), isToday = (m) => fmtDayKey.format(m.date) === today;
-  return {
-    now: [...ms.filter((m) => m.state === 'post' && isToday(m)), ...ms.filter((m) => m.state === 'in'), ...ms.filter((m) => m.state === 'pre' && isToday(m))],
-    next: ms.filter((m) => m.state === 'pre' && !isToday(m) && new Date(m.date) > Date.now()),
-    past: ms.filter((m) => m.state === 'post').reverse(),
-  };
+function setDay(off) {
+  off = Math.max(-DAY_MAX, Math.min(DAY_MAX, off));
+  if (off === dayOff) return;
+  dayOff = off; openMatches.clear();
+  renderLeagueMatches(); scrollTo(0, 0);
 }
-const rangeEnd = (dir) => { const r = L(league).range; return !r || (dir < 0 ? r.from <= monthAt(-CONFIG.monthsMax) : r.to >= monthAt(CONFIG.monthsMax)); };
-// 2026-11-22: ingen vy-knapp – Idag, Kommande och Spelade i samma lista, som för laget man följer.
-const secOpen = new Set();
-const secShut = new Set();   // 2026-11-22: Kommande är utfälld när inget spelas idag – tills man fäller ihop den
 function renderLeagueMatches() {
-  const ms = L(league).league || [], lists = matchLists(ms);
-  if (!L(league).league) { fill($('match-list'), el('p', { class: 'muted', text: 'Laddar…' })); return; }
-  const sec = (tab, title, empty) => {
-    const list = lists[tab], n = CONFIG.moreStep + extra[tab], dir = tab === 'past' ? -1 : 1;
-    const more = list.length > n || !rangeEnd(dir);
-    // 2026-11-22: hopfälld tills man trycker (öppet-läget gäller sessionen)
-    const d = el('details', { class: 'lm-sec', open: secOpen.has(tab) || (tab === 'next' && !lists.now.length && !secShut.has(tab)) },
-      el('summary', { class: 'lm-sec-h' }, el('span', { text: title }), el('span', { class: 'muted lm-sec-n', text: list.length ? self.I18N.tr(tab === 'past' ? 'Senaste: ' : 'Nästa: ') + dayLabel(list[0].date) : '' })),
-      leagueMatchList(list.slice(0, n), empty),
-      more ? el('button', { type: 'button', class: 'btn text more-btn', disabled: loadingMore, text: loadingMore ? 'Laddar…' : 'Visa fler',
-        on: { click: () => showMore(tab) } }) : null);
-    d.addEventListener('toggle', () => { if (d.open) { secOpen.add(tab); secShut.delete(tab); } else { secOpen.delete(tab); secShut.add(tab); } });
-    return d;
-  };
-  fill($('match-list'), lists.now.length ? leagueMatchList(lists.now, '') : null,
-    sec('next', 'Kommande', 'Inga kommande matcher'), sec('past', 'Spelade', 'Inga spelade matcher'));
-}
-// Visa fler: more rows from the cache; when it runs out, one more month from ESPN in that direction.
-async function showMore(tab) {
-  if (loadingMore) return;
-  const step = CONFIG.moreStep, dir = tab === 'past' ? -1 : 1, lid = league;
-  extra[tab] += step;
-  const have = matchLists(L(lid).league || [])[tab].length;
-  if (have < step + extra[tab] && !rangeEnd(dir)) {
-    const e = L(lid), k = dir < 0 ? monthAdd(e.range.from, -1) : monthAdd(e.range.to, 1);
-    loadingMore = true; renderLeagueMatches();
-    try {
-      const got = await fetchMonths(lid, [k]);
-      e.league = mergeMatches([e.league, got.matches]);
-      if (got.ok && e.range) e.range = dir < 0 ? { from: k, to: e.range.to } : { from: e.range.from, to: k };
-      saveCache();
-    } catch { renderStatus(navigator.onLine ? 'Kunde inte hämta fler matcher' : 'Offline – visar sparad data', true); }
-    loadingMore = false;
-  }
-  renderLeagueMatches();
+  const ids = dayLeagues(), d = dayAt(dayOff), key = fmtDayKey.format(d);
+  const nav = (dir) => el('button', { type: 'button', class: 'btn text dnav', 'aria-label': dir < 0 ? 'Föregående dag' : 'Nästa dag',
+    disabled: Math.abs(dayOff + dir) > DAY_MAX, text: dir < 0 ? '‹' : '›', on: { click: () => setDay(dayOff + dir) } });
+  const rel = dayOff === 0 ? 'Idag' : dayOff === 1 ? 'I morgon' : dayOff === -1 ? 'I går' : null;
+  fill($('day-bar'), nav(-1),
+    el('button', { type: 'button', class: 'dtitle', 'aria-label': 'Till idag', on: { click: () => setDay(0) } },
+      el('span', { class: 'dmain', text: rel || fmtDate.format(d) }), rel ? el('span', { class: 'dsub muted', text: fmtDate.format(d) }) : null),
+    nav(1));
+  const loading = ids.some((id) => !L(id).league);
+  const secs = ids.map((id) => {
+    const ms = (L(id).league || []).filter((m) => sameDay(m, key));
+    if (!ms.length) return null;
+    return el('section', { class: 'dleague' }, el('h3', { class: 'dl-h', text: leagueById(id).name }), ms.map(matchRow));
+  }).filter(Boolean);
+  if (secs.length) { fill($('match-list'), secs); return; }
+  if (loading) { fill($('match-list'), el('p', { class: 'muted', text: 'Laddar…' })); return; }
+  const n = nextMatchDay(1), p = nextMatchDay(-1);
+  fill($('match-list'), el('div', { class: 'dempty' }, el('p', { class: 'muted', text: 'Inga matcher den här dagen.' }),
+    n != null ? el('button', { type: 'button', class: 'btn tonal', on: { click: () => setDay(n) } }, el('span', { text: 'Nästa matchdag' }), el('span', { text: ' · ' + fmtDate.format(dayAt(n)) }))
+      : p != null ? el('button', { type: 'button', class: 'btn text', text: 'Föregående matchdag', on: { click: () => setDay(p) } }) : null));
 }
 
-// Matcher and Tabell: swipe → next/previous league in the picker.
+// Tabell: swipe → next/previous league in the picker.
 function swipeLeague(dir) {
   const ids = pickerLeagues(layout), next = ids[ids.indexOf(league) + dir];
   if (next) setLeague(next);
@@ -189,7 +167,8 @@ function onSwipe(node, fn, ok = () => true) {
   }, { passive: true });
 }
 // Whole screen between the top bar and the menu (not on the league buttons, which may scroll sideways).
-onSwipe(document, (dir) => { if (view === 'matches' || view === 'table') swipeLeague(dir); },   // 2026-11-22: svep = byt liga även i Matcher
+// 2026-12-01: svep i Matcher = byt dag, i Tabell = byt liga.
+onSwipe(document, (dir) => { if (view === 'matches') setDay(dayOff + dir); else if (view === 'table') swipeLeague(dir); },
   (e) => !e.target.closest('header, nav, .league-picker, dialog, input, textarea, select'));
 
 

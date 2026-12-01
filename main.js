@@ -39,7 +39,7 @@ $('tabbar').addEventListener('click', (ev) => {
   if (!t) return;
   ev.preventDefault();
   if (t.dataset.view === 'fav' && peek) { peek = null; syncFav(); teamOpen.next = teamOpen.last = false; }   // the middle button always shows the favourite
-  if (t.dataset.view === 'matches' && view === 'matches') { renderLeagueMatches(); scrollTo(0, 0); return; }   // tap on the open tab: back to the top
+  if (t.dataset.view === 'matches' && view === 'matches') { dayOff = -1; setDay(0); return; }   // tap on the open tab: back to today, at the top
   go(t.dataset.view);
 });
 // Bakåt (Android, Safari swipe, ←): show the view of that history step; an open team closes. No new step.
@@ -145,7 +145,8 @@ $('teambar-fol').addEventListener('click', () => { if (!team) return; peek = tea
 // ---------- Live ----------
 const currentMatches = () => (view === 'fav' ? (teamData() || {}).matches || []
   : view === 'team' ? mergeMatches(teams.follow.map((t) => (teamData(t) || {}).matches || []))
-  : view === 'matches' || view === 'table' ? L(league).league || [] : []);   // Tabell följer också pågående matcher (live-tabell)
+  : view === 'matches' ? mergeMatches(pickerLeagues(layout).map((id) => L(id).league || []))
+  : view === 'table' ? L(league).league || [] : []);   // Tabell följer också pågående matcher (live-tabell)
 function scheduleLive() {
   clearTimeout(liveTimer);
   const live = currentMatches().filter((m) => m.state === 'in');
@@ -203,6 +204,7 @@ async function refresh() {
   busy = true;
   try {
     if (view === 'team') { await refreshFollowed(); return; }
+    if (view === 'matches') { await refreshDay(); return; }
     const forTeam = teamView() ? team : null, lid = viewLeague(), e = L(lid), onlyTable = view === 'table';
     const now = Date.now();
     e.used = now;
@@ -251,6 +253,18 @@ async function refresh() {
     busy = false;
     if (again) { again = false; setTimeout(refresh, 0); } else scheduleLive();
   }
+}
+
+// Matcher (2026-12-01): every league in the picker (prev, current and next month; then only today's scoreboard when a match has started).
+async function refreshDay() {
+  const now = Date.now(), ids = pickerLeagues(layout);
+  const all = await Promise.allSettled(ids.map((id) => { L(id).used = now; const j = leagueJob(id, now); return j ? j.then((apply) => { apply(); }) : null; }).filter(Boolean));
+  trimCache(); saveCache();
+  if (view !== 'matches') { again = true; return; }
+  render();
+  const failed = all.filter((x) => x.status === 'rejected').length;
+  if (failed) renderStatus(!navigator.onLine ? 'Offline – visar sparad data' : failed === all.length ? 'Kunde inte hämta data – visar sparad data' : 'Viss data kunde inte hämtas', true);
+  else renderStatus();
 }
 
 // Lag: every followed team's schedule (at most once a day per team, or when one of its matches has started), in parallel.

@@ -637,3 +637,15 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 /* Live-tabell (2026-11-29): röd prick efter laget som spelar nu. */
 .live-dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--error, #ba1a1a); vertical-align: middle; flex: none; }
+
+/* Matcher per dag (2026-12-01): dagrad överst, ligornas matcher under en liten rubrik */
+.day-bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; margin: 4px 0 8px; }
+.day-bar .dnav { min-height: 44px; min-width: 44px; padding: 0; font-size: 1.6rem; line-height: 1; }
+.day-bar .dnav:disabled { opacity: .3; }
+.day-bar .dtitle { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 44px; justify-content: center; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.day-bar .dmain { font-size: 1.125rem; font-weight: 700; }
+.day-bar .dsub { font-size: .75rem; }
+.dleague + .dleague { margin-top: 14px; }
+.dl-h { margin: 0 0 2px 4px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.dempty { text-align: center; padding: 12px 0; }
+.dempty .btn { margin-top: 4px; }

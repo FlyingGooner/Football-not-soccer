@@ -150,7 +150,7 @@ function trimCache(max = CONFIG.teamCacheMax) {
   const keep = new Set(teams.follow.slice(0, max).map((t) => t.id).concat(team ? [team.id] : []));
   for (const id of Object.keys(cache.teams)) if (!keep.has(id)) delete cache.teams[id];
   // Leagues: the open ones plus the most recently used, at most CONFIG.leagueCacheMax (localStorage size).
-  const open = new Set([league, team && team.leagueId].filter(Boolean));
+  const open = new Set([league, team && team.leagueId, ...pickerLeagues(layout)].filter(Boolean));   // Matcher shows every picker league
   const ids = Object.keys(cache.leagues).sort((a, b) => (cache.leagues[b].used || 0) - (cache.leagues[a].used || 0));
   let n = 0;
   for (const id of ids) if (!open.has(id) && ++n > Math.max(0, CONFIG.leagueCacheMax - open.size)) delete cache.leagues[id];
