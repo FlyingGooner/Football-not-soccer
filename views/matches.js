@@ -115,13 +115,6 @@ const DAY_MAX = 14;                 // ±14 days: always inside the fetched mont
 const dayAt = (off) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
 const sameDay = (m, key) => fmtDayKey.format(m.date) === key;
 const dayLeagues = () => pickerLeagues(layout);
-function nextMatchDay(dir) {
-  for (let o = dayOff + dir; Math.abs(o) <= DAY_MAX; o += dir) {
-    const key = fmtDayKey.format(dayAt(o));
-    if (dayLeagues().some((id) => (L(id).league || []).some((m) => sameDay(m, key)))) return o;
-  }
-  return null;
-}
 function setDay(off) {
   off = Math.max(-DAY_MAX, Math.min(DAY_MAX, off));
   if (off === dayOff) return;
@@ -145,10 +138,7 @@ function renderLeagueMatches() {
   }).filter(Boolean);
   if (secs.length) { fill($('match-list'), secs); return; }
   if (loading) { fill($('match-list'), el('p', { class: 'muted', text: 'Laddar…' })); return; }
-  const n = nextMatchDay(1), p = nextMatchDay(-1);
-  fill($('match-list'), el('div', { class: 'dempty' }, el('p', { class: 'muted', text: 'Inga matcher den här dagen.' }),
-    n != null ? el('button', { type: 'button', class: 'btn tonal', on: { click: () => setDay(n) } }, el('span', { text: 'Nästa matchdag' }), el('span', { text: ' · ' + fmtDate.format(dayAt(n)) }))
-      : p != null ? el('button', { type: 'button', class: 'btn text', text: 'Föregående matchdag', on: { click: () => setDay(p) } }) : null));
+  fill($('match-list'), el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' }));
 }
 
 // Tabell: swipe → next/previous league in the picker.

@@ -667,3 +667,5 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
   #match-list .dleague .lm.mc:not(.lead):not(.lead-d) { background: #34343a; }
   .lm .t img { filter: drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 2px rgba(255,255,255,.25)); }
 }
+#card-matches:has(.dempty) { padding-block: 10px; }
+.dempty { margin: 0; padding: 0; text-align: center; font-size: .875rem; }

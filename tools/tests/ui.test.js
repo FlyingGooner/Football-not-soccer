@@ -368,13 +368,12 @@ T.test('byte av vy: utfällda matcher återställs', async () => {
   await settle();
   T.ok(!T.$('#match-list .evs'), 'matchen ihopfälld igen');
 });
-T.test('Matcher utan matcher en dag: tomt läge med Nästa matchdag', () => {
+T.test('Matcher utan matcher en dag: bara en kort rad', () => {
   const ids = pickerLeagues(layout), saved = ids.map((id) => L(id).league);
   ids.forEach((id) => { L(id).league = L(id).league.filter((m) => new Date(m.date) - Date.now() > 2 * 864e5); });
   renderLeagueMatches();
-  T.eq(T.$('#match-list .dempty p').textContent, 'Inga matcher den här dagen.');
-  click('#match-list .dempty .btn');
-  T.ok(dayOff >= 2 && T.$('#match-list .lm'), 'hoppar till nästa dag med matcher');
+  T.eq(T.$('#match-list .dempty').textContent, 'Inga matcher den här dagen.');
+  T.ok(!T.$('#match-list .btn'), 'ingen knapp');
   ids.forEach((id, i) => { L(id).league = saved[i]; });
   setDay(0);
 });
