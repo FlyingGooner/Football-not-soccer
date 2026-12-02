@@ -685,3 +685,10 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .legend i.lz.zone-rel { background: color-mix(in srgb, var(--zone-rel) 25%, transparent); border-color: var(--zone-rel); }
 .legend .lg-dot, .legend .lg-star { margin: 0; }
 .legend .lg-tap { flex-basis: 100%; }
+/* Lagraden (2026-12-02): namnet och formen i två rader så att Följ och Favorit alltid får plats */
+#teambar { gap: 8px; padding-right: 8px; }
+#teambar .tb-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#teambar .tb-mid .n { flex: none; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.2; }
+#teambar .tb-mid .tform:empty { display: none; }
+#teambar-back { flex: none; }
+#teambar-fol, #teambar-fav { flex: none; }
