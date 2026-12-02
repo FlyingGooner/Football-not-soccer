@@ -676,3 +676,12 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list .dleague .lm.mc .s { width: 66px; min-width: 66px; height: 35px; }
 #match-list .dleague .lm.mc > .s .sc, #match-list .dleague .lm.mc > .s:not(:has(.sc)) { font-size: 1rem; }
 #match-list .dleague .lm .s .live, #match-list .dleague .lm .s .end { font-size: .65rem; }
+/* Förklaringen (2026-12-02): zon = liten rad med ton och kant som i tabellen (inte en prick, som förväxlades med Spelar nu) */
+.legend { align-items: center; gap: 8px 14px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i.lz { width: 18px; height: 12px; margin: 0; border-radius: 2px; border-left: 3px solid; box-sizing: border-box; }
+.legend i.lz.zone-cl { background: color-mix(in srgb, var(--zone-cl) 25%, transparent); border-color: var(--zone-cl); }
+.legend i.lz.zone-eu { background: color-mix(in srgb, var(--zone-eu) 25%, transparent); border-color: var(--zone-eu); }
+.legend i.lz.zone-rel { background: color-mix(in srgb, var(--zone-rel) 25%, transparent); border-color: var(--zone-rel); }
+.legend .lg-dot, .legend .lg-star { margin: 0; }
+.legend .lg-tap { flex-basis: 100%; }

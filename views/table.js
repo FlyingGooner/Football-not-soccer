@@ -59,9 +59,12 @@ const tableHead = () => el('thead', null, el('tr', null,
   el('th', { text: '#' }), el('th', { class: 'team', text: 'Lag' }), el('th', { text: 'M' }),
   el('th', { class: 'wdl', text: 'V' }), el('th', { class: 'wdl', text: 'O' }), el('th', { class: 'wdl', text: 'F' }),
   el('th', { text: 'MS' }), el('th', { text: 'P' })));
-const tableLegend = (lid) => el('div', { class: 'legend' },
-  leagueById(lid).zones.map((z) => el('span', null, el('i', { class: z.cls }), z.label)),
-  el('span', { text: 'Tryck på ett lag för att visa det' }));
+// Förklaring (2026-12-02): zonerna som små rader (ton + kant, som i tabellen), pricken = spelar nu, stjärnan = följer.
+const tableLegend = (lid, live, star) => el('div', { class: 'legend' },
+  leagueById(lid).zones.map((z) => el('span', null, el('i', { class: 'lz ' + z.cls }), z.label)),
+  live ? el('span', null, el('span', { class: 'live-dot lg-dot' }), 'Spelar nu') : null,
+  star ? el('span', null, el('span', { class: 'fstar lg-star', text: '★' }), 'Följer') : null,
+  el('span', { class: 'lg-tap', text: 'Tryck på ett lag för att visa det' }));
 const fullTable = (rows, lid) => el('table', { class: 'full' }, tableHead(), el('tbody', { class: 'pick' }, rows.map((r) => tableRow(r, lid, rows.length, true))));
 const noTable = () => el('p', { class: 'muted pad-x', text: 'Ingen tabell tillgänglig.' });
 function renderTable() {
@@ -72,5 +75,5 @@ function renderTable() {
   // Group tables (World Cup, Euro …): one table per group with its name, no zones.
   const groups = [...new Set(rows.map((r) => r.group).filter(Boolean))];
   if (groups.length) { fill($('table-full'), groups.map((g) => [el('h3', { class: 'grp', text: g }), fullTable(rows.filter((r) => r.group === g), league)])); return; }
-  fill($('table-full'), [fullTable(rows, league), tableLegend(league)]);
+  fill($('table-full'), [fullTable(rows, league), tableLegend(league, isLive, rows.some((r) => teams.follow.some((t) => t.id === r.id)))]);
 }
