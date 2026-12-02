@@ -170,7 +170,7 @@ function scheduleLive() {
 setInterval(() => { document.querySelectorAll('[data-kickoff]').forEach((n) => { n.textContent = countdown(new Date(n.dataset.kickoff) - Date.now()); }); }, 30000);
 let filePick = false;   // returning from the file picker is not "reopening the app"
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { clearTimeout(liveTimer); return; }
+  if (document.hidden) { clearTimeout(liveTimer); if (!filePick) openMatches.clear(); return; }   // 2026-12-02: mål och kort fälls ihop när appen lämnas
   if (filePick) { filePick = false; scheduleLive(); return; }
   go(view);
 });
