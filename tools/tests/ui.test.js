@@ -213,6 +213,17 @@ T.test('Favorit: mittknappen visar laget, form, listor, spelad match → mål vi
   click(m); click(m);
   T.eq(__calls.length, n, 'sparade mål hämtas inte igen');
 });
+T.test('Matchdetaljer: 📊 hämtar statistik och startelvor vid tryck (2026-12-08)', async () => {
+  const b = T.$('#team-last .det-btn'); T.ok(b, 'knappen under målen');
+  const n = __calls.length;
+  b.click();
+  await T.until(() => T.$('#team-last .det-stats'), 'statistik');
+  T.ok(T.$('#team-last .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
+  T.eq(document.querySelectorAll('#team-last .det-xi li').length, 22, 'två elvor');
+  T.ok(__calls.length <= n + 1, 'högst ett anrop (samma summary som målen återanvänds)');
+  T.$('#team-last .det-btn').click(); await T.wait();
+  T.ok(!T.$('#team-last .det-stats'), 'Dölj');
+});
 T.test('Lag: märkesrad, favoriten först, filter, pågående match, Kommande/Spelad fälls ut', async () => {
   tab('team');
   await settle();
@@ -427,4 +438,16 @@ T.test('Lösenordsgenerator: fyller båda fälten, Kopiera bara för genererat l
   $id('pw-cancel').click();
   T.eq(await done, null);
   T.eq([$id('pw-1').value, $id('pw-preview').children.length], ['', 0], 'fält och förhandsvisning töms');
+});
+T.test('Favorit: 📅 Lägg i kalendern; Matcher: favoritens nästa match överst (2026-12-08)', async () => {
+  tab('fav'); await settle();
+  const b = T.$('#view-fav .ics-btn');   // bara när nästa match inte redan pågår
+  let blob = null; const orig = URL.createObjectURL; URL.createObjectURL = (x) => { blob = x; return 'blob:test'; };
+  if (b) b.click(); else saveIcs({ id: '77', date: new Date(Date.now() + 864e5).toISOString(), home: { name: 'A' }, away: { name: 'B' }, league: 'X' });
+  URL.createObjectURL = orig;
+  T.ok(blob && blob.type === 'text/calendar', 'ics skapad');
+  T.ok((await blob.text()).includes('BEGIN:VEVENT'), 'innehåll');
+  tab('matches'); await settle();
+  const f = T.$('#match-list .fav-next');
+  if (f) { T.ok(/Nästa|Next/.test(f.textContent), 'raden'); f.click(); await T.wait(); T.ok(!T.$('#view-fav').hidden, 'till Favorit'); tab('matches'); await settle(); }
 });

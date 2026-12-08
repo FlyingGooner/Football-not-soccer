@@ -37,7 +37,7 @@ function expandable(row, m, tag = 'div') {
     if (!open) { fill(box); return; }
     const evs = matchEvents(m);
     if (evs === undefined) { fill(box, el('div', { class: 'evs muted small', text: 'Hämtar…' })); fetchGoals(m, () => { if (box.isConnected) sync(); }); return; }
-    fill(box, eventsView({ ...m, events: evs }, m.state === 'post'));
+    fill(box, eventsView({ ...m, events: evs }, m.state === 'post'), detailsView(m, sync));
   };
   const toggle = () => { if (openMatches.has(m.id)) openMatches.delete(m.id); else openMatches.add(m.id); sync(); };
   row.classList.add('tap'); row.setAttribute('role', 'button'); row.tabIndex = 0;
@@ -45,6 +45,29 @@ function expandable(row, m, tag = 'div') {
   row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   sync();
   return [row, box];
+}
+// Matchdetaljer (2026-12-08): knappen 📊 hämtar statistik och startelvor (ett anrop); visas under målen.
+const openDetails = new Set();
+function detailsView(m, sync) {
+  const has = details.get(m.id), open = openDetails.has(m.id);
+  const btn = el('button', { type: 'button', class: 'link det-btn', 'aria-expanded': String(open), text: open ? 'Dölj statistik' : '📊 Statistik och laguppställning' });
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (open) { openDetails.delete(m.id); sync(); return; }
+    openDetails.add(m.id);
+    if (!has || (m.state === 'in' && Date.now() - has.ts > CONFIG.sameUrlMs)) { fetchDetails(m, sync); }
+    sync();
+  });
+  if (!open) return el('div', { class: 'det' }, btn);
+  if (!has || detailsLoading.has(m.id)) return el('div', { class: 'det' }, btn, el('p', { class: 'muted small', text: 'Hämtar…' }));
+  const d = has.d;
+  if (!d || (!d.stats.length && !d.home && !d.away)) return el('div', { class: 'det' }, btn, el('p', { class: 'muted small', text: 'Ingen statistik tillgänglig.' }));
+  const xi = (t) => (t ? el('div', { class: 'det-xi' }, t.formation ? el('b', { text: t.formation }) : null,
+    el('ol', {}, t.xi.map((p) => el('li', {}, el('span', { class: 'muted', text: p.no }), ' ', el('span', { 'data-no-tr': '', text: p.name }))))) : el('div', { class: 'det-xi muted small', text: '–' }));
+  return el('div', { class: 'det' }, btn,
+    d.stats.length ? el('table', { class: 'det-stats' }, el('tbody', {}, d.stats.map(([label, h, a]) => el('tr', {},
+      el('td', { class: 'num' + (h > a ? ' lead' : ''), text: String(h) }), el('th', { scope: 'row', text: label }), el('td', { class: 'num' + (a > h ? ' lead' : ''), text: String(a) }))))) : null,
+    d.home || d.away ? [el('h3', { class: 'det-h', text: 'Startelvor' }), el('div', { class: 'det-xis' }, xi(d.home), xi(d.away))] : null);
 }
 // Leader/winner's side ' win', loser's ' lose'; a draw or no score stays neutral (hero and Matcher rows).
 function sides(m) {
@@ -65,7 +88,16 @@ function matchHero(m, kind) {
   return el('div', { class: 'hero' },
     el('div', { class: 'match-main' }, side(m.home, ` h${cls(hs, as)}`), mid, side(m.away, cls(as, hs))),
     el('div', { class: 'meta' }, `${m.league} · ${isHomeFor(m) ? 'Hemma' : 'Borta'}`, m.state !== 'pre' ? ` · ${fmtDate.format(d)}` : null,
-      m.state === 'pre' && kind === 'next' ? el('span', { class: 'countdown', 'data-kickoff': m.date, text: countdown(d - Date.now()) }) : null));
+      m.state === 'pre' && kind === 'next' ? el('span', { class: 'countdown', 'data-kickoff': m.date, text: countdown(d - Date.now()) }) : null),
+    m.state === 'pre' && kind === 'next' ? el('button', { type: 'button', class: 'link ics-btn', text: '📅 Lägg i kalendern', on: { click: (e) => { e.stopPropagation(); saveIcs(m); } } }) : null);
+}
+// Kalenderfil (2026-12-08): matchen som .ics, skapad i appen; telefonen öppnar den i kalendern.
+function saveIcs(m) {
+  const text = matchIcs(m, Date.now(), m.league || '');
+  if (!text) return;
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+  a.href = url; a.download = `match-${m.id}.ics`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 const COMP_SHORT = { 'uefa.europa': 'EL', 'uefa.europa.conf': 'ECL' };
 const compShort = (m) => { const c = compById(m.leagueId); return (c && c.short) || COMP_SHORT[m.leagueId] || m.league; };
@@ -131,12 +163,23 @@ function renderLeagueMatches() {
       el('span', { class: 'dmain', text: rel || fmtDate.format(d) }), rel ? el('span', { class: 'dsub muted', text: fmtDate.format(d) }) : null),
     nav(1));
   const loading = ids.some((id) => !L(id).league);
-  const secs = ids.map((id) => {
+  // Favoritlagets nästa match (2026-12-08): en rad överst i Matcher när den inte redan syns i dagens lista.
+  const fav = (() => {
+    if (!team) return null;
+    const nx = ((teamData() || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+    if (!nx || (dayOff === 0 && sameDay(nx, key) && ids.includes(nx.leagueId))) return null;
+    const when = nx.state === 'in' ? liveText(nx) : `${fmtDate.format(new Date(nx.date))} ${fmtTime.format(new Date(nx.date))}`;
+    return el('button', { type: 'button', class: 'fav-next', on: { click: () => go('fav') } },
+      el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: nx.state === 'in' ? 'Nu: ' : 'Nästa: ' }), el('b', { 'data-no-tr': '', text: opponent(nx).name }),
+      el('span', { text: ` (${isHomeFor(nx) ? 'Hemma' : 'Borta'}) · ` }), el('span', { class: nx.state === 'in' ? 'live' : '', text: when }));
+  })();
+  const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));
     if (!ms.length) return null;
     return el('section', { class: 'dleague' }, el('h3', { class: 'dl-h', text: leagueById(id).name }), ms.map(matchRow));
-  }).filter(Boolean);
-  if (secs.length) { fill($('match-list'), secs); return; }
+  })].filter(Boolean);
+  if (secs.length > (fav ? 1 : 0)) { fill($('match-list'), secs); return; }
+  if (fav) { fill($('match-list'), fav, el('p', { class: 'dempty muted', text: loading ? 'Laddar…' : 'Inga matcher den här dagen.' })); return; }
   if (loading) { fill($('match-list'), el('p', { class: 'muted', text: 'Laddar…' })); return; }
   fill($('match-list'), el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' }));
 }

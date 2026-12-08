@@ -253,9 +253,13 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - [ ] Installerad app startar offline. Installera-knappen syns bara när webbläsaren erbjuder installation.
 - [ ] Ljust och mörkt tema i Material 3, utan Premier Leagues varumärken.
 
+## Tillagt 2026-12-08
+- **Matchdetaljer:** i en utfälld pågående eller spelad match hämtar 📊 Statistik och laguppställning `summary` för matchen (samma URL som målen, via `espnUrl('summary')`, bara vid tryck, återanvänds inom `sameUrlMs`). `parseSummaryDetails()` i store.js tar bara kända nyckeltal (fasta svenska rubriker) som heltal 0–999 och startelvor (tröjnummer 1–3 siffror, namn ≤ 40 tecken, position ≤ 4, formation bara siffror och -). Bara i minnet.
+- **Klubbmärken offline:** `sw.js` sparar bilder från `https://a.espncdn.com` (U6) i cachen `fns-logos`, högst 200, äldst ut. Hämtas med CORS; blir svaret inte en CORS-bild sparas inget (inga "opaque" svar).
+- **Favoritens nästa match** som en rad överst i Matcher (tryck → Favorit) när den inte redan syns i dagens lista.
+- **📅 Lägg i kalendern** vid favoritens nästa match: en `.ics`-fil skapas i appen (`matchIcs()` i store.js), inget anrop.
+
 ## Framtida idéer
-- Matchdetaljer med laguppställning och statistik (kräver extra anrop till `summary` – nytt underlag för granskning).
 - Slutspelsträd för Champions League.
 - Reservdatakälla: football-data.org med gratisnyckel som användaren anger i appen (sparas bara i `localStorage`).
-- Offlinecache för klubbmärken.
 - Allt nytt måste fortfarande hålla sig till: inga anrop i bakgrunden, data renderas som text, snäv CSP.

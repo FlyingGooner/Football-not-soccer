@@ -288,6 +288,47 @@ function parseSummaryGoals(data) {
   const evs = keyEvents(ke.map((d) => ({ ...d, athletesInvolved: (Array.isArray(d.participants) ? d.participants : []).map((p) => (isObj(p) ? p.athlete : null)) })));
   return evs.map(cleanEvent).filter((e) => e && e.kind === 'goal').slice(0, 40);
 }
+// Matchdetaljer (2026-12-08): summary → statistik och startelvor. Bara kända nyckeltal (fasta svenska rubriker, aldrig
+// text från källan som rubrik), tal som heltal, namn klippta. Saknas något i svaret blir det tomt – aldrig fel.
+const STAT_KEYS = [['possessionPct', 'Bollinnehav %'], ['totalShots', 'Skott'], ['shotsOnTarget', 'Skott på mål'], ['wonCorners', 'Hörnor'],
+  ['foulsCommitted', 'Regelbrott'], ['offsides', 'Offside'], ['yellowCards', 'Gula kort'], ['redCards', 'Röda kort'], ['saves', 'Räddningar']];
+const clip = (v, n) => { const t = str(v); return t ? t.replace(/[\u0000-\u001f]/g, '').trim().slice(0, n) : null; };
+function parseSummaryDetails(data, homeId, awayId) {
+  const out = { stats: [], home: null, away: null };
+  if (!isObj(data)) return out;
+  const teams = isObj(data.boxscore) && Array.isArray(data.boxscore.teams) ? data.boxscore.teams.filter(isObj) : [];
+  const tid = (x) => String((isObj(x.team) && x.team.id) ?? '');
+  const statsOf = (id) => {
+    const t = teams.find((x) => tid(x) === id), m = {};
+    for (const st of (t && Array.isArray(t.statistics) ? t.statistics : [])) if (isObj(st) && typeof st.name === 'string') { const n = apiNum(st.displayValue ?? st.value); if (n != null && n >= 0 && n < 1000) m[st.name] = Math.round(n); }
+    return m;
+  };
+  const h = statsOf(String(homeId)), a = statsOf(String(awayId));
+  for (const [k, label] of STAT_KEYS) if (k in h && k in a) out.stats.push([label, h[k], a[k]]);
+  const rosters = Array.isArray(data.rosters) ? data.rosters.filter(isObj) : [];
+  const lineup = (id) => {
+    const r = rosters.find((x) => tid(x) === String(id));
+    if (!r || !Array.isArray(r.roster)) return null;
+    const xi = r.roster.filter((p) => isObj(p) && p.starter === true).slice(0, 11).map((p) => ({
+      no: /^\d{1,3}$/.test(String(p.jersey ?? '')) ? String(p.jersey) : '',
+      name: clip(isObj(p.athlete) && (p.athlete.displayName || p.athlete.shortName), 40) || '?',
+      pos: clip(isObj(p.position) && p.position.abbreviation, 4) || '' }));
+    return xi.length ? { formation: /^[\d-]{3,12}$/.test(String(r.formation ?? '')) ? String(r.formation) : '', xi } : null;
+  };
+  out.home = lineup(homeId); out.away = lineup(awayId);
+  return out;
+}
+// Kalenderfil (2026-12-08): en match som .ics (RFC 5545), skapad i appen – inget anrop. Två timmar lång.
+const icsText = (v) => String(v).replace(/[\u0000-\u001f]/g, ' ').replace(/([\\;,])/g, '\\$1').slice(0, 200);
+const icsTime = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+function matchIcs(m, now = Date.now(), league = '') {
+  const start = new Date(m.date).getTime();
+  if (!Number.isFinite(start) || !/^\d{1,12}$/.test(String(m.id))) return null;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Football not soccer//SV', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:fns-${m.id}@flyinggooner.github.io`, `DTSTAMP:${icsTime(now)}`, `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(start + 2 * 3600000)}`,
+    `SUMMARY:${icsText(`${m.home.name} – ${m.away.name}`)}`, league ? `DESCRIPTION:${icsText(league)}` : null, 'END:VEVENT', 'END:VCALENDAR']
+    .filter(Boolean).join('\r\n') + '\r\n';
+}
 function parseEvent(ev, compId) {
   if (!isObj(ev) || ev.id == null) return null;
   const c0 = (Array.isArray(ev.competitions) && ev.competitions[0]) || {};

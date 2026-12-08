@@ -220,3 +220,26 @@ T.test('live-tabell: pågående match räknas in och tabellen sorteras om', () =
   T.eq(rows[0].pts, 25, 'indata oförändrad');
   T.eq(liveTable(rows, []), rows, 'inga pågående matcher → samma tabell');
 });
+T.test('matchdetaljer: statistik och startelvor ur summary (2026-12-08)', () => {
+  const d = parseSummaryDetails({
+    boxscore: { teams: [
+      { team: { id: '1' }, statistics: [{ name: 'possessionPct', displayValue: '55.6' }, { name: 'totalShots', displayValue: '12' }, { name: 'okänd', displayValue: '3' }, { name: 'wonCorners', displayValue: 'x' }] },
+      { team: { id: '2' }, statistics: [{ name: 'possessionPct', displayValue: '44.4' }, { name: 'totalShots', displayValue: '7' }, { name: 'wonCorners', displayValue: '4' }] }] },
+    rosters: [{ team: { id: '1' }, formation: '4-3-3', roster: [{ starter: true, jersey: '1', athlete: { displayName: '<b>Keeper</b>' }, position: { abbreviation: 'G' } }, { starter: false, athlete: { displayName: 'Bänk' } }] },
+      { team: { id: '2' }, formation: 'x<script>', roster: 'trasig' }],
+  }, '1', '2');
+  T.eq(d.stats, [['Bollinnehav %', 56, 44], ['Skott', 12, 7]]);
+  T.eq(d.home, { formation: '4-3-3', xi: [{ no: '1', name: '<b>Keeper</b>', pos: 'G' }] });
+  T.eq(d.away, null);
+  T.eq(parseSummaryDetails(null, '1', '2'), { stats: [], home: null, away: null });
+  T.eq(parseSummaryDetails({ boxscore: 'x', rosters: {} }, '1', '2').stats, []);
+});
+T.test('kalenderfil för en match (2026-12-08)', () => {
+  const t = matchIcs({ id: '123', date: '2026-12-13T15:00Z', home: { name: 'Lag; A' }, away: { name: 'B,\nC' } }, Date.UTC(2026, 11, 8), 'Premier League');
+  T.ok(t.startsWith('BEGIN:VCALENDAR\r\n') && t.endsWith('END:VCALENDAR\r\n'), 'ram');
+  T.ok(t.includes('DTSTART:20261213T150000Z\r\n') && t.includes('DTEND:20261213T170000Z\r\n'), 'tider');
+  T.ok(t.includes('SUMMARY:Lag\\; A – B\\, C\r\n'), 'escape: ' + t);
+  T.ok(t.includes('UID:fns-123@'), 'uid');
+  T.eq(matchIcs({ id: 'x', date: '2026-12-13T15:00Z', home: { name: 'A' }, away: { name: 'B' } }), null);
+  T.eq(matchIcs({ id: '1', date: 'nej', home: { name: 'A' }, away: { name: 'B' } }), null);
+});

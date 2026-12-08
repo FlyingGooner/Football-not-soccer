@@ -32,6 +32,9 @@ The same text is in the app under **Settings → General → Help and manual** w
 ## Matches and live
 
 - Tap a played match to see the scorers, and a live one to also see yellow and red cards. During a live match the score updates every 20 seconds while the app is open. Other data is only fetched again when a match has started.
+- Below the goals, 📊 Stats and line-ups fetches possession, shots, corners, cards and the starting XIs (when ESPN has them).
+- If you have a favourite team, Matches shows its next match at the top – tap to go to Favourite. At the next match under Favourite, 📅 Add to calendar saves the match as a calendar file.
+- Club badges are saved on the phone so they show without a connection too.
 
 ## Language
 

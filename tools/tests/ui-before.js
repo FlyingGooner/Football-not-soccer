@@ -58,6 +58,11 @@
     else if (m && m[2] === "standings") body = standings(m[1]);
     else if (m && m[2] === "scoreboard") body = scoreboard(m[1]);
     else if (m) body = schedule(m[1], m[3], u.searchParams.get("fixture") === "true");
+    // Matchdetaljer (2026-12-08): statistik och startelvor för alla lag-id 1–999 (fejk), och elvor.
+    if (/\/summary$/.test(u.pathname)) Object.assign(body, {
+      boxscore: { teams: Array.from({ length: 999 }, (_, i) => ({ team: { id: String(i + 1) }, statistics: [{ name: "possessionPct", displayValue: "50" }, { name: "totalShots", displayValue: String(i % 9) }] })) },
+      rosters: Array.from({ length: 999 }, (_, i) => ({ team: { id: String(i + 1) }, formation: "4-4-2", roster: Array.from({ length: 11 }, (_, k) => ({ starter: true, jersey: String(k + 1), athlete: { displayName: "Spelare " + (k + 1) }, position: { abbreviation: "M" } })) })),
+    });
     return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
   };
 })();

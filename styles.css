@@ -692,3 +692,17 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #teambar .tb-mid .tform:empty { display: none; }
 #teambar-back { flex: none; }
 #teambar-fol, #teambar-fav { flex: none; }
+/* Matchdetaljer (2026-12-08) */
+.det { padding: 4px 0 8px; }
+.det-btn { display: block; margin: 4px auto; }
+.det-stats { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.det-stats th { font-weight: 400; color: var(--muted, inherit); text-align: center; padding: 3px 6px; }
+.det-stats td.num { width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.det-stats td.lead { font-weight: 700; }
+.det-h { font-size: .875rem; margin: 10px 0 4px; text-align: center; }
+.det-xis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: .8125rem; }
+.det-xi ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.det-xi li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Favoritlagets nästa match överst i Matcher (2026-12-08) */
+.fav-next { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: .875rem; cursor: pointer; }
+.ics-btn { display: block; margin: 6px auto 0; }

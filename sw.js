@@ -1,7 +1,9 @@
 // Service worker: cache-first for the app's own files (offline + install). API data is never cached here;
-// match data is cached in localStorage by app.js. Cross-origin requests (ESPN, club logos) pass straight through.
+// match data is cached in localStorage by app.js. ESPN API requests pass straight through; club logos are cached (fns-logos).
 importScripts('version.js');
 const CACHE_VERSION = 'fns-' + self.APP_VERSION;
+// Klubbmärken offline (2026-12-08): bilder från a.espncdn.com (U6) sparas i en egen cache, högst LOGO_MAX, äldst ut.
+const LOGO_CACHE = 'fns-logos', LOGO_HOST = 'https://a.espncdn.com', LOGO_MAX = 200;
 const ASSETS = ['./', 'apps.js', 'boot-guard.js', 'index.html', 'styles.css', 'app.js', 'views/table.js', 'views/matches.js', 'views/team.js', 'views/follow.js', 'views/settings.js', 'main.js', 'store.js', 'backup.js', 'i18n.js', 'install.js', 'i18n-en.js', 'version.js', 'manifest.webmanifest',
   'icons/icon.svg', 'docs/manual/install-android.png', 'docs/manual/install-ios.png', 'docs/manual/install-android-en.png', 'docs/manual/install-ios-en.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -12,12 +14,27 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('fns-') && k !== CACHE_VERSION).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('fns-') && k !== CACHE_VERSION && k !== LOGO_CACHE).map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });
 
+async function logo(req) {
+  const c = await caches.open(LOGO_CACHE), hit = await c.match(req);
+  if (hit) return hit;
+  // CORS-hämtning så att svaret inte blir "opaque" (sådana tar mycket lagringsutrymme); går den inte sparas inget.
+  const res = await fetch(new Request(req.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' })).catch(() => null);
+  if (!res) return fetch(req);
+  if (res.ok && res.type === 'cors' && /^image\//.test(res.headers.get('content-type') || '')) {
+    await c.put(req, res.clone());
+    const keys = await c.keys();
+    for (const k of keys.slice(0, Math.max(0, keys.length - LOGO_MAX))) await c.delete(k);
+  }
+  return res;
+}
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  const u = new URL(e.request.url);
+  if (e.request.method === 'GET' && u.origin === LOGO_HOST && e.request.destination === 'image') { e.respondWith(logo(e.request).catch(() => fetch(e.request))); return; }
+  if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
 });

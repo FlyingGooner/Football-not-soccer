@@ -181,6 +181,17 @@ const goalsLoading = new Set();
 // Events to show: the match's own (scoreboard), else saved goals, else undefined (= must be fetched).
 const goalsFailed = new Set();   // summary failed this session → "Ingen matchinfo tillgänglig."
 const matchEvents = (m) => (m.events ? m.events : goals[m.id] ? goals[m.id].events : m.state === 'post' && !goalsFailed.has(m.id) ? undefined : null);
+// Matchdetaljer (2026-12-08): statistik och startelvor via summary, bara vid tryck på knappen. Bara i minnet (sessionen);
+// en pågående match hämtas om högst en gång per CONFIG.sameUrlMs.
+const details = new Map(), detailsLoading = new Set();
+async function fetchDetails(m, done) {
+  if (detailsLoading.has(m.id)) return;
+  detailsLoading.add(m.id);
+  try { details.set(m.id, { ts: Date.now(), d: parseSummaryDetails(await getJSON(espnUrl('summary', m.leagueId, { event: m.id }), m.state === 'in'), m.home.id, m.away.id) }); }
+  catch { details.set(m.id, { ts: Date.now(), d: null }); }
+  detailsLoading.delete(m.id);
+  done();
+}
 async function fetchGoals(m, done) {
   if (goalsLoading.has(m.id) || m.state !== 'post') return;
   goalsLoading.add(m.id);
