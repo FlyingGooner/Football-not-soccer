@@ -97,3 +97,4 @@ I18N.add({
   [/^för (\d+) min sedan$/, '$1 min ago'],
   [/^(\d+) min sedan$/, '$1 min ago'],
 ]);
+I18N.add({ '(den här)': '(this one)' });

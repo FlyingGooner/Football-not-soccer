@@ -556,6 +556,7 @@ $('install').addEventListener('click', async () => {
 
 // ---------- Start ----------
 $('version').textContent = 'v' + self.APP_VERSION;
+$('apps-rows').replaceWith(self.appsRows('Football-not-soccer'));   // Alla mina appar (gemensam apps.js)
 addEventListener('online', () => { if (!document.hidden && view !== 'settings') refresh(); });
 addEventListener('offline', () => renderStatus('Offline – visar sparad data', true));
 let startView = 'matches';
