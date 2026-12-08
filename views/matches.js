@@ -163,15 +163,16 @@ function renderLeagueMatches() {
       el('span', { class: 'dmain', text: rel || fmtDate.format(d) }), rel ? el('span', { class: 'dsub muted', text: fmtDate.format(d) }) : null),
     nav(1));
   const loading = ids.some((id) => !L(id).league);
-  // Favoritlagets nästa match (2026-12-08): en rad överst i Matcher när den inte redan syns i dagens lista.
+  // Favoritlagets nästa match (2026-12-08): eget matchkort överst under rubriken Följer, när den inte redan syns i dagens lista.
   const fav = (() => {
     if (!team) return null;
     const nx = ((teamData() || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0];
     if (!nx || (dayOff === 0 && sameDay(nx, key) && ids.includes(nx.leagueId))) return null;
-    const when = nx.state === 'in' ? liveText(nx) : `${fmtDate.format(new Date(nx.date))} ${fmtTime.format(new Date(nx.date))}`;
-    return el('button', { type: 'button', class: 'fav-next', on: { click: () => go('fav') } },
-      el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: nx.state === 'in' ? 'Nu: ' : 'Nästa: ' }), el('b', { 'data-no-tr': '', text: opponent(nx).name }),
-      el('span', { text: ` (${isHomeFor(nx) ? 'Hemma' : 'Borta'}) · ` }), el('span', { class: nx.state === 'in' ? 'live' : '', text: when }));
+    const live = nx.state === 'in';
+    return el('section', { class: 'dleague dfav' },
+      el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' }),
+        live ? null : el('span', { text: ` · ${fmtDate.format(new Date(nx.date))}` })),
+      matchRow(nx));
   })();
   const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));

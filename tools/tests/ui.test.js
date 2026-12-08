@@ -448,6 +448,6 @@ T.test('Favorit: 📅 Lägg i kalendern; Matcher: favoritens nästa match övers
   T.ok(blob && blob.type === 'text/calendar', 'ics skapad');
   T.ok((await blob.text()).includes('BEGIN:VEVENT'), 'innehåll');
   tab('matches'); await settle();
-  const f = T.$('#match-list .fav-next');
-  if (f) { T.ok(/Nästa|Next/.test(f.textContent), 'raden'); f.click(); await T.wait(); T.ok(!T.$('#view-fav').hidden, 'till Favorit'); tab('matches'); await settle(); }
+  const f = T.$('#match-list .dfav');
+  if (f) { T.ok(/Följer|Following/.test(f.textContent), 'rubriken'); T.ok(f.querySelector('.mc'), 'matchkort som de andra'); }
 });
