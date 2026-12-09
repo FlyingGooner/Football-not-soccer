@@ -32,7 +32,7 @@
     const rs = rows(), ks = keyed(rs);
     const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }));
     snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), nums: nums(), dlgs: new Map() };
-    document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, d.getBoundingClientRect()));
+    document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
   }
@@ -188,6 +188,8 @@
   }
   const obs = new MutationObserver(onMutate);
 
+  // 2026-12-09: dialogens plats utan transform (mätt mitt i uppväxten blev spöket fel placerat)
+  function dlgRect(d) { return { left: d.offsetLeft, top: d.offsetTop, width: d.offsetWidth, height: d.offsetHeight }; }
   function dlgGhost(d, rect) {
     if (reduced() || exact() || !rect || !rect.width) return;
     const g = d.cloneNode(true); g.classList.add('m3-ghost', 'm3-ghost-dlg'); g.classList.remove('m3-grow'); g.inert = true; g.setAttribute('aria-hidden', 'true');
@@ -238,7 +240,7 @@
       for (const m of list) {
         const el = m.target;
         if (el.tagName === 'DIALOG' && el.open && !el.classList.contains('m3-ghost') && !reduced()) {
-          setTimeout(() => { if (el.open) el.__m3rect = el.getBoundingClientRect(); }, 460);
+          setTimeout(() => { if (el.open) el.__m3rect = dlgRect(el); }, 60);
           // Direkt (före första bilden), annars syns appens egen animering först och dialogen hoppar.
           { const r = el.getBoundingClientRect();
             if (lastPt && r.width) { el.style.transformOrigin = Math.max(0, Math.min(r.width, lastPt[0] - r.left)) + 'px ' + Math.max(0, Math.min(r.height, lastPt[1] - r.top)) + 'px'; el.classList.add('m3-grow'); } }   // kvar tills rutan stängs: tas klassen bort byts animeringen och appens egen startar om
