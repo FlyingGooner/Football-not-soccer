@@ -37,7 +37,8 @@ function expandable(row, m, tag = 'div') {
     if (!open) { fill(box); return; }
     const evs = matchEvents(m);
     if (evs === undefined) { fill(box, el('div', { class: 'evs muted small', text: 'Hämtar…' })); fetchGoals(m, () => { if (box.isConnected) sync(); }); return; }
-    fill(box, eventsView({ ...m, events: evs }, m.state === 'post'), detailsView(m, sync));
+    fill(box, eventsView({ ...m, events: evs }, m.state === 'post'),
+      el('button', { type: 'button', class: 'link det-btn', text: 'Matchsida ›', on: { click: (e) => { e.stopPropagation(); openMatch(m); } } }));
   };
   const toggle = () => { if (openMatches.has(m.id)) openMatches.delete(m.id); else openMatches.add(m.id); sync(); };
   row.classList.add('tap'); row.setAttribute('role', 'button'); row.tabIndex = 0;
@@ -46,46 +47,25 @@ function expandable(row, m, tag = 'div') {
   sync();
   return [row, box];
 }
-// Matchdetaljer (2026-12-08): knappen 📊 hämtar statistik och startelvor (ett anrop); visas under målen.
-const openDetails = new Set();
-function detailsView(m, sync) {
-  const has = details.get(m.id), open = openDetails.has(m.id);
-  const btn = el('button', { type: 'button', class: 'link det-btn', 'aria-expanded': String(open), text: open ? 'Dölj' : '📊 Statistik och laguppställning' });
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (open) { openDetails.delete(m.id); sync(); return; }
-    openDetails.add(m.id);
-    if (!has || (m.state === 'in' && Date.now() - has.ts > CONFIG.sameUrlMs)) { fetchDetails(m, sync); }
-    sync();
-  });
-  if (!open) return el('div', { class: 'det' }, btn);
-  if (!has || detailsLoading.has(m.id)) return el('div', { class: 'det' }, btn, el('p', { class: 'muted small', text: 'Hämtar…' }));
-  const d = has.d;
-  if (!d || (!d.stats.length && !d.home && !d.away)) return el('div', { class: 'det' }, btn, el('p', { class: 'muted small', text: 'Ingen statistik tillgänglig.' }));
-  // Snyggare detaljer (2026-12-09): staplar per nyckeltal, nollrader dolda, flikar Statistik/Startelvor, lagmärke över elvorna.
-  const tabOf = detailTab.get(m.id) || (d.stats.length ? 'stats' : 'xi');
-  const tabBtn = (id, label) => el('button', { type: 'button', class: 'det-tab' + (tabOf === id ? ' on' : ''), 'aria-pressed': String(tabOf === id), text: label,
-    on: { click: (e) => { e.stopPropagation(); detailTab.set(m.id, id); sync(); } } });
+// Statistik som staplar (nollrader dolda) och startelvor med lagmärke – används på matchsidan.
+function statsPanel(d) {
   const rows = d.stats.filter(([label, h, a]) => h + a > 0 || label.startsWith('Bollinnehav'));
-  const statRow = ([label, h, a]) => {
-    const t = h + a, hp = t ? Math.round(100 * h / t) : 50;
-    const bar = (cls, w, lead) => { const b = el('span', { class: `det-bar ${cls}${lead ? ' lead' : ''}` }); b.style.width = w + '%'; return b; };
+  if (!rows.length) return el('p', { class: 'muted small mp-empty', text: 'Ingen statistik tillgänglig.' });
+  return el('div', { class: 'det-stats' }, rows.map(([label, h, a]) => {
+    const mx = Math.max(h, a);
+    const bar = (w, lead) => { const b = el('span', { class: 'det-bar' + (lead ? ' lead' : '') }); b.style.width = (mx ? 100 * w / mx : 0) + '%'; return b; };
     return el('div', { class: 'det-row' },
       el('div', { class: 'det-top' }, el('span', { class: 'num' + (h > a ? ' lead' : ''), text: String(h) }), el('span', { class: 'det-l', text: label }), el('span', { class: 'num' + (a > h ? ' lead' : ''), text: String(a) })),
-      el('div', { class: 'det-bars' }, el('span', { class: 'det-half h' }, bar('h', t ? 100 * h / Math.max(h, a) : 0, h > a)), el('span', { class: 'det-half a' }, bar('a', t ? 100 * a / Math.max(h, a) : 0, a > h))),
-      );
-  };
-  const xi = (t, side) => el('div', { class: 'det-xi' },
-    el('div', { class: 'det-team' }, logo(side.logo), el('span', { class: 'det-tn' }, teamName(side, m.leagueId)), t && t.formation ? el('span', { class: 'det-f muted', text: t.formation }) : null),
-    t ? el('ol', {}, t.xi.map((p) => el('li', {}, el('span', { class: 'det-no', text: p.no }), el('span', { 'data-no-tr': '', text: p.name })))) : el('p', { class: 'muted small', text: '–' }));
-  const hasXi = !!(d.home || d.away);
-  const panelStats = rows.length ? el('div', { class: 'det-stats', hidden: tabOf !== 'stats' }, rows.map(statRow)) : null;
-  const panelXi = hasXi ? el('div', { class: 'det-xis', hidden: tabOf !== 'xi' }, xi(d.home, m.home), xi(d.away, m.away)) : null;
-  return el('div', { class: 'det open' }, btn,
-    rows.length && hasXi ? el('div', { class: 'det-tabs' }, tabBtn('stats', 'Statistik'), tabBtn('xi', 'Startelvor')) : null,
-    panelStats, panelXi);
+      el('div', { class: 'det-bars' }, el('span', { class: 'det-half h' }, bar(h, h > a)), el('span', { class: 'det-half a' }, bar(a, a > h))));
+  }));
 }
-const detailTab = new Map();   // match id → 'stats' | 'xi' (session only)
+function xiPanel(d, m) {
+  if (!d.home && !d.away) return el('p', { class: 'muted small mp-empty', text: 'Ingen laguppställning tillgänglig.' });
+  const xi = (t, side) => el('div', { class: 'det-xi' },
+    el('div', { class: 'det-team' }, logo(side.logo), el('span', { class: 'det-tn', 'data-no-tr': '', text: side.name }), t && t.formation ? el('span', { class: 'det-f muted', text: t.formation }) : null),
+    t ? el('ol', {}, t.xi.map((p) => el('li', {}, el('span', { class: 'det-no', text: p.no }), el('span', { 'data-no-tr': '', text: p.name })))) : el('p', { class: 'muted small', text: '–' }));
+  return el('div', { class: 'det-xis' }, xi(d.home, m.home), xi(d.away, m.away));
+}
 // Leader/winner's side ' win', loser's ' lose'; a draw or no score stays neutral (hero and Matcher rows).
 function sides(m) {
   const hs = Number(m.homeScore), as = Number(m.awayScore), scored = m.state !== 'pre' && Number.isFinite(hs) && Number.isFinite(as);

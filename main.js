@@ -12,6 +12,7 @@ function render() {
   fill($('tab-fav-icon'), fav ? logo(fav.logo) : '☆');
   $('tab-fav-name').textContent = fav ? fav.name : 'Favorit';
   arrange(); renderPickers(); renderLeagueMatches(); renderTable(); renderTeam(); renderFollowed(); renderTeamPicker(); renderSettings(); renderLayout(); renderPwd();
+  if (mp) renderMatch();
 }
 
 // ---------- Router (tabs, see ../STIL.md); 'pick' = the team picker, not a tab ----------
@@ -49,7 +50,10 @@ function backTo(v) {
   go(v, v !== 'pick', false);   // replaces this step (no async history.back: taps right after must not race it)
 }
 addEventListener('popstate', () => {
-  const h = location.hash.slice(1), v = h === 'pick' ? 'pick' : loadTab(h) || 'matches';
+  const h = location.hash.slice(1);
+  if (mp && h !== 'match') { closeMatch(); if (h === view) return; }   // Matchsidan (2026-12-09): Bakåt stänger den först
+  if (h === 'match') { if (!mp) history.back(); return; }   // framåt till en stängd matchsida: hoppa förbi
+  const v = h === 'pick' ? 'pick' : loadTab(h) || 'matches';
   if (v === view && !peek) return;
   if (peek) { peek = null; syncFav(); teamOpen.next = teamOpen.last = false; }
   go(v, v !== 'pick', false);

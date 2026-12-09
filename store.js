@@ -294,7 +294,7 @@ const STAT_KEYS = [['possessionPct', 'Bollinnehav %'], ['totalShots', 'Skott'], 
   ['foulsCommitted', 'Regelbrott'], ['offsides', 'Offside'], ['yellowCards', 'Gula kort'], ['redCards', 'Röda kort'], ['saves', 'Räddningar']];
 const clip = (v, n) => { const t = str(v); return t ? t.replace(/[\u0000-\u001f]/g, '').trim().slice(0, n) : null; };
 function parseSummaryDetails(data, homeId, awayId) {
-  const out = { stats: [], home: null, away: null };
+  const out = { stats: [], home: null, away: null, events: [], commentary: [] };
   if (!isObj(data)) return out;
   const teams = isObj(data.boxscore) && Array.isArray(data.boxscore.teams) ? data.boxscore.teams.filter(isObj) : [];
   const tid = (x) => String((isObj(x.team) && x.team.id) ?? '');
@@ -316,6 +316,18 @@ function parseSummaryDetails(data, homeId, awayId) {
     return xi.length ? { formation: /^[\d-]{3,12}$/.test(String(r.formation ?? '')) ? String(r.formation) : '', xi } : null;
   };
   out.home = lineup(homeId); out.away = lineup(awayId);
+  // Matchsida (2026-12-09): alla händelser (mål, kort, byten) och kommentarer om källan har dem. Text från källan bara som data, klippt.
+  const ke = Array.isArray(data.keyEvents) ? data.keyEvents.filter(isObj) : [];
+  out.events = ke.map((d) => {
+    const t = (str(isObj(d.type) && d.type.text) || '').toLowerCase();
+    const kind = d.scoringPlay === true || t.includes('goal') ? 'goal' : t.includes('red card') ? 'red' : t.includes('yellow card') ? 'yellow' : t.includes('substitution') ? 'sub' : null;
+    if (!kind) return null;
+    const ps = (Array.isArray(d.participants) ? d.participants : []).map((p) => clip(isObj(p) && isObj(p.athlete) && (p.athlete.displayName || p.athlete.shortName), 40)).filter(Boolean);
+    return { kind, min: clip(isObj(d.clock) && d.clock.displayValue, 10) || '', teamId: String((isObj(d.team) && d.team.id) ?? ''), name: ps[0] || '?', other: ps[1] || '',
+      pen: kind === 'goal' && t.includes('penalty'), og: kind === 'goal' && t.includes('own goal') };
+  }).filter(Boolean).slice(0, 80);
+  out.commentary = (Array.isArray(data.commentary) ? data.commentary.filter(isObj) : []).map((c) => ({
+    min: clip(isObj(c.time) && c.time.displayValue, 10) || '', text: clip(c.text, 400) })).filter((c) => c.text).slice(-300).reverse();
   return out;
 }
 // Kalenderfil (2026-12-08): en match som .ics (RFC 5545), skapad i appen – inget anrop. Två timmar lång.

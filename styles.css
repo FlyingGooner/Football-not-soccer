@@ -718,3 +718,40 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .det-no { flex: 0 0 1.5rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Favoritlagets nästa match överst i Matcher (2026-12-08) */
 .ics-btn { display: block; margin: 6px auto 0; }
+
+/* Matchsida (2026-12-09, som FotMob) */
+.mp-open body { overflow: hidden; }
+.mpage { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.mpage[hidden] { display: none; }
+.mp-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg); }
+.mp-league { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-hero { margin: 0 16px; padding: 16px 12px 14px; border-radius: 20px; background: var(--card); }
+.mp-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; }
+.mp-side { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; font-weight: 600; }
+.mp-side .logo, .mp-side img { width: 56px; height: 56px; }
+.mp-name { overflow-wrap: anywhere; }
+.mp-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 10px; }
+.mp-score { font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.mp-time { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+.mp-scs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 12px; font-size: .8125rem; color: var(--muted); }
+.mp-scs > div:first-child { text-align: right; }
+.mp-ball { opacity: .7; }
+.mp-tabs { position: sticky; top: 52px; z-index: 1; display: flex; gap: 4px; overflow-x: auto; margin: 12px 16px 0; padding: 3px; border-radius: 999px; background: var(--card); scrollbar-width: none; }
+.mp-tab { flex: 1 0 auto; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.mp-tab.on { background: var(--primary); color: var(--on-primary); }
+.mp-body { margin: 12px 16px 0; padding: 14px 12px; border-radius: 20px; background: var(--card); }
+.mp-empty { text-align: center; padding: 12px 0; }
+.mp-evs, .mp-com { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mp-ev { display: grid; grid-template-columns: 2.75rem 1.5rem 1fr; align-items: center; gap: 6px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: .9375rem; }
+.mp-ev:last-child { border-bottom: 0; }
+.mp-ev.a { grid-template-columns: 1fr 1.5rem 2.75rem; }
+.mp-ev.a .mp-min { order: 3; text-align: right; }
+.mp-ev.a .mp-ic { order: 2; }
+.mp-ev.a .mp-who { order: 1; text-align: right; }
+.mp-min { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+.mp-ic { text-align: center; }
+.mp-out { display: block; }
+.mp-ev.k-goal .mp-who { font-weight: 600; }
+.mp-com li { padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.mp-com li:last-child { border-bottom: 0; }
+.mp-com p { margin: 4px 0 0; line-height: 1.45; }

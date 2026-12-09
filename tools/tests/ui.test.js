@@ -213,16 +213,20 @@ T.test('Favorit: mittknappen visar laget, form, listor, spelad match → mål vi
   click(m); click(m);
   T.eq(__calls.length, n, 'sparade mål hämtas inte igen');
 });
-T.test('Matchdetaljer: 📊 hämtar statistik och startelvor vid tryck (2026-12-08)', async () => {
+T.test('Matchsida: Matchsida › öppnar sidan, flikar, Bakåt stänger (2026-12-09)', async () => {
   const b = T.$('#team-last .det-btn'); T.ok(b, 'knappen under målen');
-  const n = __calls.length;
+  const n = __calls.length, tabs = () => document.querySelectorAll('#match-page .mp-tab');
   b.click();
-  await T.until(() => T.$('#team-last .det-stats'), 'statistik');
-  T.ok(T.$('#team-last .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
-  T.eq(document.querySelectorAll('#team-last .det-xi li').length, 22, 'två elvor');
-  T.ok(__calls.length <= n + 1, 'högst ett anrop (samma summary som målen återanvänds)');
-  T.$('#team-last .det-btn').click(); await T.wait();
-  T.ok(!T.$('#team-last .det-stats'), 'Dölj');
+  T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'sidan öppen, ett steg');
+  T.ok(T.$('#match-page .mp-ev'), 'händelser');
+  tabs()[1].click();
+  await T.until(() => T.$('#match-page .det-stats'), 'statistik');
+  T.ok(T.$('#match-page .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
+  tabs()[2].click();
+  T.eq(document.querySelectorAll('#match-page .det-xi li').length, 22, 'två elvor');
+  T.ok(__calls.length <= n + 1, 'högst ett anrop');
+  history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger');
+  T.eq(view, 'fav', 'kvar i Favorit');
 });
 T.test('Lag: märkesrad, favoriten först, filter, pågående match, Kommande/Spelad fälls ut', async () => {
   tab('team');
