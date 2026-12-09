@@ -22,7 +22,8 @@ function lastUpdated() {
   return Math.min(u.table || 0, other || 0) || null;
 }
 function renderStatus(msg, isError) {
-  const s = $('status'), t = view === 'settings' ? null : lastUpdated(), parts = [];
+  const s = $('status'), base = view === 'settings' ? null : lastUpdated(), parts = [];
+  const t = base && liveAt > base && currentMatches().some((m) => m.state === 'in') ? liveAt : base;   // live-hämtningen räknas (2026-12-09)
   s.className = isError ? 'error' : '';
   if (t) parts.push(`Uppdaterad ${new Date(t).toDateString() === new Date().toDateString() ? '' : fmtDate.format(t) + ' '}${fmtTime.format(t)}`);
   if (msg) parts.push(msg);

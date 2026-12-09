@@ -155,9 +155,12 @@ function scheduleLive() {
   clearTimeout(liveTimer);
   const live = currentMatches().filter((m) => m.state === 'in');
   if (!live.length || document.hidden) return;
+  // 2026-12-09: tillbaka i appen efter en stund → pågående matcher uppdateras direkt, inte först efter livePollMs.
   liveTimer = setTimeout(async () => {
     try {
+      liveTry = Date.now();
       const fresh = await fetchLive(live);
+      liveAt = Date.now();
       const byId = new Map(fresh.map((m) => [m.id, m]));
       // Written to every cached league and team, so Matcher and Lag agree.
       const upd = (list) => (Array.isArray(list) ? list.map((m) => byId.get(m.id) || m) : list);
@@ -166,11 +169,12 @@ function scheduleLive() {
       saveCache();
       const done = live.filter((m) => (byId.get(m.id) || m).state === 'post');
       if (done.length) { done.forEach((m) => tableDue.add(m.leagueId)); await refresh(); return; }
-      render();
+      render(); renderStatus();
     } catch { /* keep showing last known */ }
     scheduleLive();
-  }, CONFIG.livePollMs);
+  }, Math.max(0, CONFIG.livePollMs - (Date.now() - liveTry)));
 }
+let liveAt = 0, liveTry = 0;   // senaste lyckade live-hämtning, senaste försök (styr nästa, även vid fel)
 setInterval(() => { document.querySelectorAll('[data-kickoff]').forEach((n) => { n.textContent = countdown(new Date(n.dataset.kickoff) - Date.now()); }); }, 30000);
 let filePick = false;   // returning from the file picker is not "reopening the app"
 document.addEventListener('visibilitychange', () => {
