@@ -8,9 +8,9 @@
   --m3-short: 150ms; --m3-medium: 300ms; --m3-long: 400ms;
 }
 /* Flikbyte: shared axis X (fram/bak), annars fade through */
-main.m3-fwd { animation: m3-axis-fwd var(--m3-long) var(--m3-emph-dec); }
-main.m3-back { animation: m3-axis-back var(--m3-long) var(--m3-emph-dec); }
-main.m3-fade { animation: m3-fade-through var(--m3-medium) var(--m3-emph-dec); }
+main .m3-fwd, main.m3-fwd { animation: m3-axis-fwd var(--m3-long) var(--m3-emph-dec); }
+main .m3-back, main.m3-back { animation: m3-axis-back var(--m3-long) var(--m3-emph-dec); }
+main .m3-fade, main.m3-fade { animation: m3-fade-through var(--m3-medium) var(--m3-emph-dec); }
 @keyframes m3-axis-fwd { from { opacity: 0; translate: 30px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes m3-axis-back { from { opacity: 0; translate: -30px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes m3-fade-through { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
@@ -39,8 +39,9 @@ dialog.m3-grow[open] { animation: m3-grow var(--m3-long) var(--m3-emph-dec) !imp
 .m3-tick { animation: m3-tick 300ms var(--m3-emph-dec); }
 @keyframes m3-tick { 0% { scale: .6; } 60% { scale: 1.15; } 100% { scale: 1; } }
 /* Diagram växer fram */
-.m3-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: m3-bar-y 500ms var(--m3-emph-dec) both; }
-@keyframes m3-bar-y { from { scale: 1 0; } }
+.m3-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: m3-bar-y 560ms var(--m3-emph-dec) both; }
+/* Staplarna växer upp, skjuter lite över och landar (M3 Expressive-fjäder) */
+@keyframes m3-bar-y { 0% { scale: 1 0; } 70% { scale: 1 1.06; } 100% { scale: 1 1; } }   /* ingen opacitet: staplarna behåller sin egen färg (passerade timmar är dämpade) */
 .m3-barx { transform-origin: 0 50%; animation: m3-bar-x 500ms var(--m3-emph-dec) both; }
 @keyframes m3-bar-x { from { scale: 0 1; } }
 .m3-reveal { animation: m3-reveal 600ms var(--m3-emph) both; }
@@ -48,5 +49,27 @@ dialog.m3-grow[open] { animation: m3-grow var(--m3-long) var(--m3-emph-dec) !imp
 .m3-pop { animation: m3-pop-in var(--m3-medium) var(--m3-emph-dec) both; }
 @keyframes m3-pop-in { from { opacity: 0; scale: .5; } }
 @media (prefers-reduced-motion: reduce) {
-  .m3-enter, .m3-ghost, .m3-rip, .m3-tick, .m3-bar, .m3-barx, .m3-reveal, .m3-pop, main.m3-fwd, main.m3-back, main.m3-fade, dialog.m3-grow[open] { animation: none !important; }
+  .m3-enter, .m3-ghost, .m3-rip, .m3-tick, .m3-bar, .m3-barx, .m3-reveal, .m3-pop, main .m3-fwd, main .m3-back, main .m3-fade, main.m3-fwd, main.m3-back, main.m3-fade, dialog.m3-grow[open] { animation: none !important; }
 }
+/* Varv 1 (2026-12-09): korten tonar in ett i taget vid flikbyte */
+.m3-stagger { animation: m3-stagger 380ms var(--m3-emph-dec) both; }
+@keyframes m3-stagger { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+main .m3-fwd, main .m3-back { animation-duration: 340ms; }
+@keyframes m3-fade-through { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m3-axis-fwd { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes m3-axis-back { from { opacity: 0; translate: -24px 0; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .m3-stagger { animation: none !important; } }
+/* Varv 3: nytt innehåll i ett kort som växer, nyss valt */
+.m3-soft { animation: m3-soft 360ms var(--m3-emph-dec) both; }
+@keyframes m3-soft { from { opacity: 0; translate: 0 -6px; } }
+.m3-sel { animation: m3-sel 360ms var(--m3-emph-dec); }
+@keyframes m3-sel { 0% { scale: .92; } 55% { scale: 1.04; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .m3-soft, .m3-sel { animation: none !important; } }
+/* Varv 8: menyradens markering växer ut från mitten */
+.m3-pill { animation: m3-pill 420ms var(--m3-emph-dec); }
+@keyframes m3-pill { from { clip-path: inset(0 30% round 16px); } to { clip-path: inset(0 0 round 16px); } }   /* klippning, inte skalning: ikonen behåller formen */
+@media (prefers-reduced-motion: reduce) { .m3-pill { animation: none !important; } }
+/* Varv 5 (Task buddy): öppnad rad växer ut till en egen vy (container transform) */
+main .m3-expand { animation: m3-expand 380ms var(--m3-emph-dec) both; }
+@keyframes m3-expand { from { opacity: 0; scale: 1 .82; } 30% { opacity: 1; } to { opacity: 1; scale: 1 1; } }
+@media (prefers-reduced-motion: reduce) { main .m3-expand { animation: none !important; } }
