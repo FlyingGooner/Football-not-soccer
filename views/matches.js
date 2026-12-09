@@ -50,7 +50,7 @@ function expandable(row, m, tag = 'div') {
 const openDetails = new Set();
 function detailsView(m, sync) {
   const has = details.get(m.id), open = openDetails.has(m.id);
-  const btn = el('button', { type: 'button', class: 'link det-btn', 'aria-expanded': String(open), text: open ? 'Dölj statistik' : '📊 Statistik och laguppställning' });
+  const btn = el('button', { type: 'button', class: 'link det-btn', 'aria-expanded': String(open), text: open ? 'Dölj' : '📊 Statistik och laguppställning' });
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (open) { openDetails.delete(m.id); sync(); return; }
@@ -62,13 +62,30 @@ function detailsView(m, sync) {
   if (!has || detailsLoading.has(m.id)) return el('div', { class: 'det' }, btn, el('p', { class: 'muted small', text: 'Hämtar…' }));
   const d = has.d;
   if (!d || (!d.stats.length && !d.home && !d.away)) return el('div', { class: 'det' }, btn, el('p', { class: 'muted small', text: 'Ingen statistik tillgänglig.' }));
-  const xi = (t) => (t ? el('div', { class: 'det-xi' }, t.formation ? el('b', { text: t.formation }) : null,
-    el('ol', {}, t.xi.map((p) => el('li', {}, el('span', { class: 'muted', text: p.no }), ' ', el('span', { 'data-no-tr': '', text: p.name }))))) : el('div', { class: 'det-xi muted small', text: '–' }));
-  return el('div', { class: 'det' }, btn,
-    d.stats.length ? el('table', { class: 'det-stats' }, el('tbody', {}, d.stats.map(([label, h, a]) => el('tr', {},
-      el('td', { class: 'num' + (h > a ? ' lead' : ''), text: String(h) }), el('th', { scope: 'row', text: label }), el('td', { class: 'num' + (a > h ? ' lead' : ''), text: String(a) }))))) : null,
-    d.home || d.away ? [el('h3', { class: 'det-h', text: 'Startelvor' }), el('div', { class: 'det-xis' }, xi(d.home), xi(d.away))] : null);
+  // Snyggare detaljer (2026-12-09): staplar per nyckeltal, nollrader dolda, flikar Statistik/Startelvor, lagmärke över elvorna.
+  const tabOf = detailTab.get(m.id) || (d.stats.length ? 'stats' : 'xi');
+  const tabBtn = (id, label) => el('button', { type: 'button', class: 'det-tab' + (tabOf === id ? ' on' : ''), 'aria-pressed': String(tabOf === id), text: label,
+    on: { click: (e) => { e.stopPropagation(); detailTab.set(m.id, id); sync(); } } });
+  const rows = d.stats.filter(([label, h, a]) => h + a > 0 || label.startsWith('Bollinnehav'));
+  const statRow = ([label, h, a]) => {
+    const t = h + a, hp = t ? Math.round(100 * h / t) : 50;
+    const bar = (cls, w, lead) => { const b = el('span', { class: `det-bar ${cls}${lead ? ' lead' : ''}` }); b.style.width = w + '%'; return b; };
+    return el('div', { class: 'det-row' },
+      el('div', { class: 'det-top' }, el('span', { class: 'num' + (h > a ? ' lead' : ''), text: String(h) }), el('span', { class: 'det-l', text: label }), el('span', { class: 'num' + (a > h ? ' lead' : ''), text: String(a) })),
+      el('div', { class: 'det-bars' }, el('span', { class: 'det-half h' }, bar('h', t ? 100 * h / Math.max(h, a) : 0, h > a)), el('span', { class: 'det-half a' }, bar('a', t ? 100 * a / Math.max(h, a) : 0, a > h))),
+      );
+  };
+  const xi = (t, side) => el('div', { class: 'det-xi' },
+    el('div', { class: 'det-team' }, logo(side.logo), el('span', { class: 'det-tn' }, teamName(side, m.leagueId)), t && t.formation ? el('span', { class: 'det-f muted', text: t.formation }) : null),
+    t ? el('ol', {}, t.xi.map((p) => el('li', {}, el('span', { class: 'det-no', text: p.no }), el('span', { 'data-no-tr': '', text: p.name })))) : el('p', { class: 'muted small', text: '–' }));
+  const hasXi = !!(d.home || d.away);
+  const panelStats = rows.length ? el('div', { class: 'det-stats', hidden: tabOf !== 'stats' }, rows.map(statRow)) : null;
+  const panelXi = hasXi ? el('div', { class: 'det-xis', hidden: tabOf !== 'xi' }, xi(d.home, m.home), xi(d.away, m.away)) : null;
+  return el('div', { class: 'det open' }, btn,
+    rows.length && hasXi ? el('div', { class: 'det-tabs' }, tabBtn('stats', 'Statistik'), tabBtn('xi', 'Startelvor')) : null,
+    panelStats, panelXi);
 }
+const detailTab = new Map();   // match id → 'stats' | 'xi' (session only)
 // Leader/winner's side ' win', loser's ' lose'; a draw or no score stays neutral (hero and Matcher rows).
 function sides(m) {
   const hs = Number(m.homeScore), as = Number(m.awayScore), scored = m.state !== 'pre' && Number.isFinite(hs) && Number.isFinite(as);

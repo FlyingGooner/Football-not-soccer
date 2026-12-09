@@ -695,13 +695,26 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Matchdetaljer (2026-12-08) */
 .det { padding: 4px 0 8px; }
 .det-btn { display: block; margin: 4px auto; }
-.det-stats { width: 100%; border-collapse: collapse; font-size: .875rem; }
-.det-stats th { font-weight: 400; color: var(--muted, inherit); text-align: center; padding: 3px 6px; }
-.det-stats td.num { width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
-.det-stats td.lead { font-weight: 700; }
-.det-h { font-size: .875rem; margin: 10px 0 4px; text-align: center; }
-.det-xis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: .8125rem; }
-.det-xi ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
-.det-xi li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det.open { margin: 4px 8px 10px; padding: 4px 12px 12px; border-radius: 14px; background: var(--bg); }
+.det-tabs { display: flex; gap: 4px; padding: 3px; margin: 2px 0 10px; border-radius: 999px; background: var(--card); }
+.det-tab { flex: 1; min-height: 36px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.det-tab.on { background: var(--primary); color: var(--on-primary, #fff); }
+.det-stats { display: grid; gap: 12px; }
+.det-top { display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: center; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.det-top .num:last-child { text-align: right; }
+.det-top .num.lead { font-weight: 700; }
+.det-l { text-align: center; font-size: .8125rem; color: var(--muted); }
+.det-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.det-half { display: flex; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.det-half.h { justify-content: flex-end; }
+.det-bar { display: block; height: 100%; border-radius: 3px; background: var(--muted); opacity: .55; }
+.det-bar.lead { background: var(--primary); opacity: 1; }
+.det-xis { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: .875rem; }
+.det-team { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); font-weight: 600; min-width: 0; }
+.det-tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-f { margin-left: auto; font-weight: 400; font-size: .75rem; }
+.det-xi ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.det-xi li { display: flex; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-no { flex: 0 0 1.5rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Favoritlagets nästa match överst i Matcher (2026-12-08) */
 .ics-btn { display: block; margin: 6px auto 0; }

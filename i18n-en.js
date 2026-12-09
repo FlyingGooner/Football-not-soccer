@@ -100,7 +100,7 @@ I18N.add({
 I18N.add({ '(den här)': '(this one)' });
 I18N.add({
   '📊 Statistik och laguppställning': '📊 Stats and line-ups', 'Dölj statistik': 'Hide stats', 'Ingen statistik tillgänglig.': 'No stats available.',
-  'Startelvor': 'Starting XIs', 'Bollinnehav %': 'Possession %', 'Skott': 'Shots', 'Skott på mål': 'Shots on target', 'Hörnor': 'Corners',
+  'Statistik': 'Stats', 'Dölj': 'Hide', 'Startelvor': 'Starting XIs', 'Bollinnehav %': 'Possession %', 'Skott': 'Shots', 'Skott på mål': 'Shots on target', 'Hörnor': 'Corners',
   'Regelbrott': 'Fouls', 'Offside': 'Offside', 'Gula kort': 'Yellow cards', 'Röda kort': 'Red cards', 'Räddningar': 'Saves',
 });
 I18N.add({ 'Nästa:': 'Next:', 'Nu:': 'Now:', '(Hemma) ·': '(Home) ·', '(Borta) ·': '(Away) ·' });
