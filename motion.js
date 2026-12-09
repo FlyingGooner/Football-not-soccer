@@ -123,7 +123,9 @@
       if (p.kind === 'tab') { viewIn(p.dir); return; }
       if (p.kind === 'page') {   // bara delarna som ändrats glider; rubriker som är kvar står still
         const now = parts(); let n = 0;
-        now.forEach(([el, t]) => { if (p.parts.some(([, o]) => o === t)) return; const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir, 450); n++; });
+        // Från den första delen som ändrats och nedåt glider allt tillsammans (annars rör sig halva vyn och resten hoppar).
+        let from = now.findIndex(([, t]) => !p.parts.some(([, o]) => o === t));
+        if (from >= 0) now.slice(from).forEach(([el]) => { const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir, 450); n++; });
         if (!n) viewIn(p.dir); else growCharts();
         return;
       }
@@ -175,7 +177,19 @@
   }
   const obs = new MutationObserver(onMutate);
 
-  function ripple(e) {
+  // Ripple startar först när fingret legat still en stund (som i Android) – annars blinkar knappen under fingret vid svep och skroll.
+  let ripT = null, ripP = null, ripEv = null;
+  addEventListener('pointermove', (e) => { if (ripP && Math.hypot(e.clientX - ripP[0], e.clientY - ripP[1]) > 8) { clearTimeout(ripT); ripP = null; ripEv = null; } }, true);
+  addEventListener('pointerup', () => { const ev = ripP && ripEv; clearTimeout(ripT); ripP = null; ripEv = null; if (ev) ripple(ev, true); }, true);   // snabbt tryck: visa den när fingret släpps
+  addEventListener('pointercancel', () => { clearTimeout(ripT); ripP = null; }, true);
+  addEventListener('scroll', () => { clearTimeout(ripT); ripP = null; }, true);
+  function rippleLater(e) {
+    clearTimeout(ripT); ripP = [e.clientX, e.clientY];
+    if (e.pointerType !== 'touch') return ripple(e);
+    const ev = { button: e.button, target: e.target, clientX: e.clientX, clientY: e.clientY };
+    ripEv = ev; ripT = setTimeout(() => { if (ripP) { ripEv = null; ripple(ev, true); } }, 70);
+  }
+  function ripple(e, late) {
     if (reduced() || e.button > 0) return;
     const t = e.target.closest && e.target.closest('button, .btn, .chip, .seg, [role="button"], [role="tab"], summary, a[href], li[tabindex], label.row');
     if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
@@ -190,6 +204,7 @@
     box.appendChild(i); host.appendChild(box);
     const end = () => { if (!t.isConnected) { box.remove(); return; } removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 260); }, 120); };
     addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+    if (late && !ripP) end();
     setTimeout(() => box.isConnected && end(), 1500);
   }
 
@@ -213,7 +228,7 @@
   function start() {
     main = document.querySelector('main'); if (!main) return;
     obs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // hidden: appar som byter flik genom att dölja sektioner (Budget buddy)
-    addEventListener('pointerdown', (e) => { lastPt = [e.clientX, e.clientY]; ripple(e); take(); }, true);
+    addEventListener('pointerdown', (e) => { lastPt = [e.clientX, e.clientY]; rippleLater(e); take(); }, true);
     addEventListener('click', (e) => {
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
       if (b && bs.includes(b)) { const a = activeIdx(bs), n = bs.indexOf(b); if (a !== n) { pending = { t: performance.now(), kind: 'tab', dir: a < 0 ? 'm3-fade' : (n > a ? 'm3-fwd' : 'm3-back') }; return; } }
