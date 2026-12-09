@@ -163,15 +163,15 @@ function renderLeagueMatches() {
       el('span', { class: 'dmain', text: rel || fmtDate.format(d) }), rel ? el('span', { class: 'dsub muted', text: fmtDate.format(d) }) : null),
     nav(1));
   const loading = ids.some((id) => !L(id).league);
-  // Favoritlagets nästa match (2026-12-08): eget matchkort överst under rubriken Följer, när den inte redan syns i dagens lista.
+  // Favoritlagets nästa match (2026-12-08): eget matchkort överst under rubriken Följer.
   const fav = (() => {
     if (!team) return null;
     const nx = ((teamData() || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-    if (!nx || (dayOff === 0 && sameDay(nx, key) && ids.includes(nx.leagueId))) return null;
-    const live = nx.state === 'in';
+    if (!nx) return null;   // 2026-12-09: alltid överst, även när matchen är samma dag (syns då också under sin liga)
+    const noDate = nx.state === 'in' || sameDay(nx, key);
     return el('section', { class: 'dleague dfav' },
       el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' }),
-        live ? null : el('span', { text: ` · ${fmtDate.format(new Date(nx.date))}` })),
+        noDate ? null : el('span', { text: ` · ${fmtDate.format(new Date(nx.date))}` })),
       matchRow(nx));
   })();
   const secs = [fav, ...ids.map((id) => {
