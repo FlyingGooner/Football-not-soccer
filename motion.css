@@ -1,0 +1,52 @@
+/* motion.css – Material 3-rörelser, gemensam fil från template (2026-12-09). Ändra bara i template/ och kopiera ut oförändrad.
+   Tider och kurvor enligt M3 (emphasized/standard). JS-delen (motion.js) sätter klasserna; allt stängs av vid "minska rörelse". */
+:root {
+  --m3-emph: cubic-bezier(.2, 0, 0, 1);
+  --m3-emph-dec: cubic-bezier(.05, .7, .1, 1);
+  --m3-emph-acc: cubic-bezier(.3, 0, .8, .15);
+  --m3-std: cubic-bezier(.2, 0, 0, 1);
+  --m3-short: 150ms; --m3-medium: 300ms; --m3-long: 400ms;
+}
+/* Flikbyte: shared axis X (fram/bak), annars fade through */
+main.m3-fwd { animation: m3-axis-fwd var(--m3-long) var(--m3-emph-dec); }
+main.m3-back { animation: m3-axis-back var(--m3-long) var(--m3-emph-dec); }
+main.m3-fade { animation: m3-fade-through var(--m3-medium) var(--m3-emph-dec); }
+@keyframes m3-axis-fwd { from { opacity: 0; translate: 30px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes m3-axis-back { from { opacity: 0; translate: -30px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes m3-fade-through { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
+/* Nya rader glider in */
+.m3-enter { animation: m3-enter var(--m3-medium) var(--m3-emph-dec) both; }
+@keyframes m3-enter { from { opacity: 0; translate: 0 -8px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+/* Spöken: borttagna rader, stängda dialoger och snackbar (bara bild, går inte att trycka på) */
+.m3-ghost { pointer-events: none !important; margin: 0 !important; z-index: 2147483000; }
+.m3-ghost-row { animation: m3-row-out 220ms var(--m3-emph-acc) both; }
+@keyframes m3-row-out { to { opacity: 0; scale: .96 .6; } }
+.m3-ghost-dlg { animation: m3-dlg-out 200ms var(--m3-emph-acc) both !important; }
+@keyframes m3-dlg-out { from { opacity: 1; } to { opacity: 0; scale: .9; translate: 0 8px; } }
+.m3-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.32); pointer-events: none; z-index: 2147482999; animation: m3-scrim-out 200ms linear both; }
+@keyframes m3-scrim-out { to { opacity: 0; } }
+.m3-ghost-snack { animation: m3-snack-out 180ms var(--m3-emph-acc) both !important; }
+@keyframes m3-snack-out { to { opacity: 0; translate: 0 16px; } }
+/* Dialog växer ut från knappen (container transform-känsla) */
+dialog.m3-grow[open] { animation: m3-grow var(--m3-long) var(--m3-emph-dec) !important; }
+@keyframes m3-grow { from { opacity: 0; scale: .6; } 40% { opacity: 1; } to { opacity: 1; scale: 1; } }
+/* Ripple vid tryck */
+.m3-rip { position: fixed; overflow: hidden; pointer-events: none; z-index: 2147483001; }
+.m3-rip i { position: absolute; border-radius: 50%; background: currentColor; opacity: .14; scale: 0; animation: m3-rip 450ms var(--m3-std) forwards; }
+.m3-rip.out { transition: opacity 250ms linear; opacity: 0; }
+@keyframes m3-rip { to { scale: 1; } }
+/* Bock */
+.m3-tick { animation: m3-tick 300ms var(--m3-emph-dec); }
+@keyframes m3-tick { 0% { scale: .6; } 60% { scale: 1.15; } 100% { scale: 1; } }
+/* Diagram växer fram */
+.m3-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: m3-bar-y 500ms var(--m3-emph-dec) both; }
+@keyframes m3-bar-y { from { scale: 1 0; } }
+.m3-barx { transform-origin: 0 50%; animation: m3-bar-x 500ms var(--m3-emph-dec) both; }
+@keyframes m3-bar-x { from { scale: 0 1; } }
+.m3-reveal { animation: m3-reveal 600ms var(--m3-emph) both; }
+@keyframes m3-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.m3-pop { animation: m3-pop-in var(--m3-medium) var(--m3-emph-dec) both; }
+@keyframes m3-pop-in { from { opacity: 0; scale: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .m3-enter, .m3-ghost, .m3-rip, .m3-tick, .m3-bar, .m3-barx, .m3-reveal, .m3-pop, main.m3-fwd, main.m3-back, main.m3-fade, dialog.m3-grow[open] { animation: none !important; }
+}
