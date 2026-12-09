@@ -1,17 +1,17 @@
 // motion.js – Material 3-rörelser för alla appar, gemensam fil från template (2026-12-09). Ändra bara i template/ och kopiera ut oförändrad.
-// Vanligt skript, inga beroenden, ändrar aldrig appens data. Rör inte appens DOM utom tillfälliga klasser; spöken och ripple är bilder ovanpå.
+// Vanligt skript, inga beroenden, ändrar aldrig appens data. Rör inte appens DOM utom tillfälliga klasser; spöken är bilder ovanpå.
 // - Flikbyte: shared axis (fram/bak efter flikens plats). Stort byte i vyn: fade through.
 // - Små ändringar: rader som flyttas glider dit (FLIP), nya glider in, borttagna fälls ihop (spöke), tal räknas upp.
-// - Dialoger växer ut från knappen och tonar bort när de stängs; snackbar glider ner. Ripple vid tryck. Diagram växer fram.
+// - Dialoger växer ut från knappen och tonar bort när de stängs; snackbar glider ner. Diagram växer fram.
+// Ingen ripple (borttagen 2026-12-09: en ljus platta vid tryck såg billig ut); knapparna har appens formbyte vid tryck.
 // Allt stängs av vid "minska rörelse". Under automatiska tester (navigator.webdriver) hoppas spöken och uppräkning över,
 // så att räkningar och texter alltid är exakta direkt; self.M3_FORCE = true slår på dem ändå.
 (function () {
   'use strict';
   const mq = self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  const dark = () => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b] = m.map(Number); return (0.299 * r + 0.587 * g + 0.114 * b) < 128; };
   const reduced = () => !!(mq && mq.matches);
   const exact = () => navigator.webdriver && !self.M3_FORCE;
-  const ROWS = 'li, tr, .card';
+  const ROWS = 'li, tr, .card, details, [role="button"], [aria-expanded] + *, h2, h3, h4, .sub-h';   // rubriker glider med raderna
   const BARS = 'svg rect, [style*="width"], [style*="height"]';
   const SEL = '.on, .active, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]';
   const NUM = /^(-?\d{1,3}(?:[   ]\d{3})+|-?\d+)(\s?[^\d\s]{0,6})$/;
@@ -30,7 +30,8 @@
   function take() {
     if (!main || reduced()) return;
     const rs = rows(), ks = keyed(rs);
-    snap = { y: scrollY, x: scrollX, t: performance.now(), rows: new Map(rs.map((r, i) => [ks[i], { el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }])), nums: nums(), dlgs: new Map() };
+    const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }));
+    snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, d.getBoundingClientRect()));
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
@@ -42,7 +43,6 @@
 
   // Ny vy: hela vyn glider (shared axis), korten tonar in ett i taget uppifrån (bara de som syns).
   function viewIn(dir, origin) {
-    document.querySelectorAll('.m3-rip').forEach((r) => r.remove());   // ripple från en knapp som inte finns kvar
     // Barnen glider, inte main: en transform på main gör att fasta knappar (FAB) och klistrade rader hoppar under animeringen.
     const kids = Array.from(main.children).filter((k) => !k.hidden && k.offsetParent !== null || getComputedStyle(k).position === 'fixed');
     kids.forEach((k) => {
@@ -112,10 +112,18 @@
     let cur = el.textContent; requestAnimationFrame(step);
   }
 
-  function onMutate() {
+  function onMutate(list) {
     if (busy || !main) return;
     // Diagram som ritas strax efter ett vybyte (data som läses in efteråt, t.ex. Power buddys månad) växer också fram.
-    if (!pending && performance.now() < chartUntil && !reduced()) { busy = true; try { growCharts(true); } finally { obs.takeRecords(); busy = false; } return; }
+    if (!pending && performance.now() < chartUntil && !reduced()) {
+      busy = true;
+      try {
+        growCharts(true);
+        // Innehåll som kommer strax efter vybytet (t.ex. en tabell från cachen) tonar in i stället för att poppa upp.
+        (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.offsetHeight > 40 && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) cls(n, 'm3-fade', 400); }));
+      } finally { obs.takeRecords(); busy = false; }
+      return;
+    }
     const p = pending, s = snap; pending = null; snap = null;
     if (reduced() || !p || performance.now() - p.t > 800) return;
     busy = true;
@@ -131,13 +139,16 @@
       }
       if (!s) return;
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
-      const added = rs.filter((r, i) => !s.rows.has(ks[i]));
+      const added = rs.filter((r, i) => !(s.byEl && s.byEl.has(r)) && !s.rows.has(ks[i]));
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
       if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
-      const done = new Map();
+      const done = new Map(), matched = new Set(rs.filter((r, i) => (s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])));
+      const nr = rs.map((r) => r.getBoundingClientRect());   // mät allt först: en startad glidning flyttar barnens mätvärden
       rs.forEach((r, i) => {
-        const o = s.rows.get(ks[i]); if (!o) return;
-        const n = r.getBoundingClientRect();
+        const o = (s.byEl && s.byEl.get(r)) || s.rows.get(ks[i]); if (!o) return;   // samma element först, annars samma text
+        const up = r.parentElement && r.parentElement.closest(ROWS);
+        if (up && main.contains(up) && !done.has(up)) return;   // inre rad vars förälder inte glider (ny eller okänd): följer med föräldern
+        const n = nr[i];
         const ox = o.rect.left + s.x - scrollX, oy = o.rect.top + s.y - scrollY;   // sidans koordinater: appen kan ha skrollat
         let dx = ox - n.left, dy = oy - n.top;
         let a = r.parentElement; while (a && a !== main && !done.has(a)) a = a.parentElement;
@@ -150,11 +161,11 @@
       if (added.length <= 4) added.forEach((r) => cls(r, 'm3-enter', 400));
       // Kort som växer: visa den nya delen med en klippning som öppnas (inga omflöden), nytt innehåll tonar in.
       rs.forEach((r, i) => {
-        const o = s.rows.get(ks[i]); if (!o || !r.classList.contains('card')) return;
+        const o = s.rows.get(ks[i]); if (!o || !(r.classList.contains('card') || r.tagName === 'DETAILS')) return;
         const h = r.getBoundingClientRect().height, d = h - o.rect.height; if (d < 8) return;
         const rad = getComputedStyle(r).borderRadius;
         r.animate([{ clipPath: `inset(0 0 ${d}px 0 round ${rad})` }, { clipPath: `inset(0 0 0 0 round ${rad})` }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
-        Array.from(r.querySelectorAll('*')).filter((c) => c.offsetParent && c.getBoundingClientRect().top - r.getBoundingClientRect().top >= o.rect.height - 4 && !c.parentElement.closest('.m3-soft')).slice(0, 12).forEach((c) => cls(c, 'm3-soft', 360));
+        Array.from(r.querySelectorAll('*')).filter((c) => { if (!c.offsetParent || c.parentElement.closest('.m3-soft')) return false; const row = c.closest(ROWS); if (row && row !== r && matched.has(row)) return false; return c.getBoundingClientRect().top - r.getBoundingClientRect().top >= o.rect.height - 4; })   // rader som bara flyttat hit tonar inte.slice(0, 12).forEach((c) => cls(c, 'm3-soft', 360));
       });
       // Staplar och mätare som ändrats glider från det gamla värdet (skalning från vänster/nederkant).
       main.querySelectorAll(BARS).forEach((b) => {
@@ -177,37 +188,6 @@
   }
   const obs = new MutationObserver(onMutate);
 
-  // Ripple startar först när fingret legat still en stund (som i Android) – annars blinkar knappen under fingret vid svep och skroll.
-  let ripT = null, ripP = null, ripEv = null;
-  addEventListener('pointermove', (e) => { if (ripP && Math.hypot(e.clientX - ripP[0], e.clientY - ripP[1]) > 8) { clearTimeout(ripT); ripP = null; ripEv = null; } }, true);
-  addEventListener('pointerup', () => { const ev = ripP && ripEv; clearTimeout(ripT); ripP = null; ripEv = null; if (ev) ripple(ev, true); }, true);   // snabbt tryck: visa den när fingret släpps
-  addEventListener('pointercancel', () => { clearTimeout(ripT); ripP = null; }, true);
-  addEventListener('scroll', () => { clearTimeout(ripT); ripP = null; }, true);
-  function rippleLater(e) {
-    clearTimeout(ripT); ripP = [e.clientX, e.clientY];
-    if (e.pointerType !== 'touch') return ripple(e);
-    const ev = { button: e.button, target: e.target, clientX: e.clientX, clientY: e.clientY };
-    ripEv = ev; ripT = setTimeout(() => { if (ripP) { ripEv = null; ripple(ev, true); } }, 70);
-  }
-  function ripple(e, late) {
-    if (reduced() || e.button > 0) return;
-    const t = e.target.closest && e.target.closest('button, .btn, .chip, .seg, [role="button"], [role="tab"], summary, a[href], li[tabindex], label.row');
-    if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
-    // Ingen ripple i mörkt läge (en ljus platta ser billig ut) eller i menyraden (där växer markeringen i stället).
-    if (t.closest('.tabbar, #nav') || dark()) return;
-    const r = t.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return;
-    const cs = getComputedStyle(t), host = t.closest('dialog[open]') || document.body;
-    const box = document.createElement('div'); box.className = 'm3-rip'; box.setAttribute('aria-hidden', 'true');
-    Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: cs.borderRadius, color: cs.color });
-    const d = Math.hypot(Math.max(e.clientX - r.left, r.right - e.clientX), Math.max(e.clientY - r.top, r.bottom - e.clientY)) * 2;
-    const i = document.createElement('i'); Object.assign(i.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
-    box.appendChild(i); host.appendChild(box);
-    const end = () => { if (!t.isConnected) { box.remove(); return; } removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 260); }, 120); };
-    addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
-    if (late && !ripP) end();
-    setTimeout(() => box.isConnected && end(), 1500);
-  }
-
   function dlgGhost(d, rect) {
     if (reduced() || exact() || !rect || !rect.width) return;
     const g = d.cloneNode(true); g.classList.add('m3-ghost', 'm3-ghost-dlg'); g.classList.remove('m3-grow'); g.inert = true; g.setAttribute('aria-hidden', 'true');
@@ -228,7 +208,7 @@
   function start() {
     main = document.querySelector('main'); if (!main) return;
     obs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // hidden: appar som byter flik genom att dölja sektioner (Budget buddy)
-    addEventListener('pointerdown', (e) => { lastPt = [e.clientX, e.clientY]; rippleLater(e); take(); }, true);
+    addEventListener('pointerdown', (e) => { lastPt = [e.clientX, e.clientY]; take(); }, true);
     addEventListener('click', (e) => {
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
       if (b && bs.includes(b)) { const a = activeIdx(bs), n = bs.indexOf(b); if (a !== n) { pending = { t: performance.now(), kind: 'tab', dir: a < 0 ? 'm3-fade' : (n > a ? 'm3-fwd' : 'm3-back') }; return; } }
@@ -246,8 +226,12 @@
       take(); pending = { t: performance.now(), kind: 'flip' };
       const t = e.target; if (t.type === 'checkbox' && t.checked && !reduced()) { const p = path(t); requestAnimationFrame(() => { const el = (p && byPath(p)) || t; if (el && el.type === 'checkbox') cls(el, 'm3-tick', 350); }); }
     }, true);
+    // Skrivning i ett sökfält som filtrerar en lista: raderna som är kvar glider ihop.
+    addEventListener('input', (e) => { const t = e.target; if (t.matches && t.matches('input[type=search], input:not([type]), input[type=text]') && main.contains(t)) { take(); pending = { t: performance.now(), kind: 'flip', typing: true }; } }, true);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') take(); if (e.key === 'Enter') { take(); pending = { t: performance.now(), kind: 'flip' }; } }, true);
     addEventListener('popstate', () => { take(); pending = { t: performance.now(), kind: 'flip', from: 'pop' }; }, true);
+    // Utfällning (<details>) ändrar inte innehållet: kör samma rad-glidning direkt, så raderna under inte hoppar.
+    document.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS' && main.contains(e.target) && pending && pending.kind === 'flip') onMutate(); }, true);
     document.addEventListener('close', (e) => { const d = e.target; if (d.classList) d.classList.remove('m3-grow'); if (d.tagName === 'DIALOG' && !d.classList.contains('m3-ghost')) dlgGhost(d, snap && snap.dlgs.get(d) || d.__m3rect); }, true);
     // Dialog öppnas: väx från platsen man tryckte på. Snackbar: kom ihåg platsen för att kunna glida bort.
     new MutationObserver((list) => {

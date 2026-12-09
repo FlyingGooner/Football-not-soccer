@@ -15,8 +15,8 @@ main .m3-fade, main.m3-fade { animation: m3-fade-through var(--m3-medium) var(--
 @keyframes m3-axis-back { from { opacity: 0; translate: -30px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes m3-fade-through { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
 /* Nya rader glider in */
-.m3-enter { animation: m3-enter var(--m3-medium) var(--m3-emph-dec) both; }
-@keyframes m3-enter { from { opacity: 0; translate: 0 -8px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.m3-enter { animation: m3-enter 260ms var(--m3-emph-dec) 180ms both; }   /* efter att de andra raderna börjat flytta sig: ingen överlappning */
+@keyframes m3-enter { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
 /* Spöken: borttagna rader, stängda dialoger och snackbar (bara bild, går inte att trycka på) */
 .m3-ghost { pointer-events: none !important; margin: 0 !important; z-index: 2147483000; }
 .m3-ghost-row { animation: m3-row-out 220ms var(--m3-emph-acc) both; }
@@ -30,11 +30,6 @@ main .m3-fade, main.m3-fade { animation: m3-fade-through var(--m3-medium) var(--
 /* Dialog växer ut från knappen (container transform-känsla) */
 dialog.m3-grow[open] { animation: m3-grow var(--m3-long) var(--m3-emph-dec) !important; }
 @keyframes m3-grow { from { opacity: 0; scale: .6; } 40% { opacity: 1; } to { opacity: 1; scale: 1; } }
-/* Ripple vid tryck */
-.m3-rip { position: fixed; overflow: hidden; pointer-events: none; z-index: 2147483001; }
-.m3-rip i { position: absolute; border-radius: 50%; background: currentColor; opacity: .14; scale: 0; animation: m3-rip 450ms var(--m3-std) forwards; }
-.m3-rip.out { transition: opacity 250ms linear; opacity: 0; }
-@keyframes m3-rip { to { scale: 1; } }
 /* Bock */
 .m3-tick { animation: m3-tick 300ms var(--m3-emph-dec); }
 @keyframes m3-tick { 0% { scale: .6; } 60% { scale: 1.15; } 100% { scale: 1; } }
@@ -49,7 +44,7 @@ dialog.m3-grow[open] { animation: m3-grow var(--m3-long) var(--m3-emph-dec) !imp
 .m3-pop { animation: m3-pop-in var(--m3-medium) var(--m3-emph-dec) both; }
 @keyframes m3-pop-in { from { opacity: 0; scale: .5; } }
 @media (prefers-reduced-motion: reduce) {
-  .m3-enter, .m3-ghost, .m3-rip, .m3-tick, .m3-bar, .m3-barx, .m3-reveal, .m3-pop, main .m3-fwd, main .m3-back, main .m3-fade, main.m3-fwd, main.m3-back, main.m3-fade, dialog.m3-grow[open] { animation: none !important; }
+  .m3-enter, .m3-ghost, .m3-tick, .m3-bar, .m3-barx, .m3-reveal, .m3-pop, main .m3-fwd, main .m3-back, main .m3-fade, main.m3-fwd, main.m3-back, main.m3-fade, dialog.m3-grow[open] { animation: none !important; }
 }
 /* Varv 1 (2026-12-09): korten tonar in ett i taget vid flikbyte */
 .m3-stagger { animation: m3-stagger 380ms var(--m3-emph-dec) both; }
