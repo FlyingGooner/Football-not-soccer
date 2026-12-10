@@ -15,13 +15,15 @@
   const BARS = 'svg rect, [style*="width"], [style*="height"]';
   const SEL = '.on, .active, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]';
   const NUM = /^(-?\d{1,3}(?:[   ]\d{3})+|-?\d+)(\s?[^\d\s]{0,6})$/;
-  let chartUntil = 0, grown = new WeakSet(), snapXY = [0, 0], main = null, snap = null, pending = null, busy = false, lastPt = null;
+  let chartUntil = 0, fadeUntil = 0, grown = new WeakSet(), snapXY = [0, 0], main = null, snap = null, pending = null, busy = false, lastPt = null;
 
   const path = (el) => { const p = []; while (el && el !== main) { const par = el.parentElement; if (!par) return null; p.push(Array.prototype.indexOf.call(par.children, el)); el = par; } return el === main ? p.reverse().join('.') : null; };
   const txt = (el) => (el ? el.textContent || '' : '').replace(/\s+/g, ' ').trim().slice(0, 160);
   // Kort känns igen på id eller rubrik (texten inuti ändras när en rad läggs till); rader på id eller text.
   const leaf = (el) => { while (el && el.firstElementChild) el = el.firstElementChild; return el; };   // kortets första text, t.ex. "Lunch"
   const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + (el.classList[1] || '') + ':' + txt(leaf(el)).slice(0, 40).replace(/[\d\s.,:%+−-]+/g, '#') : txt(el)));
+  // 2026-12-10: kort på samma plats och av samma sort (t.ex. Frukost som blir klar och byter text) räknas som samma kort.
+  const posKey = (el) => el.classList.contains('card') || el.tagName === 'DETAILS' ? (el.classList[1] || el.tagName) + '|' + path(el.parentElement) + '>' + Array.prototype.indexOf.call(el.parentElement.children, el) : null;
   const rows = () => Array.from(main.querySelectorAll(ROWS)).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost'));
   const keyed = (list) => { const n = new Map(); return list.map((el) => { const s = sigOf(el); const k = s + '#' + (n.get(s) || 0); n.set(s, (n.get(s) || 0) + 1); return k; }); };
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
@@ -31,7 +33,7 @@
     if (!main || reduced()) return;
     const rs = rows(), ks = keyed(rs);
     const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }));
-    snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), nums: nums(), dlgs: new Map() };
+    snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
@@ -43,6 +45,7 @@
 
   // Ny vy: hela vyn glider (shared axis), korten tonar in ett i taget uppifrån (bara de som syns).
   function viewIn(dir, origin) {
+    fadeUntil = performance.now() + 1500;
     // Barnen glider, inte main: en transform på main gör att fasta knappar (FAB) och klistrade rader hoppar under animeringen.
     const kids = Array.from(main.children).filter((k) => !k.hidden && k.offsetParent !== null || getComputedStyle(k).position === 'fixed');
     kids.forEach((k) => {
@@ -120,7 +123,7 @@
       try {
         growCharts(true);
         // Innehåll som kommer strax efter vybytet (t.ex. en tabell från cachen) tonar in i stället för att poppa upp.
-        (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.offsetHeight > 40 && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) cls(n, 'm3-fade', 400); }));
+        if (performance.now() < fadeUntil) (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.offsetHeight > 40 && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) cls(n, 'm3-fade', 400); }));
       } finally { obs.takeRecords(); busy = false; }
       return;
     }
@@ -139,6 +142,8 @@
       }
       if (!s) return;
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
+      // Saknas en match på text: samma plats och sort (byPos). Den gamla nyckeln räknas då inte som borta.
+      rs.forEach((r, i) => { if ((s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])) return; const pk = posKey(r), hit = pk && s.byPos && s.byPos.get(pk); if (hit && !seen.has(hit[0])) { seen.add(hit[0]); s.rows.set(ks[i], hit[1]); } });
       const added = rs.filter((r, i) => !(s.byEl && s.byEl.has(r)) && !s.rows.has(ks[i]));
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
       if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
@@ -185,6 +190,14 @@
         now.forEach((t, k) => { const old = s.nums.get(k); if (old == null || old === t) return; const a = toInt(old), b = toInt(t); if (a === b || Math.abs(b - a) < 2) return; const el = byPath(k); if (el) countUp(el, a, b, t); });
       }
     } finally { obs.takeRecords(); busy = false; }
+    if (p.kind === 'flip') follow(p.t);
+  }
+  // 2026-12-10: appar som ritar om en gång till strax efter trycket (t.ex. avbockad vara som flyttas till Klara):
+  // ögonblicksbild varje bildruta i upp till 800 ms, så att även den omritningen glider i stället för att blinka.
+  function follow(t0) {
+    const tick = () => { if (pending && pending.t !== t0) return; if (performance.now() - t0 > 800) { if (pending && pending.follow) { pending = null; snap = null; } return; }
+      take(); pending = { t: t0, kind: 'flip', follow: true }; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
   const obs = new MutationObserver(onMutate);
 
