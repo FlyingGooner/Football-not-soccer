@@ -54,7 +54,7 @@
     if (origin) return growCharts();
     let i = 0;
     main.querySelectorAll('.card, section > h2, .view > *').forEach((c) => {
-      if (i >= 8 || c.closest('[hidden]')) return; const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0 || !r.height) return;
+      if (i >= 8 || c.closest('[hidden]') || kids.includes(c)) return;   // 2026-12-10: ett element som redan glider får ingen andra animering (blinkade och skakade) const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0 || !r.height) return;
       c.style.animationDelay = (i++ * 30) + 'ms'; cls(c, 'm3-stagger', 400 + i * 30);
       setTimeout(() => { c.style.animationDelay = ''; }, 420 + i * 35);
     });
