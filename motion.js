@@ -149,6 +149,8 @@
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
       if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
       const done = new Map(), matched = new Set(rs.filter((r, i) => (s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])));
+      const left = new Map();   // pågående glidningar avbryts före mätningen; kvarvarande tid sparas
+      rs.forEach((r) => r.getAnimations().forEach((a) => { if (a.playState === 'running' && a.effect && a.effect.getKeyframes().some((k) => k.translate)) { left.set(r, Math.max(120, Math.round(300 * (1 - (a.effect.getComputedTiming().progress || 0))))); a.cancel(); } }));
       const nr = rs.map((r) => r.getBoundingClientRect());   // mät allt först: en startad glidning flyttar barnens mätvärden
       rs.forEach((r, i) => {
         const o = (s.byEl && s.byEl.get(r)) || s.rows.get(ks[i]); if (!o) return;   // samma element först, annars samma text
@@ -162,7 +164,9 @@
         done.set(r, [ox - n.left, oy - n.top]);
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
         if (Math.abs(dy) > innerHeight) return;
-        r.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
+        // 2026-12-10: glider raden redan (omritning mitt i en glidning): fortsätt därifrån på den tid som är kvar, ingen ny fartökning.
+        const rest = left.get(r), dur = rest || 300, ease = rest ? 'cubic-bezier(0,0,.2,1)' : 'cubic-bezier(.2,0,0,1)';
+        r.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: dur, easing: ease });
       });
       if (added.length <= 4) added.forEach((r) => cls(r, 'm3-enter', 400));
       // Kort som växer: visa den nya delen med en klippning som öppnas (inga omflöden), nytt innehåll tonar in.
