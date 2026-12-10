@@ -133,7 +133,7 @@
         const now = parts(); let n = 0;
         // Från den första delen som ändrats och nedåt glider allt tillsammans (annars rör sig halva vyn och resten hoppar).
         let from = now.findIndex(([, t]) => !p.parts.some(([, o]) => o === t));
-        if (from >= 0) now.slice(from).forEach(([el]) => { const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir, 450); n++; });
+        if (from >= 0) now.slice(from).forEach(([el]) => { const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir === 'm3-fwd' ? 'm3-pg-fwd' : 'm3-pg-back', 450); n++; });
         if (!n) viewIn(p.dir); else growCharts();
         return;
       }
