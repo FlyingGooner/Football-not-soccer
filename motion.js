@@ -24,7 +24,9 @@
   const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + (el.classList[1] || '') + ':' + txt(leaf(el)).slice(0, 40).replace(/[\d\s.,:%+−-]+/g, '#') : txt(el)));
   // 2026-12-10: kort på samma plats och av samma sort (t.ex. Frukost som blir klar och byter text) räknas som samma kort.
   const posKey = (el) => el.parentElement ? (el.classList.contains('card') ? el.classList[1] || 'card' : el.classList[0] || el.tagName) + '|' + path(el.parentElement) + '>' + Array.prototype.indexOf.call(el.parentElement.children, el) : null;
-  const rows = () => Array.from(main.querySelectorAll(ROWS)).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost'));
+  // 2026-12-10: även det som ligger bredvid korten (t.ex. en förklaring under) glider med när ett kort ändrar höjd.
+  const rows = () => { const set = new Set(main.querySelectorAll(ROWS)); main.querySelectorAll('.card').forEach((c) => { const pa = c.parentElement; if (pa) Array.from(pa.children).forEach((k) => { if (!set.has(k) && getComputedStyle(k).position === 'static') set.add(k); }); });
+    return Array.from(set).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost')); };
   const keyed = (list) => { const n = new Map(); return list.map((el) => { const s = sigOf(el); const k = s + '#' + (n.get(s) || 0); n.set(s, (n.get(s) || 0) + 1); return k; }); };
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
   const toInt = (t) => parseInt(t.match(NUM)[1].replace(/[   ]/g, ''), 10);
@@ -32,7 +34,7 @@
   function take() {
     if (!main || reduced()) return;
     const rs = rows(), ks = keyed(rs);
-    const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }));
+    const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement), parentCls: r.parentElement ? r.parentElement.className : null }));
     snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
@@ -98,7 +100,7 @@
 
   function rowGhost(o) {
     const par = o.parentPath == null ? null : byPath(o.parentPath);
-    if (!par) return;
+    if (!par || (o.parentCls != null && par.className !== o.parentCls)) return;   // 2026-12-10: föräldern byttes (t.ex. kortet fälldes ihop): inget spöke
     const g = o.el; g.classList.add('m3-ghost', 'm3-ghost-row'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
     g.style.position = 'absolute'; g.style.width = o.rect.width + 'px'; g.style.height = o.rect.height + 'px';
     par.appendChild(g);
