@@ -41,7 +41,7 @@ dialog.m3-grow[open] { animation: m3-grow var(--m3-long) var(--m3-emph-dec) !imp
 /* Diagram växer fram */
 .m3-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: m3-bar-y 560ms var(--m3-emph-dec) both; }
 /* Staplarna växer upp, skjuter lite över och landar (M3 Expressive-fjäder) */
-@keyframes m3-bar-y { 0% { scale: 1 0; } 70% { scale: 1 1.06; } 100% { scale: 1 1; } }   /* ingen opacitet: staplarna behåller sin egen färg (passerade timmar är dämpade) */
+@keyframes m3-bar-y { from { scale: 1 0; } to { scale: 1 1; } }   /* 2026-12-10: exakt höjd, ingen studs */   /* ingen opacitet: staplarna behåller sin egen färg (passerade timmar är dämpade) */
 .m3-barx { transform-origin: 0 50%; animation: m3-bar-x 500ms var(--m3-emph-dec) both; }
 @keyframes m3-bar-x { from { scale: 0 1; } }
 .m3-reveal { animation: m3-reveal 600ms var(--m3-emph) both; }

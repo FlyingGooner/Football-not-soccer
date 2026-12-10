@@ -89,7 +89,7 @@
     });
     // HTML-staplar (höjd i %, t.ex. Power buddys månad): samma våg uppåt, grupperade per diagram.
     const hb = Array.from(main.querySelectorAll('[style*="height"]')).filter((b) => /%$/.test(b.style.height) && !b.children.length && !(late && grown.has(b)));
-    const groups = new Map(); hb.forEach((b) => { const g = b.parentElement && b.parentElement.parentElement; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b); });
+    const groups = new Map(); hb.forEach((b) => { const g = b.closest('.strip, [role="img"]') || (b.parentElement && b.parentElement.parentElement); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b); });
     groups.forEach((list) => { if (list.length < 3) return; const n = list.length; list.forEach((b, i) => { grown.add(b); b.style.transformOrigin = '50% 100%'; b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); }); });
     if (late) return;
     main.querySelectorAll('[style*="width"]').forEach((el) => { if (/%$/.test(el.style.width) && !el.children.length && el.offsetHeight <= 24) cls(el, 'm3-barx', 600); });
@@ -132,6 +132,7 @@
     busy = true;
     try {
       if (p.kind === 'tab') { viewIn(p.dir); return; }
+      if (p.kind === 'chart') { grown = new WeakSet(); growCharts(); return; }
       if (p.kind === 'page') {   // bara delarna som ändrats glider; rubriker som är kvar står still
         const now = parts(); let n = 0;
         // Från den första delen som ändrats och nedåt glider allt tillsammans (annars rör sig halva vyn och resten hoppar).
@@ -186,8 +187,8 @@
       if (!exact()) {
         snapXY = [s.x, s.y];
         if (gone.length <= 4) gone.filter((o) => !o.el.classList.contains('card') && o.rect.height < 140).forEach(rowGhost);
-        const now = nums();
-        now.forEach((t, k) => { const old = s.nums.get(k); if (old == null || old === t) return; const a = toInt(old), b = toInt(t); if (a === b || Math.abs(b - a) < 2) return; const el = byPath(k); if (el) countUp(el, a, b, t); });
+        const now = nums();   // 2026-12-10: orimligt hopp (tecken eller >3×) = annat tal, ingen uppräkning
+        now.forEach((t, k) => { const old = s.nums.get(k); if (old == null || old === t) return; const a = toInt(old), b = toInt(t); if (a === b || Math.abs(b - a) < 2) return; if ((a < 0) !== (b < 0) || Math.max(Math.abs(a), Math.abs(b)) > 3 * Math.max(1, Math.min(Math.abs(a), Math.abs(b)))) return; const el = byPath(k); if (el) countUp(el, a, b, t); });
       }
     } finally { obs.takeRecords(); busy = false; }
     if (p.kind === 'flip') follow(p.t);
@@ -227,6 +228,9 @@
     addEventListener('click', (e) => {
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
       if (b && bs.includes(b)) { const a = activeIdx(bs), n = bs.indexOf(b); if (a !== n) { pending = { t: performance.now(), kind: 'tab', dir: a < 0 ? 'm3-fade' : (n > a ? 'm3-fwd' : 'm3-back') }; return; } }
+      // Växlare utanför vyn (t.ex. 15m/60m i toppen): diagrammet växer fram på nytt (2026-12-10).
+      const tg = e.target.closest && e.target.closest('[role="group"] button, [aria-pressed]');
+      if (tg && !main.contains(tg) && !tg.closest('.tabbar, #nav, dialog')) { pending = { t: performance.now(), kind: 'chart' }; return; }
       // Pilknappar (föregående/nästa dag, vecka, månad): sidledsglidning åt rätt håll i stället för rad-animeringar.
       const pg = e.target.closest && e.target.closest('button, a');
       if (pg && main.contains(pg)) {
