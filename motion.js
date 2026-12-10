@@ -23,7 +23,7 @@
   const leaf = (el) => { while (el && el.firstElementChild) el = el.firstElementChild; return el; };   // kortets första text, t.ex. "Lunch"
   const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + (el.classList[1] || '') + ':' + txt(leaf(el)).slice(0, 40).replace(/[\d\s.,:%+−-]+/g, '#') : txt(el)));
   // 2026-12-10: kort på samma plats och av samma sort (t.ex. Frukost som blir klar och byter text) räknas som samma kort.
-  const posKey = (el) => el.classList.contains('card') || el.tagName === 'DETAILS' ? (el.classList[1] || el.tagName) + '|' + path(el.parentElement) + '>' + Array.prototype.indexOf.call(el.parentElement.children, el) : null;
+  const posKey = (el) => el.parentElement ? (el.classList.contains('card') ? el.classList[1] || 'card' : el.classList[0] || el.tagName) + '|' + path(el.parentElement) + '>' + Array.prototype.indexOf.call(el.parentElement.children, el) : null;
   const rows = () => Array.from(main.querySelectorAll(ROWS)).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost'));
   const keyed = (list) => { const n = new Map(); return list.map((el) => { const s = sigOf(el); const k = s + '#' + (n.get(s) || 0); n.set(s, (n.get(s) || 0) + 1); return k; }); };
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
@@ -235,7 +235,7 @@
       const pg = e.target.closest && e.target.closest('button, a');
       if (pg && main.contains(pg)) {
         const lab = (pg.getAttribute('aria-label') || pg.title || '') + ' ' + pg.textContent.trim();
-        const back = /föreg|förra|tidigare|prev|previous|earlier|^\s*[◀‹←❮<]\s*$/i.test(lab), fwd = /nästa|senare|next|later|^\s*[▶›→❯>]\s*$/i.test(lab);
+        const tx = pg.textContent.trim(), back = /föreg|förra|tidigare|dagen före|prev|previous|earlier|day before/i.test(lab) || /^[◀‹←❮<]$/.test(tx), fwd = /nästa|senare|dagen efter|next|later|day after/i.test(lab) || /^[▶›→❯>]$/.test(tx);
         if (back !== fwd && lab.length < 40) { pending = { t: performance.now(), kind: 'page', dir: fwd ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
       }
       const row = e.target.closest && e.target.closest(ROWS + ', .case-row, [class*="-row"]');
