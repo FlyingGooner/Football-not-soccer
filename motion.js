@@ -110,7 +110,7 @@
   }
   // Kortet blev lägre och byttes ut: det gamla kortet ligger kvar ovanpå och klipps nerifrån upp till den nya höjden.
   function cardShrink(o, r, d) {
-    const par = r.parentElement; if (!par) return;
+    const par = r.parentElement; if (!par || exact()) return;
     const g = o.el, rad = getComputedStyle(r).borderRadius; g.classList.add('m3-ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
     Object.assign(g.style, { position: 'absolute', width: o.rect.width + 'px', height: o.rect.height + 'px', margin: '0', zIndex: '1', pointerEvents: 'none' });
     g.querySelectorAll('[class*="m3-"]').forEach((c) => { c.getAnimations && c.getAnimations().forEach((a) => a.cancel()); });
