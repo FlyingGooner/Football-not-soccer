@@ -108,6 +108,18 @@
     g.style.translate = (o.rect.left + (snapXY[0] - scrollX) - now.left) + 'px ' + (o.rect.top + (snapXY[1] - scrollY) - now.top) + 'px';
     setTimeout(() => g.remove(), 260);
   }
+  // Kortet blev lägre och byttes ut: det gamla kortet ligger kvar ovanpå och klipps nerifrån upp till den nya höjden.
+  function cardShrink(o, r, d) {
+    const par = r.parentElement; if (!par) return;
+    const g = o.el, rad = getComputedStyle(r).borderRadius; g.classList.add('m3-ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    Object.assign(g.style, { position: 'absolute', width: o.rect.width + 'px', height: o.rect.height + 'px', margin: '0', zIndex: '1', pointerEvents: 'none' });
+    g.querySelectorAll('[class*="m3-"]').forEach((c) => { c.getAnimations && c.getAnimations().forEach((a) => a.cancel()); });
+    par.insertBefore(g, r);
+    const now = g.getBoundingClientRect(), nr = r.getBoundingClientRect();
+    g.style.translate = (nr.left - now.left) + 'px ' + (nr.top - now.top) + 'px';
+    const a = g.animate([{ clipPath: `inset(0 0 0 0 round ${rad})` }, { clipPath: `inset(0 0 ${d}px 0 round ${rad})` }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
+    a.onfinish = () => g.remove(); setTimeout(() => g.remove(), 2000);
+  }
   function byPath(p) { let el = main; if (p) for (const i of p.split('.')) { el = el && el.children[+i]; } return el; }
 
   function countUp(el, from, to, text) {
@@ -174,10 +186,12 @@
       // Kort som växer: visa den nya delen med en klippning som öppnas (inga omflöden), nytt innehåll tonar in.
       rs.forEach((r, i) => {
         const o = s.rows.get(ks[i]); if (!o || !(r.classList.contains('card') || r.tagName === 'DETAILS')) return;
-        const h = r.getBoundingClientRect().height, d = h - o.rect.height; if (d < 8) return;
+        const h = r.getBoundingClientRect().height, d = h - o.rect.height;
+        if (d <= -8 && o.el !== r && !o.el.isConnected) { cardShrink(o, r, -d); return; }   // 2026-12-10: ihopfällning = utfällning baklänges
+        if (d < 8) return;
         const rad = getComputedStyle(r).borderRadius;
         r.animate([{ clipPath: `inset(0 0 ${d}px 0 round ${rad})` }, { clipPath: `inset(0 0 0 0 round ${rad})` }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
-        Array.from(r.querySelectorAll('*')).filter((c) => { if (!c.offsetParent || c.parentElement.closest('.m3-soft')) return false; const row = c.closest(ROWS); if (row && row !== r && matched.has(row)) return false; return c.getBoundingClientRect().top - r.getBoundingClientRect().top >= o.rect.height - 4; })   // rader som bara flyttat hit tonar inte.slice(0, 12).forEach((c) => cls(c, 'm3-soft', 360));
+        Array.from(r.querySelectorAll('*')).filter((c) => { if (!c.offsetParent || c.parentElement.closest('.m3-soft')) return false; const row = c.closest(ROWS); if (row && row !== r && matched.has(row)) return false; return c.getBoundingClientRect().top - r.getBoundingClientRect().top >= o.rect.height - 4; }).slice(0, 12).forEach((c) => cls(c, 'm3-soft', 360));   // rader som bara flyttat hit tonar inte
       });
       // Staplar och mätare som ändrats glider från det gamla värdet (skalning från vänster/nederkant).
       main.querySelectorAll(BARS).forEach((b) => {
