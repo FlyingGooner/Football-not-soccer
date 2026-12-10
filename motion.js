@@ -78,10 +78,10 @@
       const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40 || (late && grown.has(s))) return; grown.add(s);
       // Staplar (helst rect.bar): växer upp från nederkanten i en våg från vänster till höger. Bakgrunder och tryckytor rörs inte.
       const all = Array.from(s.querySelectorAll('rect')), H = s.getBBox ? s.getBBox().height : 0;
-      let bars = all.filter((b) => b.classList.contains('bar'));
+      let bars = all.filter((b) => b.classList.contains('bar')); const marked = bars.length > 0;
       if (!bars.length) bars = all.filter((b) => !/\b(hit|band|bg)\b/.test(b.getAttribute('class') || '') && b.getBBox && b.getBBox().height > 1 && b.getBBox().height < H * 0.98);
       const n = bars.length;
-      if (n >= 3) bars.forEach((b, i) => { b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); });
+      if (n >= (marked ? 1 : 2)) bars.forEach((b, i) => { b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); });
       else if (s.querySelector('path, polyline')) cls(s, 'm3-reveal', 700);
     });
     // HTML-staplar (höjd i %, t.ex. Power buddys månad): samma våg uppåt, grupperade per diagram.
