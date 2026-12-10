@@ -81,7 +81,7 @@
       let bars = all.filter((b) => b.classList.contains('bar')); const marked = bars.length > 0;
       if (!bars.length) bars = all.filter((b) => !/\b(hit|band|bg)\b/.test(b.getAttribute('class') || '') && b.getBBox && b.getBBox().height > 1 && b.getBBox().height < H * 0.98);
       const n = bars.length;
-      if (n >= (marked ? 1 : 2)) bars.forEach((b, i) => { b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); });
+      if (n >= (marked ? 1 : 2)) bars.forEach((b, i) => { if (n >= 3) b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); if (n >= 3) setTimeout(() => { b.style.animationDelay = ''; if (!b.getAttribute('style')) b.removeAttribute('style'); }, 900); });
       else if (s.querySelector('path, polyline')) cls(s, 'm3-reveal', 700);
     });
     // HTML-staplar (höjd i %, t.ex. Power buddys månad): samma våg uppåt, grupperade per diagram.
