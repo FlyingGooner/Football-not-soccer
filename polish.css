@@ -82,3 +82,6 @@ main h2, .dl-h, .sub-h, .month-h { font-weight: 600; }
   dialog::backdrop { animation: none !important; }
   .tap:active, [role="button"].card:active, li[role="button"]:active, .lm:active { scale: none; }
 }
+/* 2026-12-11: sökfält som mjuk pill (ingen understrykning), tydlig fokusring. */
+input.search { border: 0 !important; border-radius: 999px !important; background: var(--surface-container-high, rgba(127,127,127,.12)) !important; padding-inline: 20px !important; min-height: 48px; box-sizing: border-box; transition: box-shadow .2s, background-color .2s; }
+input.search:focus { outline: none; box-shadow: 0 0 0 2px var(--primary) !important; background: var(--surface-container-highest, var(--surface-container-high)) !important; }
