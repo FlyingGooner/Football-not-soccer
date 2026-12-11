@@ -173,6 +173,10 @@ T.test('Tabell: tryck visar laget som Favorit-vyn, + följer där, egen färg', 
   T.ok(tableRows()[1].classList.contains('me') && tableRows()[1].style.getPropertyValue('--tc') === '#3366cc', 'markerad med lagets färg');
   click(tableRows()[2]); click('#teambar-fol');
   T.eq(follows(), ['202', '203']);
+  tab('matches'); await settle();
+  const fr = T.$('#match-list .dfav');   // 2026-12-11: alla följda lags nästa match, inte bara favoritens
+  T.ok(fr, 'kortet Följer');
+  T.eq(fr.querySelectorAll('.lm').length, 2, 'båda följda lagens nästa match');
   tab('table');
 });
 T.test('lagväljaren: liga fälls ut, ☆ favorit (ersätter, gamla följs), + följer, högst 8', async () => {
@@ -291,7 +295,7 @@ T.test('matchdetaljer: spelad visar bara mål, pågående även kort', async () 
   tab('matches');
   await settle();
   setDay(-1);
-  const row = T.$('#match-list .lm.tap');
+  const row = T.$('#match-list .dleague:not(.dfav) .lm.tap');   // Följer-kortet överst har följda lags nästa match (2026-12-11)
   click(row);
   T.ok(row.nextElementSibling.textContent.includes('A. Skytt'), 'målskytt');
   T.ok(!row.nextElementSibling.textContent.includes('🟨'), 'inget kort');

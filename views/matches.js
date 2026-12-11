@@ -160,16 +160,19 @@ function renderLeagueMatches() {
       el('span', { class: 'dmain', text: rel || fmtDate.format(d) }), rel ? el('span', { class: 'dsub muted', text: fmtDate.format(d) }) : null),
     nav(1));
   const loading = ids.some((id) => !L(id).league);
-  // Favoritlagets nästa match (2026-12-08): eget matchkort överst under rubriken Följer.
+  // Följda lags nästa match (2026-12-08 bara favoriten; 2026-12-11 alla följda lag): eget kort överst under rubriken Följer.
+  // Favoriten först, sedan efter avspark; en match mellan två följda lag visas en gång. Datum står på raden när det inte är den här dagen.
   const fav = (() => {
-    if (!team) return null;
-    const nx = ((teamData() || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-    if (!nx) return null;   // 2026-12-09: alltid överst, även när matchen är samma dag (syns då också under sin liga)
-    const noDate = nx.state === 'in' || sameDay(nx, key);
+    const list = [team, ...teams.follow.filter((t) => !team || t.id !== team.id)].filter(Boolean), seen = new Set();
+    const nxs = list.map((t, i) => [i, ((teamData(t) || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0]])
+      .filter(([, m]) => m && !seen.has(m.id) && seen.add(m.id))
+      .sort((a, b) => (a[0] === 0 && team ? -1 : b[0] === 0 && team ? 1 : a[1].date < b[1].date ? -1 : 1)).map(([, m]) => m);
+    if (!nxs.length) return null;   // 2026-12-09: alltid överst, även när matchen är samma dag (syns då också under sin liga)
+    const one = nxs.length === 1, noDate = (m) => m.state === 'in' || sameDay(m, key);
     return el('section', { class: 'dleague dfav' },
       el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' }),
-        noDate ? null : el('span', { text: ` · ${fmtDate.format(new Date(nx.date))}` })),
-      matchRow(nx));
+        one && !noDate(nxs[0]) ? el('span', { text: ` · ${fmtDate.format(new Date(nxs[0].date))}` }) : null),
+      nxs.flatMap((m) => one || noDate(m) ? [matchRow(m)] : [el('p', { class: 'dfav-d muted small', text: fmtDate.format(new Date(m.date)) }), matchRow(m)]));
   })();
   const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));

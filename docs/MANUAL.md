@@ -33,7 +33,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 - Tryck på en spelad match för att se målskyttarna, på en pågående även gula och röda kort. Under pågående match uppdateras ställningen var 20:e sekund medan appen är öppen. Övrig data hämtas bara igen när en match har börjat.
 - Under målen hämtar 📊 Statistik och laguppställning bollinnehav, skott, hörnor, kort och startelvorna (när ESPN har dem).
-- Har du ett favoritlag visar Matcher dess nästa match överst – tryck för att gå till Favorit. Vid nästa match under Favorit sparar 📅 Lägg i kalendern matchen som en kalenderfil.
+- Överst i Matcher, under ⭐ Följer, står nästa match för varje lag du följer (favoriten först); en annan dag står datumet ovanför. En match mellan två av dina lag visas en gång. Vid nästa match under Favorit sparar 📅 Lägg i kalendern matchen som en kalenderfil.
 - Klubbmärkena sparas i telefonen så att de syns även utan nät.
 
 ## Språk

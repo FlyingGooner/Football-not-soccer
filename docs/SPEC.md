@@ -263,3 +263,6 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - Slutspelsträd för Champions League.
 - Reservdatakälla: football-data.org med gratisnyckel som användaren anger i appen (sparas bara i `localStorage`).
 - Allt nytt måste fortfarande hålla sig till: inga anrop i bakgrunden, data renderas som text, snäv CSP.
+
+## Ändrat 2026-12-11
+- **⭐ Följer överst i Matcher** visar nästa match för alla följda lag (favoriten först, sedan efter avspark), inte bara favoritens. En match mellan två följda lag visas en gång. Är matchen inte den visade dagen står datumet ovanför raden (bara en match: i rubriken som förut).
