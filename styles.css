@@ -767,3 +767,21 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #lag-empty::before { content: '⚽'; }
 #team-empty p, #lag-empty p { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
 #team-empty .btn, #lag-empty .btn { min-width: 160px; }
+/* 2026-12-11 Design v3 (matchlistan, eget uttryck): lugna rader i en sammanhängande lista per liga – tunna avdelare,
+   vinnaren i fetstil, förloraren dämpad, resultatet i en kompakt ruta, pågående match med pulserande röd punkt. */
+#match-list .lm.mc, #match-list .lm.mc.lead-h, #match-list .lm.mc.lead-a, #match-list .lm.mc.lead-d { background: none !important; border-radius: 0 !important; margin: 0 !important; min-height: 52px; padding: 0 4px !important; }
+#match-list .lm.mc + .lm.mc { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--outline-variant) 60%, transparent); }
+#match-list .lm.mc > .t { color: var(--on-surface) !important; font-weight: 500; font-size: .9375rem; }
+#match-list .lm.mc.lead-h > .t:last-child, #match-list .lm.mc.lead-a > .t.h { color: var(--on-surface-variant) !important; opacity: .72; font-weight: 400; }
+#match-list .lm.mc.lead-h > .t.h, #match-list .lm.mc.lead-a > .t:last-child { font-weight: 700; }
+#match-list .lm.mc > .s { background: var(--surface-container-highest, var(--surface-container-high)) !important; color: var(--on-surface) !important; width: 64px !important; min-width: 64px !important; min-height: 36px; border-radius: 10px !important; margin: 8px 6px !important; padding: 2px 6px !important; }
+#match-list .lm.mc > .s:not(:has(.sc)) { background: none !important; font-size: .9375rem !important; font-weight: 600; color: var(--on-surface-variant) !important; }
+#match-list .lm.mc > .s .sc { font-size: 1.0625rem !important; font-weight: 700; letter-spacing: .04em; }
+#match-list .lm.mc > .s:has(.live) { background: color-mix(in srgb, var(--error) 14%, transparent) !important; }
+#match-list .lm.mc > .s:has(.live) .sc { color: var(--error); }
+#match-list .lm.mc > .s .live { background: none !important; color: var(--error) !important; padding: 0 !important; font-size: .6875rem !important; display: inline-flex; align-items: center; gap: 4px; }
+#match-list .lm.mc > .s .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: fns-pulse 1.6s ease-in-out infinite; }
+@keyframes fns-pulse { 50% { opacity: .25; scale: .7; } }
+#match-list .lm .t img, #match-list .lm .t .ph { width: 22px; height: 22px; }
+#match-list .lm.mc.tap:active { background: color-mix(in srgb, currentColor 6%, transparent) !important; }
+@media (prefers-reduced-motion: reduce) { #match-list .lm.mc > .s .live::before { animation: none; } }

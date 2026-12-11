@@ -266,3 +266,6 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 
 ## Ändrat 2026-12-11
 - **⭐ Följer överst i Matcher** visar nästa match för alla följda lag, inte bara favoritens: i tidsordning under en rubrik per dag (Idag, I morgon, datum), laget man följer med ★ och fet stil. En match mellan två följda lag visas en gång.
+
+## Ändrat 2026-12-11: matchlistan Design v3
+Matchraderna är lugna rader i en sammanhängande lista per liga (tunna avdelare) i stället för gröna/röda fält: vinnaren i fetstil, förloraren dämpad, resultatet i en kompakt ruta, pågående match med röd pulserande punkt och minut.
