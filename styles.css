@@ -759,3 +759,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .dfav .dfav-d { margin: 10px 4px 4px; font-size: .8rem; }   /* 2026-12-11: datum ovanför varje följd match */
 .lm .t.fol .tlink { font-weight: 700; }   /* 2026-12-11: laget man följer i kortet Följer */
 .lm .t .fol-star { margin: 0; flex: none; overflow: visible; }
+/* Tomma lägen (2026-12-11, design v2): centrerade med en stor symbol, rubrik och knapp – som en inbjudan, inte ett fel. */
+#team-empty, #lag-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 36px 24px 28px; }
+#team-empty[hidden], #lag-empty[hidden] { display: none; }
+#team-empty::before, #lag-empty::before { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 24px; font-size: 2.25rem; background: var(--secondary-container); }
+#team-empty::before { content: '⭐'; }
+#lag-empty::before { content: '⚽'; }
+#team-empty p, #lag-empty p { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
+#team-empty .btn, #lag-empty .btn { min-width: 160px; }

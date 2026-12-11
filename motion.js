@@ -42,7 +42,9 @@
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
   }
   // 2026-12-11: vilka av mains barn som syns – appar som byter vy genom att dölja sektioner (Football, Budget buddy).
-  const shown = () => Array.from(main.children).filter((k) => !k.hidden).map((k) => k.id || k.className).join('|');
+  // 2026-12-11 kväll: samma element som döljs eller visas – inte klassnamn (Power buddy byter klass på kortet vid omritning och hela vyn gled).
+  const shown = () => new Map(Array.from(main.children).map((k) => [k, k.hidden]));
+  const swapped = (old) => Array.from(main.children).some((k) => old.has(k) && old.get(k) !== k.hidden);
   const navButtons = () => Array.from(document.querySelectorAll('.tabbar button, #nav button, .tabbar a, #nav a'));
   const activeIdx = (bs) => bs.findIndex((b) => b.classList.contains('active') || b.classList.contains('on') || b.getAttribute('aria-current') || b.getAttribute('aria-selected') === 'true');
 
@@ -161,7 +163,7 @@
         return;
       }
       if (!s) return;
-      if (s.kids != null && s.kids !== shown()) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // en annan sektion visas = ny vy
+      if (s.kids && swapped(s.kids)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // en annan sektion visas = ny vy
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
       // Saknas en match på text: samma plats och sort (byPos). Den gamla nyckeln räknas då inte som borta.
       rs.forEach((r, i) => { if ((s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])) return; const pk = posKey(r), hit = pk && s.byPos && s.byPos.get(pk); if (hit && !seen.has(hit[0])) { seen.add(hit[0]); s.rows.set(ks[i], hit[1]); } });
