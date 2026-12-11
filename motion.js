@@ -257,6 +257,13 @@
       // Växlare utanför vyn (t.ex. 15m/60m i toppen): diagrammet växer fram på nytt (2026-12-10).
       const tg = e.target.closest && e.target.closest('[role="group"] button, [aria-pressed]');
       if (tg && !main.contains(tg) && !tg.closest('.tabbar, #nav, dialog')) { pending = { t: performance.now(), kind: 'chart' }; return; }
+      // 2026-12-11: flikar inne i en vy (.seg/role=tab, t.ex. Senaste · Varor · Rätter): sidledsglidning efter flikens plats (innehållet byts, radglidning syntes inte).
+      const sg = e.target.closest && e.target.closest('.seg, [role="tab"]');
+      if (sg && main.contains(sg) && sg.parentElement) {
+        const grp = Array.from(sg.parentElement.children).filter((x) => x.matches('.seg, [role="tab"]')), n = grp.indexOf(sg);
+        const a = grp.findIndex((x) => x.classList.contains('on') || x.getAttribute('aria-pressed') === 'true' || x.getAttribute('aria-selected') === 'true');
+        if (grp.length >= 2 && a >= 0 && a !== n) { pending = { t: performance.now(), kind: 'page', dir: n > a ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
+      }
       // Pilknappar (föregående/nästa dag, vecka, månad): sidledsglidning åt rätt håll i stället för rad-animeringar.
       const pg = e.target.closest && e.target.closest('button, a');
       if (pg && main.contains(pg)) {
