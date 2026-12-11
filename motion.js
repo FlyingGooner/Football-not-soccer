@@ -26,7 +26,7 @@
   const posKey = (el) => el.parentElement ? (el.classList.contains('card') ? el.classList[1] || 'card' : el.classList[0] || el.tagName) + '|' + path(el.parentElement) + '>' + Array.prototype.indexOf.call(el.parentElement.children, el) : null;
   // 2026-12-10: även det som ligger bredvid korten (t.ex. en förklaring under) glider med när ett kort ändrar höjd.
   const rows = () => { const set = new Set(main.querySelectorAll(ROWS)); main.querySelectorAll('.card').forEach((c) => { const pa = c.parentElement; if (pa) Array.from(pa.children).forEach((k) => { if (!set.has(k) && getComputedStyle(k).position === 'static') set.add(k); }); });
-    return Array.from(set).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost')); };
+    return Array.from(set).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1)).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost')); };   // 2026-12-11: dokumentordning – föräldern före barnet, annars gled barnet dubbelt så långt
   const keyed = (list) => { const n = new Map(); return list.map((el) => { const s = sigOf(el); const k = s + '#' + (n.get(s) || 0); n.set(s, (n.get(s) || 0) + 1); return k; }); };
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
   const toInt = (t) => parseInt(t.match(NUM)[1].replace(/[   ]/g, ''), 10);
@@ -37,9 +37,12 @@
     const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement), parentCls: r.parentElement ? r.parentElement.className : null }));
     snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
+    snap.kids = shown();
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
   }
+  // 2026-12-11: vilka av mains barn som syns – appar som byter vy genom att dölja sektioner (Football, Budget buddy).
+  const shown = () => Array.from(main.children).filter((k) => !k.hidden).map((k) => k.id || k.className).join('|');
   const navButtons = () => Array.from(document.querySelectorAll('.tabbar button, #nav button, .tabbar a, #nav a'));
   const activeIdx = (bs) => bs.findIndex((b) => b.classList.contains('active') || b.classList.contains('on') || b.getAttribute('aria-current') || b.getAttribute('aria-selected') === 'true');
 
@@ -100,6 +103,7 @@
   }
 
   function rowGhost(o) {
+    if (o.el.isConnected) return;   // 2026-12-11: finns kvar (bara ny text) – annars flyttades och raderades ett levande element (Football: #hint-team försvann)
     const par = o.parentPath == null ? null : byPath(o.parentPath);
     if (!par || (o.parentCls != null && par.className !== o.parentCls)) return;   // 2026-12-10: föräldern byttes (t.ex. kortet fälldes ihop): inget spöke
     const g = o.el; g.classList.add('m3-ghost', 'm3-ghost-row'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
@@ -126,7 +130,7 @@
   function countUp(el, from, to, text) {
     const m = text.match(NUM), sep = (m[1].match(/[   ]/) || [' '])[0], suf = m[2] || '', t0 = performance.now();
     const fmt = (n) => { const s = String(Math.abs(n)); const g = Math.abs(to) >= 1000 || Math.abs(from) >= 1000 ? (m[1].match(/[   ]/) ? s.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : s) : s; return (n < 0 ? '-' : '') + g + suf; };
-    const step = (now) => { if (!el.isConnected || el.textContent !== cur) return; const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); if (k >= 1) { el.textContent = text; return; } cur = fmt(Math.round(from + (to - from) * e)); el.textContent = cur; requestAnimationFrame(step); };
+    const step = (now) => { if (!el.isConnected || el.textContent !== cur) return; const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); if (k >= 1) { el.textContent = text; obs.takeRecords(); return; } cur = fmt(Math.round(from + (to - from) * e)); el.textContent = cur; obs.takeRecords(); requestAnimationFrame(step); };   // 2026-12-11: egen text är ingen ändring i appen (startade om glidningarna varje bildruta)
     let cur = el.textContent; requestAnimationFrame(step);
   }
 
@@ -157,6 +161,7 @@
         return;
       }
       if (!s) return;
+      if (s.kids != null && s.kids !== shown()) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // en annan sektion visas = ny vy
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
       // Saknas en match på text: samma plats och sort (byPos). Den gamla nyckeln räknas då inte som borta.
       rs.forEach((r, i) => { if ((s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])) return; const pk = posKey(r), hit = pk && s.byPos && s.byPos.get(pk); if (hit && !seen.has(hit[0])) { seen.add(hit[0]); s.rows.set(ks[i], hit[1]); } });
@@ -244,7 +249,7 @@
 
   function start() {
     main = document.querySelector('main'); if (!main) return;
-    obs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   // hidden: appar som byter flik genom att dölja sektioner (Budget buddy)
+    obs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // open (2026-12-10): utfällning glider samma bildruta (toggle kom en bild för sent och raderna blinkade); hidden: appar som byter flik genom att dölja sektioner (Budget buddy)
     addEventListener('pointerdown', (e) => { lastPt = [e.clientX, e.clientY]; take(); }, true);
     addEventListener('click', (e) => {
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
@@ -271,7 +276,7 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape') take(); if (e.key === 'Enter') { take(); pending = { t: performance.now(), kind: 'flip' }; } }, true);
     addEventListener('popstate', () => { take(); pending = { t: performance.now(), kind: 'flip', from: 'pop' }; }, true);
     // Utfällning (<details>) ändrar inte innehållet: kör samma rad-glidning direkt, så raderna under inte hoppar.
-    document.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS' && main.contains(e.target) && pending && pending.kind === 'flip') onMutate(); }, true);
+    // 2026-12-11: sköts nu av observatören (attributet open) samma bildruta; toggle-händelsen kom efteråt och glidningen startade en gång till (blink i Shopping buddys Statistik).
     document.addEventListener('close', (e) => { const d = e.target; if (d.classList) d.classList.remove('m3-grow'); if (d.tagName === 'DIALOG' && !d.classList.contains('m3-ghost')) dlgGhost(d, snap && snap.dlgs.get(d) || d.__m3rect); }, true);
     // Dialog öppnas: väx från platsen man tryckte på. Snackbar: kom ihåg platsen för att kunna glida bort.
     new MutationObserver((list) => {
