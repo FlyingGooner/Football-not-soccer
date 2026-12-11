@@ -269,3 +269,9 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 
 ## Ändrat 2026-12-11: matchlistan Design v3
 Matchraderna är lugna rader i en sammanhängande lista per liga (tunna avdelare) i stället för gröna/röda fält: vinnaren i fetstil, förloraren dämpad, resultatet i en kompakt ruta, pågående match med röd pulserande punkt och minut.
+
+## Ändrat 2026-12-11: Mina lag först, formkurva, matchkort, mål
+- Under Följer i Matcher: närmaste matchen med ett följt lag som stort kort (lagmärken, avsparkstid och nedräkning eller live-ställning, form för båda lagen). Tryck = matchsidan. Övriga följda lags matcher som rader under.
+- Formkurva: fem små prickar (vinst/oavgjort/förlust, äldst till vänster) efter lagnamnet i tabellen, räknade ur ligans hämtade matcher.
+- Matchkortet (mål och kort) växer fram ur raden vid tryck.
+- Mål i pågående match: raden lyser kort och ställningen tickar (inte vid första visningen, inte med reducerad rörelse).

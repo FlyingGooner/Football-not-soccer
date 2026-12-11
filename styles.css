@@ -785,3 +785,32 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list .lm .t img, #match-list .lm .t .ph { width: 22px; height: 22px; }
 #match-list .lm.mc.tap:active { background: color-mix(in srgb, currentColor 6%, transparent) !important; }
 @media (prefers-reduced-motion: reduce) { #match-list .lm.mc > .s .live::before { animation: none; } }
+/* 2026-12-11: Mina lag först – stort kort för närmaste matchen med följda lag. */
+.spot { margin: 4px 0 10px; padding: 12px 12px 14px; border-radius: 20px; cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 16%, var(--surface-container-high)), var(--surface-container-high) 70%); }
+.spot:active { scale: .985; }
+.sp-top { display: flex; justify-content: space-between; font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--on-surface-variant); }
+.sp-main { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; margin-top: 8px; }
+.sp-side { display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
+.sp-side img, .sp-side .ph { width: 44px; height: 44px; object-fit: contain; }
+.sp-name { font-size: .875rem; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-side.fol .sp-name, .sp-side.win .sp-name { font-weight: 700; } .sp-side.lose .sp-name { opacity: .7; }
+.sp-mid { display: grid; justify-items: center; gap: 2px; min-width: 88px; }
+.sp-time, .sp-score { font-size: 1.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.sp-cd { font-size: .75rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.sp-live { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 700; color: var(--error); }
+.sp-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: fns-pulse 1.6s ease-in-out infinite; }
+.spot.is-live .sp-score { color: var(--error); }
+/* Formkurva: fem små prickar, äldst till vänster. */
+.mform { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; flex: none; }
+.mform .mf { width: 6px; height: 6px; border-radius: 50%; }
+.mf.W { background: var(--win); } .mf.D { background: var(--draw); } .mf.L { background: var(--loss); }
+.sp-side .mform { margin: 0; } .sp-side .mform .mf { width: 7px; height: 7px; }
+/* Matchkortet växer fram ur raden vid tryck. */
+.lmx.lmx-in { animation: fns-grow 320ms cubic-bezier(.05,.7,.1,1); transform-origin: top center; }
+@keyframes fns-grow { from { opacity: 0; translate: 0 -6px; scale: 1 .9; } }
+/* Mål: raden lyser kort i nyckelfärgen och ställningen tickar. */
+.goal { animation: fns-goal 1.8s ease-out; }
+@keyframes fns-goal { 0%, 30% { background-color: color-mix(in srgb, var(--primary) 26%, transparent); } 100% { background-color: transparent; } }
+.goal :is(.sc, .sp-score) { display: inline-block; animation: fns-tick 600ms cubic-bezier(.3,1.6,.5,1); }
+@keyframes fns-tick { 0% { scale: 1; } 40% { scale: 1.35; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .lmx.lmx-in, .goal, .goal :is(.sc, .sp-score), .sp-live::before { animation: none !important; } }
