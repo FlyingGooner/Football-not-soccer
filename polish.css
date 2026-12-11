@@ -85,3 +85,12 @@ main h2, .dl-h, .sub-h, .month-h { font-weight: 600; }
 /* 2026-12-11: sökfält som mjuk pill (ingen understrykning), tydlig fokusring. */
 input.search { border: 0 !important; border-radius: 999px !important; background: var(--surface-container-high, rgba(127,127,127,.12)) !important; padding-inline: 20px !important; min-height: 48px; box-sizing: border-box; transition: box-shadow .2s, background-color .2s; }
 input.search:focus { outline: none; box-shadow: 0 0 0 2px var(--primary) !important; background: var(--surface-container-highest, var(--surface-container-high)) !important; }
+/* 2026-12-11 (v3): frostat glas, mjukare scrim, fokusringar och svävande kort. */
+.tabbar, #nav { background-color: color-mix(in srgb, var(--surface-container, #f0f0f0) 80%, transparent) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+:where(button, a, summary, [role=button], [tabindex]):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .card { transition: box-shadow .25s cubic-bezier(.2,0,0,1), translate .25s cubic-bezier(.2,0,0,1); }
+  :where(.tap, li[role=button], .lm, .set-group-wrap > summary):hover { filter: brightness(.97); }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
