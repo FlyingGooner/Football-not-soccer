@@ -94,3 +94,6 @@ dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px
   :where(.tap, li[role=button], .lm, .set-group-wrap > summary):hover { filter: brightness(.97); }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+/* 2026-12-11 (v3): textfält som sökfälten – mjukt rundade, ingen understrykning, fokusring i nyckelfärgen. */
+.field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select) { border: 0 !important; border-radius: 14px !important; background-color: var(--surface-container-high, rgba(127,127,127,.12)) !important; transition: box-shadow .2s; }
+.field :is(input, textarea, select):focus { outline: none !important; box-shadow: 0 0 0 2px var(--primary) !important; }
