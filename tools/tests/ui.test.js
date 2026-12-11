@@ -177,6 +177,7 @@ T.test('Tabell: tryck visar laget som Favorit-vyn, + följer där, egen färg', 
   const fr = T.$('#match-list .dfav');   // 2026-12-11: alla följda lags nästa match, inte bara favoritens
   T.ok(fr, 'kortet Följer');
   T.eq(fr.querySelectorAll('.lm').length, 2, 'båda följda lagens nästa match');
+  T.eq(fr.querySelectorAll('.t.fol').length, 2, 'lagen man följer har ★');
   tab('table');
 });
 T.test('lagväljaren: liga fälls ut, ☆ favorit (ersätter, gamla följs), + följer, högst 8', async () => {

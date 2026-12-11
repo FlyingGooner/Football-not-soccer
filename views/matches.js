@@ -161,18 +161,20 @@ function renderLeagueMatches() {
     nav(1));
   const loading = ids.some((id) => !L(id).league);
   // Följda lags nästa match (2026-12-08 bara favoriten; 2026-12-11 alla följda lag): eget kort överst under rubriken Följer.
-  // Favoriten först, sedan efter avspark; en match mellan två följda lag visas en gång. Datum står på raden när det inte är den här dagen.
+  // 2026-12-11: i tidsordning under en datumrubrik per dag; laget man följer står med ★ och fet stil (annars såg det ut som att man följde båda).
   const fav = (() => {
-    const list = [team, ...teams.follow.filter((t) => !team || t.id !== team.id)].filter(Boolean), seen = new Set();
-    const nxs = list.map((t, i) => [i, ((teamData(t) || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0]])
-      .filter(([, m]) => m && !seen.has(m.id) && seen.add(m.id))
-      .sort((a, b) => (a[0] === 0 && team ? -1 : b[0] === 0 && team ? 1 : a[1].date < b[1].date ? -1 : 1)).map(([, m]) => m);
+    const list = [team, ...teams.follow].filter(Boolean), ids = new Set(list.map((t) => String(t.id))), seen = new Set();
+    const nxs = list.map((t) => ((teamData(t) || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0])
+      .filter((m) => m && !seen.has(m.id) && seen.add(m.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
     if (!nxs.length) return null;   // 2026-12-09: alltid överst, även när matchen är samma dag (syns då också under sin liga)
-    const one = nxs.length === 1, noDate = (m) => m.state === 'in' || sameDay(m, key);
+    const today = fmtDayKey.format(dayAt(0)), tomorrow = fmtDayKey.format(dayAt(1));
+    const dayName = (m) => { const k = fmtDayKey.format(m.date); return m.state === 'in' || k === today ? 'Idag' : k === tomorrow ? 'I morgon' : fmtDate.format(new Date(m.date)); };
+    const mark = (out, m) => { const row = [].concat(out)[0]; [[m.home, 0], [m.away, 1]].forEach(([t, i]) => { if (!ids.has(String(t.id))) return; const side = row.querySelectorAll('.t')[i], nm = side && side.querySelector('.tlink'); if (!nm) return;
+      side.classList.add('fol'); side.insertBefore(el('span', { class: 'fstar fol-star', 'aria-label': 'Följer', text: '★' }), nm); }); return out; };
+    let last = null; const kids = [];
+    nxs.forEach((m) => { const d = dayName(m); if (d !== last) { kids.push(el('p', { class: 'dfav-d muted small', text: d })); last = d; } kids.push(mark(matchRow(m), m)); });
     return el('section', { class: 'dleague dfav' },
-      el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' }),
-        one && !noDate(nxs[0]) ? el('span', { text: ` · ${fmtDate.format(new Date(nxs[0].date))}` }) : null),
-      nxs.flatMap((m) => one || noDate(m) ? [matchRow(m)] : [el('p', { class: 'dfav-d muted small', text: fmtDate.format(new Date(m.date)) }), matchRow(m)]));
+      el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' })), kids);
   })();
   const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));

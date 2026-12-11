@@ -757,3 +757,5 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .mp-com li:last-child { border-bottom: 0; }
 .mp-com p { margin: 4px 0 0; line-height: 1.45; }
 .dfav .dfav-d { margin: 10px 4px 4px; font-size: .8rem; }   /* 2026-12-11: datum ovanför varje följd match */
+.lm .t.fol .tlink { font-weight: 700; }   /* 2026-12-11: laget man följer i kortet Följer */
+.lm .t .fol-star { margin: 0; flex: none; overflow: visible; }
