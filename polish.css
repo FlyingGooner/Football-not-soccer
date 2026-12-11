@@ -1,0 +1,49 @@
+/* polish.css – gemensam finputs för alla appar, från template (2026-12-11). Ändra bara i template/ och kopiera ut oförändrad.
+   Laddas sist (efter styles.css och motion.css). Bara M3-roller (STIL.md), inga nya färger, inga skuggor på kort.
+   Allt rörligt stängs av vid "minska rörelse". */
+
+/* Text: skarp kantutjämning, tal i jämn bredd (siffror hoppar inte när de ändras eller räknas upp). */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; -webkit-tap-highlight-color: transparent; }
+body { font-variant-numeric: tabular-nums; font-feature-settings: "kern", "calt", "tnum"; }
+::selection { background: color-mix(in srgb, var(--primary) 28%, transparent); }
+
+/* Luft: 16 px sidomarginal (M3 compact), även vid skärmens rundade hörn. */
+body { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+
+/* Vyrubrik: M3 Headline small, lugnare luft under. */
+.view-title { font-size: 1.5rem; line-height: 2rem; font-weight: 400; letter-spacing: 0; margin: 4px 0 12px; }
+
+/* Utfällning: tunn vinkel som vrids mjukt (i stället för textens ▸). */
+.set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before {
+  content: '' !important; flex: none; box-sizing: border-box; width: 8px; height: 8px; margin: 0 8px 0 4px;
+  border: solid var(--on-surface-variant); border-width: 0 2px 2px 0; border-radius: 1px;
+  transform: rotate(-45deg) !important; transition: transform 320ms cubic-bezier(.2, 0, 0, 1); }
+.set-sec[open] > summary::before, .set-group-wrap[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px) !important; }
+
+/* Grupper i Inställningar: egen yta (fyllt kort) i stället för lös text på bakgrunden. */
+.set-group-wrap { margin: 0 !important; }
+.set-group-wrap > summary { box-sizing: border-box; min-height: 52px; margin: 0 0 8px !important; padding: 0 16px 0 12px !important;
+  border-radius: var(--r-lg, 20px); background: var(--surface-container); font-size: .9375rem !important; line-height: 1.25rem; font-weight: 500 !important; }
+.set-group-wrap > summary > :first-child { flex: none; white-space: nowrap; }   /* gruppnamnet bryts aldrig; tipset till höger kortas i stället */
+.set-group-wrap > summary > .set-hint { min-width: 0; flex: 1 1 auto; }
+.set-group-wrap[open] > summary { margin-bottom: 8px !important; }
+
+/* Fält: mjuk övergång när de får fokus. */
+input, select, textarea { transition: border-color 200ms, box-shadow 200ms, background-color 200ms; }
+
+/* Tryck: rader och kort ger efter lite (taktil känsla), fjädrar tillbaka. */
+.tap, [role="button"].card, li[role="button"], .card > [role="button"], .lm, .mc { transition: scale 160ms cubic-bezier(.2, 0, 0, 1); }
+.tap:active, [role="button"].card:active, li[role="button"]:active, .lm:active { scale: .985; }
+
+/* Scrim bakom dialoger tonar in. */
+dialog::backdrop { animation: pol-scrim 220ms linear; }
+@keyframes pol-scrim { from { opacity: 0; } }
+
+/* Tema byts mjukt (ljust/mörkt) i stället för ett blink. */
+body, .card, .tabbar, #nav, header { transition: background-color 300ms, color 300ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before, input, select, textarea, body, .card, .tabbar, #nav, header { transition: none !important; }
+  dialog::backdrop { animation: none !important; }
+  .tap:active, [role="button"].card:active, li[role="button"]:active, .lm:active { scale: none; }
+}
