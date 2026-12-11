@@ -42,6 +42,37 @@ dialog::backdrop { animation: pol-scrim 220ms linear; }
 /* Tema byts mjukt (ljust/mörkt) i stället för ett blink. */
 body, .card, .tabbar, #nav, header { transition: background-color 300ms, color 300ms; }
 
+/* ===== Design v2 (2026-12-11): tydlig hierarki, appens färg som ljus i bakgrunden, skarpare detaljer ===== */
+
+/* Bakgrund: ett mjukt sken av appens färg högst upp (bara färgroller, fast lager bakom allt innehåll). */
+body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 420px; z-index: -1; pointer-events: none;
+  background: radial-gradient(130% 100% at 50% -30%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 72%); }
+
+/* Rubrikraden: appens namn som ordmärke med en liten märkesruta i appens färg; versionen som diskret etikett. */
+.topbar .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; font-size: 1.3125rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -.02em; color: var(--on-surface); }
+.topbar .brand::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
+.topbar .version, .topbar #version { padding: 4px 10px !important; border-radius: 999px !important; background: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--outline-variant) !important; color: var(--on-surface-variant) !important; font-size: .6875rem !important; font-weight: 600 !important; letter-spacing: .02em; line-height: 1 !important; }
+
+/* Vyrubrik: större och tätare, som en redaktionell rubrik. */
+.view-title { font-size: 1.75rem !important; line-height: 2.25rem !important; font-weight: 600 !important; letter-spacing: -.025em !important; }
+
+/* Sektionsrubriker (versaler): luftigare spärrning, tydligare vikt. */
+main h2, .dl-h, .sub-h, .month-h, .set-group { letter-spacing: .06em; }
+main h2, .dl-h, .sub-h, .month-h { font-weight: 600; }
+
+/* Kort: mjukare hörn och en hårfin kant, så att vita kort står skarpt mot bakgrunden. */
+.card { border-radius: 24px; }
+.card { outline: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent); outline-offset: -1px; }   /* kanten följer temat (mörk i mörkt läge) */
+
+/* Flytande huvudknapp (Nytt ärende, Ny lista): lyft med färgad skugga (M3 FAB, elevation 3). */
+.new-case, .new-fab { box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--primary) 60%, transparent), 0 2px 6px -2px rgb(0 0 0 / .18) !important; }
+
+/* Navigeringsraden: hårfin linje överst, tydligare vald etikett. */
+.tabbar, #nav { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--outline-variant) 45%, transparent); }
+.tabbar .active, .tabbar [aria-current], #nav .active, #nav [aria-current], .tabbar .on, #nav .on { font-weight: 700; }
+
 @media (prefers-reduced-motion: reduce) {
   .set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before, input, select, textarea, body, .card, .tabbar, #nav, header { transition: none !important; }
   dialog::backdrop { animation: none !important; }
