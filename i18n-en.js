@@ -59,6 +59,7 @@ I18N.add({
   'Hämtar ny data…': 'Fetching new data…', 'Hämtar…': 'Fetching…', 'Laddar…': 'Loading…', 'Kunde inte hämta data': 'Could not fetch data', 'Offline – visar sparad data': 'Offline – showing saved data',
   'Kunde inte hämta data – visar sparad data': 'Could not fetch data – showing saved data', 'Viss data kunde inte hämtas': 'Some data could not be fetched',
   'Kunde inte hämta data. Kontrollera nätet och öppna appen igen.': 'Could not fetch data. Check the network and open the app again.',
+  'Inställningar': 'Settings',
   'Något gick fel vid visning av data': 'Something went wrong showing the data', 'Inställningarna importerade': 'Settings imported',
   'Åttondelsfinal': 'Round of 16', 'Playoff': 'Play-off', 'Nedflyttning': 'Relegation', 'Europa': 'Europe', 'Afrikanska mästerskapen': 'Africa Cup of Nations', 'VM': 'World Cup', 'EM': 'Euros',
   'Svaret är för stort': 'The response is too large',
