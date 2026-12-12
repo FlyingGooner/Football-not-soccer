@@ -155,7 +155,8 @@ function renderMatch() {
   const goalsOf = ((d && d.events && d.events.length ? d.events : matchEvents(m)) || []).filter((e) => e.kind === 'goal' && (e.teamId === m.home.id || e.teamId === m.away.id));
   const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])
     .filter((e) => e.kind === 'goal' && e.teamId === id).map((e) => el('div', {}, el('span', { 'data-no-tr': '', text: e.name }), ` ${e.min}`)));
-  const tabs = [['ev', 'Händelser'], ...(m.state === 'pre' ? [] : [['stats', 'Statistik'], ['xi', 'Startelvor']]), ...(d && d.commentary.length ? [['com', 'Kommentarer']] : [])];
+  // 2026-12-12: Kommentarer längst till vänster (den flik som oftast öppnas först i en pågående match).
+  const tabs = [...(d && d.commentary.length ? [['com', 'Kommentarer']] : []), ['ev', 'Händelser'], ...(m.state === 'pre' ? [] : [['stats', 'Statistik'], ['xi', 'Startelvor']])];
   let autoPicked = false;
   if (mp.auto && (m.state === 'pre' || d || !detailsLoading.has(m.id))) {
     const evs = (d && d.events && d.events.length ? d.events : matchEvents(m)) || [];
