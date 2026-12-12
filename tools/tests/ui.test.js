@@ -172,11 +172,9 @@ T.test('Tabell: tryck visar lagsidan, Följ följer där, egen färg', async () 
   click(tableRows()[2]); click('#teambar-fol');
   T.eq(follows(), ['202', '203']);
   tab('matches'); await settle();
-  const fr = T.$('#match-list .dfav');   // 2026-12-11: alla följda lags nästa match
-  T.ok(fr, 'kortet Följer');
-  T.eq([fr.querySelectorAll('.spot').length, fr.querySelectorAll('.lm').length], [0, 2], 'båda följda lagens nästa match, vanliga rader (2026-12-12)');
-  T.eq(fr.querySelectorAll('.t.fol').length, 2, 'lagen man följer i fet stil');
-  T.ok(!fr.textContent.includes('⭐') && !fr.textContent.includes('★'), 'ingen stjärna');
+  T.ok(!T.$('#match-list .dfav'), 'ingen ruta Följer överst (2026-12-12, finns under Följer)');
+  const fol = [...document.querySelectorAll('#match-list .t.fol')].map((n) => n.textContent.trim());
+  T.ok(fol.includes('Esp 2') && fol.includes('Esp 3') && fol.length === 2, 'lagen man följer i fet stil i ligans rader: ' + fol);
   tab('table');
 });
 T.test('lagväljaren: liga fälls ut, + följer, högst 8, ingen favoritknapp', async () => {
@@ -299,7 +297,7 @@ T.test('CL: lag får sin inhemska liga', async () => {
 T.test('Matcher: tryck på spelad, pågående och kommande match öppnar matchsidan; ingen utfälld vy (2026-12-12)', async () => {
   tab('matches');
   await settle();
-  for (const [off, sel] of [[-1, '.dleague:not(.dfav) .lm.tap'], [0, '.live'], [0, '.dleague:not(.dfav) .lm:not(:has(.sc))']]) {
+  for (const [off, sel] of [[-1, '.dleague .lm.tap'], [0, '.live'], [0, '.dleague .lm:not(:has(.sc))']]) {
     setDay(off);
     const row = T.$('#match-list ' + sel).closest('.lm');
     T.ok(row && row.getAttribute('role') === 'button', 'tryckbar rad ' + sel);
@@ -442,9 +440,8 @@ T.test('Lösenordsgenerator: fyller båda fälten, Kopiera bara för genererat l
   T.eq(await done, null);
   T.eq([$id('pw-1').value, $id('pw-preview').children.length], ['', 0], 'fält och förhandsvisning töms');
 });
-T.test('Matcher: följda lags nästa match överst (2026-12-08); ingen kalenderknapp (2026-12-12)', async () => {
+T.test('Matcher: ingen ruta Följer och ingen kalenderknapp (2026-12-12)', async () => {
   tab('matches'); await settle();
   T.ok(!document.querySelector('.ics-btn'), 'ingen Lägg i kalendern');
-  const f = T.$('#match-list .dfav');
-  if (f) { T.ok(/Följer|Following/.test(f.textContent), 'rubriken'); T.ok(f.querySelector('.mc'), 'matchkort som de andra'); }
+  T.ok(!T.$('#match-list .dfav'), 'ingen ruta Följer');
 });

@@ -33,7 +33,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 
 - Tap a played match to see the scorers, and a live one to also see yellow and red cards. During a live match the score updates every 20 seconds while the app is open. Other data is only fetched again when a match has started.
 - Below the goals, 📊 Stats and line-ups fetches possession, shots, corners, cards and the starting XIs (when ESPN has them).
-- At the top of Matches, under Following, your teams' next matches are shown as plain rows, in time order under a heading per day (Today, Tomorrow, date). The teams you follow are in bold. Tap a row for the match page. The dots after the team name in the table are the form in the last five matches (green win, grey draw, red loss, oldest on the left). If a goal is scored while you watch, the match lights up briefly. A match between two of your teams is shown once.
+- The teams you follow are in bold in Matches. Their next matches are under Following. The dots after the team name in the table are the form in the last five matches (green win, grey draw, red loss, oldest on the left). If a goal is scored while you watch, the match lights up briefly. A match between two of your teams is shown once.
 - Club badges are saved on the phone so they show without a connection too.
 
 ## Language

@@ -748,8 +748,7 @@ td.team .tname { width: 100%; }
 .mp-com li.k-goal { background: var(--primary-container); color: var(--on-primary-container); }
 .mp-com li.k-goal p { font-weight: 600; }
 .mp-com li.k-red, .mp-com li.k-red2 { background: var(--error-container); color: var(--on-error-container); }
-.dfav .dfav-d { margin: 10px 4px 4px; font-size: .8rem; }   /* 2026-12-11: datum ovanför varje följd match */
-.lm .t.fol .tlink { font-weight: 700; }   /* 2026-12-11: laget man följer i kortet Följer */
+.lm .t.fol .tlink { font-weight: 700; }   /* laget man följer, i ligornas rader (2026-12-12) */
 /* Tomma lägen (2026-12-11, design v2): centrerade med en stor symbol, rubrik och knapp – som en inbjudan, inte ett fel. */
 #team-empty, #lag-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 36px 24px 28px; }
 #team-empty[hidden], #lag-empty[hidden] { display: none; }
@@ -802,13 +801,12 @@ td.team .tname { width: 100%; }
 .dleague[data-lg="caf.nations"] { --lc: #009639; }
 .dleague[data-lg="concacaf.gold"] { --lc: #c9a227; }
 .dleague { --lc: var(--primary); --lc-vis: color-mix(in srgb, var(--lc) 78%, var(--on-surface)); }
-.dfav { --lc: var(--primary); }
 #card-matches:has(.dleague) { padding: 0; background: none !important; box-shadow: none !important; outline: none !important; }
 #match-list > .dleague { position: relative; padding: 12px 10px 8px; border-radius: 12px; overflow: hidden;
   background: var(--surface-container-low, var(--card)); }
 #match-list > .dleague + .dleague { margin-top: 8px; }
 #match-list > .dleague > .dl-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 6px; color: var(--on-surface); font-size: .875rem; font-weight: 500; letter-spacing: .006em; text-transform: none; }
-#match-list > .dleague:not(.dfav) > .dl-h::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lc-vis); }
+#match-list > .dleague > .dl-h::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lc-vis); }
 #match-list > .dempty { margin-top: 8px; }
 
 /* Tunna vinklar (2026-12-12) i stället för ▸ ▾: Välj lag, lagrader under Följer och utfällbara matchgrupper. Pekar ner när öppen, åt höger när stängd. */
