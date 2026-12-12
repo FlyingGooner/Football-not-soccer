@@ -226,6 +226,14 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   T.ok(T.$('#match-page .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
   tabs()[2].click();
   T.eq(document.querySelectorAll('#match-page .det-xi li').length, 22, 'två elvor');
+  // Svep (2026-12-12): höger → förra fliken, vänster vid sista fliken stannar, kort drag byter inte.
+  const sw = (x0, x1) => { const b = T.$('#match-page .mp-body'), t = (x) => new Touch({ identifier: 1, target: b, clientX: x, clientY: 300 });
+    b.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(x0)] }));
+    for (let i = 1; i <= 4; i++) b.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [t(x0 + (x1 - x0) * i / 4)] }));
+    b.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [t(x1)] }));
+    return T.$('#match-page .mp-tab.on').dataset.tab; };
+  T.eq([sw(300, 40), sw(40, 300), sw(200, 230), sw(40, 300)], ['xi', 'stats', 'stats', 'ev'], 'svep byter flik');
+  T.ok(!T.$('#match-page').hidden, 'svep stänger inte sidan');
   T.ok(__calls.length <= n + 1, 'högst ett anrop');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger');
   T.eq(view, 'fav', 'kvar i Favorit');

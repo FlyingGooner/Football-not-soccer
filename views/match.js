@@ -11,7 +11,8 @@ function openMatch(m) {
   if (!m) return;
   const was = !!mp;
   if (!mp) history.pushState({ fns: 1, match: 1 }, '', '#match');
-  mp = { m, tab: mp ? mp.tab : 'ev' };
+  // auto: fliken väljs när datan finns (2026-12-12): Kommentarer om matchen pågår/är slut utan mål eller kort, annars Händelser.
+  mp = mp ? { m, tab: mp.tab } : { m, tab: 'ev', auto: true };
   mpEl.scrollTo(0, 0);
   renderMatch();
   if (!was) mpOpenFx();
@@ -37,15 +38,22 @@ function mpOpenFx() {
   mpBodyFx(0);
 }
 // Fliken byts: markeringen glider från den förra fliken, innehållet glider in från det hållet man går.
-function mpTab(id) {
-  if (!mp || mp.tab === id) return;
+// dragged = hur långt innehållet redan dragits med fingret (svep), då fortsätter det därifrån.
+function mpTab(id, dragged) {
+  if (!mp) return;
+  mp.auto = false;
+  if (mp.tab === id) return;
   const tabs = [...mpEl.querySelectorAll('.mp-tab')], from = tabs.find((t) => t.classList.contains('on'));
   const old = from ? from.getBoundingClientRect() : null, ids = tabs.map((t) => t.dataset.tab), dir = ids.indexOf(id) < ids.indexOf(mp.tab) ? -1 : 1;
   const body = mpEl.querySelector('.mp-body');
-  if (body) fx.ghost(body, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${-dir * 24}px 0` }], { ms: 140 });
+  if (body && dragged) { body.style.translate = ''; body.style.opacity = '';
+    fx.ghost(body, [{ opacity: Math.max(.5, 1 - Math.abs(dragged) / innerWidth), translate: `${dragged}px 0` }, { opacity: 0, translate: `${-dir * innerWidth * .5}px 0` }], { ms: 200 }); }
+  else if (body) fx.ghost(body, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${-dir * 24}px 0` }], { ms: 140 });
   mp.tab = id; renderMatch();
-  if (fx.off()) return;
   const to = mpEl.querySelector('.mp-tab.on'), bar = mpEl.querySelector('.mp-tabs');
+  if (to && bar && (to.offsetLeft < bar.scrollLeft || to.offsetLeft + to.offsetWidth > bar.scrollLeft + bar.clientWidth))   // vald flik alltid synlig
+    bar.scrollTo({ left: to.offsetLeft - (bar.clientWidth - to.offsetWidth) / 2, behavior: fx.off() ? 'auto' : 'smooth' });
+  if (fx.off()) return;
   if (old && to && bar) {   // en tillfällig markering glider (fjäder) från den gamla fliken till den nya; fliken själv får sin färg när den är framme
     const b = bar.getBoundingClientRect(), n = to.getBoundingClientRect(), ind = el('span', { class: 'mp-ind', 'aria-hidden': 'true' });
     Object.assign(ind.style, { left: (n.left - b.left + bar.scrollLeft) + 'px', top: (n.top - b.top) + 'px', width: n.width + 'px', height: n.height + 'px' });
@@ -54,9 +62,42 @@ function mpTab(id) {
     const done = () => { ind.remove(); to.classList.remove('fx-ind'); };
     if (a) a.onfinish = done; setTimeout(done, 600);
   }
-  fx.slideIn(mpEl.querySelector('.mp-body'), dir, 32);
+  fx.slideIn(mpEl.querySelector('.mp-body'), dir, dragged ? 56 : 32);
   mpBodyFx(60);
 }
+// Svep mellan flikarna (2026-12-12): innehållet följer fingret; släpps det tillräckligt långt byts fliken åt det hållet,
+// annars fjädrar det tillbaka. Vid första/sista fliken gör det motstånd. Vertikalt drag rullar sidan som vanligt.
+(function mpSwipe() {
+  let t0 = null, dx = 0, axis = null;
+  const body = () => mpEl.querySelector('.mp-body'), ids = () => [...mpEl.querySelectorAll('.mp-tab')].map((t) => t.dataset.tab);
+  mpEl.addEventListener('touchstart', (e) => {
+    t0 = mp && e.touches.length === 1 && !e.target.closest('.mp-tabs, .mp-bar, input, textarea, select') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    dx = 0; axis = null;
+  }, { passive: true });
+  mpEl.addEventListener('touchmove', (e) => {
+    if (!t0 || !mp) return;
+    const x = e.touches[0].clientX - t0.x, y = e.touches[0].clientY - t0.y;
+    if (!axis) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; axis = Math.abs(x) > 1.2 * Math.abs(y) ? 'x' : 'y'; }
+    if (axis !== 'x') return;
+    const list = ids(), i = list.indexOf(mp.tab), edge = (x > 0 && i <= 0) || (x < 0 && i >= list.length - 1);
+    dx = edge ? x / 4 : x;
+    const b = body();
+    if (b && !fx.off()) { b.style.translate = `${dx}px 0`; b.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / innerWidth)); }
+  }, { passive: true });
+  const end = () => {
+    if (!t0) return;
+    t0 = null;
+    const b = body(), list = ids(), dir = dx < 0 ? 1 : -1, next = mp && axis === 'x' ? list[list.indexOf(mp.tab) + dir] : null;
+    if (next && Math.abs(dx) >= Math.min(70, innerWidth * .18)) { mpTab(next, fx.off() ? 0 : dx); return; }
+    if (b && dx) {   // tillbaka på plats
+      b.style.translate = ''; b.style.opacity = '';
+      fx.anim(b, [{ translate: `${dx}px 0`, opacity: 1 - Math.min(.5, Math.abs(dx) / innerWidth) }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: fx.EMPH });
+    }
+    dx = 0;
+  };
+  mpEl.addEventListener('touchend', end, { passive: true });
+  mpEl.addEventListener('touchcancel', end, { passive: true });
+})();
 // Innehållet i fliken: händelser och startelvor tonar upp rad för rad, statistikens staplar växer ut från mitten.
 function mpBodyFx(delay) {
   if (fx.off()) return;
@@ -115,9 +156,15 @@ function renderMatch() {
   const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])
     .filter((e) => e.kind === 'goal' && e.teamId === id).map((e) => el('div', {}, el('span', { 'data-no-tr': '', text: e.name }), ` ${e.min}`)));
   const tabs = [['ev', 'Händelser'], ...(m.state === 'pre' ? [] : [['stats', 'Statistik'], ['xi', 'Startelvor']]), ...(d && d.commentary.length ? [['com', 'Kommentarer']] : [])];
+  let autoPicked = false;
+  if (mp.auto && (m.state === 'pre' || d || !detailsLoading.has(m.id))) {
+    const evs = (d && d.events && d.events.length ? d.events : matchEvents(m)) || [];
+    mp.tab = m.state !== 'pre' && !evs.length && tabs.some(([id]) => id === 'com') ? 'com' : 'ev';
+    mp.auto = false; autoPicked = mp.tab !== 'ev';
+  }
   if (!tabs.some(([id]) => id === mp.tab)) mp.tab = 'ev';
   let body, waiting = false;
-  if (m.state !== 'pre' && mp.tab !== 'ev' && (!has || (!d && detailsLoading.has(m.id)))) { body = el('p', { class: 'muted small mp-empty', text: 'Hämtar…' }); waiting = true; }
+  if (m.state !== 'pre' && (mp.tab !== 'ev' || mp.auto) && (!has || (!d && detailsLoading.has(m.id)))) { body = el('p', { class: 'muted small mp-empty', text: 'Hämtar…' }); waiting = true; }
   else if (mp.tab === 'stats') body = d ? statsPanel(d) : el('p', { class: 'muted small mp-empty', text: 'Ingen statistik tillgänglig.' });
   else if (mp.tab === 'xi') body = d ? xiPanel(d, m) : el('p', { class: 'muted small mp-empty', text: 'Ingen laguppställning tillgänglig.' });
   else if (mp.tab === 'com') body = mpCommentary(d);
@@ -139,7 +186,8 @@ function renderMatch() {
   // 2026-12-12: data som kommer efter "Hämtar…" tonar in; ett nytt mål i pågående match lyser i rutan och siffrorna studsar.
   const kind = waiting ? 'wait' : 'data', score = scoreText(m.homeScore, m.awayScore);
   const same = mpShown.id === m.id && mpShown.tab === mp.tab;
-  if (same && mpShown.body === 'wait' && kind === 'data') mpBodyFx(0);
+  if ((same && mpShown.body === 'wait' && kind === 'data') || (autoPicked && mpShown.id === m.id)) { fx.slideIn(mpEl.querySelector('.mp-body'), 1, 24); mpBodyFx(0); }
+  if (autoPicked) { const bar = mpEl.querySelector('.mp-tabs'), on = mpEl.querySelector('.mp-tab.on'); if (bar && on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; }
   if (mpShown.id === m.id && m.state === 'in' && mpShown.score && mpShown.score !== score && !fx.off()) { const h = mpEl.querySelector('.mp-hero'); h.classList.add('goal'); h.addEventListener('animationend', (e) => { if (e.animationName === 'fns-goal-ring') h.classList.remove('goal'); }); }
   mpShown = { id: m.id, tab: mp.tab, body: kind, score };
 }

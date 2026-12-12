@@ -238,6 +238,6 @@ onSwipe(document, (dir) => {
   if (view === 'matches') { const b = document.querySelectorAll('#day-bar .dnav')[dir > 0 ? 1 : 0]; if (b && !b.disabled) b.click(); else setDay(dayOff + dir); }
   else if (view === 'table') swipeLeague(dir);
 },
-  (e) => !e.target.closest('header, nav, .league-picker, dialog, input, textarea, select'));
+  (e) => !mp && !e.target.closest('header, nav, .league-picker, dialog, #match-page, input, textarea, select'));
 
 
