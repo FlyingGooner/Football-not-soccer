@@ -29,7 +29,7 @@ function closeMatch() {
 // Öppning (2026-12-12): sidan växer ut från matchkortet man tryckte på (container transform), innehållet tonar upp efter.
 function mpOpenFx() {
   if (fx.off()) return;
-  const o = mpFrom = fx.origin('.spot, .lmx, .lm, li, .hero, .card');
+  const o = mpFrom = fx.origin('.spot, .lm, li, .hero, .card');
   if (o) fx.anim(mpEl, [{ clipPath: `inset(${Math.max(0, o.top)}px ${Math.max(0, innerWidth - o.right)}px ${Math.max(0, innerHeight - o.bottom)}px ${Math.max(0, o.left)}px round 16px)` },
     { clipPath: 'inset(0 0 0 0 round 0px)' }], { duration: 420, easing: fx.EMPH });
   else fx.anim(mpEl, [{ opacity: 0, translate: '32px 0' }, { opacity: 1, translate: '0 0' }], { duration: 340, easing: fx.EMPH });
@@ -77,15 +77,19 @@ function freshMatch(m) {
 function mpEvents(m, d) {
   const evs = d && d.events && d.events.length ? d.events : (matchEvents(m) || []);
   if (!evs.length) return el('p', { class: 'muted small mp-empty', text: m.state === 'pre' ? 'Matchen har inte börjat.' : 'Inga mål eller kort.' });
-  const icon = { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' };
   return el('ol', { class: 'mp-evs' }, [...evs].reverse().map((e) => {
     const away = e.teamId === m.away.id;
     const who = el('div', { class: 'mp-who' }, el('span', { 'data-no-tr': '', text: e.name }),
       e.pen ? el('span', { class: 'muted', text: ' (str.)' }) : null, e.og ? el('span', { class: 'muted', text: ' (sj.)' }) : null,
       e.kind === 'sub' && e.other ? el('span', { class: 'muted small mp-out', 'data-no-tr': '', text: '↓ ' + e.other }) : null);
     return el('li', { class: `mp-ev ${away ? 'a' : 'h'} k-${e.kind}` },
-      el('span', { class: 'mp-min', text: e.min }), el('span', { class: 'mp-ic', 'aria-hidden': 'true', text: icon[e.kind] || '' }), who);
+      el('span', { class: 'mp-min', text: e.min }), el('span', { class: 'mp-ic', 'aria-hidden': 'true', text: mpIcon(evs, e) }), who);
   }));
+}
+// Ikon per händelse; rött efter ett gult för samma spelare = andra gula (🟨🟥).
+function mpIcon(evs, e) {
+  if (e.kind === 'red' && evs.some((x) => x !== e && x.kind === 'yellow' && x.name === e.name && x.teamId === e.teamId && evs.indexOf(x) < evs.indexOf(e))) return '🟨🟥';
+  return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[e.kind] || '';
 }
 function mpCommentary(d) {
   return el('ol', { class: 'mp-com' }, d.commentary.map((c) => el('li', {},

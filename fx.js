@@ -1,7 +1,7 @@
 // Football, not soccer – appens egna rörelser (2026-12-12). Vanligt skript, laddas efter app.js och före vyerna.
 // Det gemensamma (flikbyte, rader som glider, dialoger) sköts av motion.js/polish.js från template; här bara det som
 // bara finns i den här appen: matchsidan (växer ut från matchen, flikar som glider, staplar), svep mellan dagar och ligor,
-// utfälld match som fälls ihop, innehåll som kommer efter "Laddar…", tabellrader som byter plats under live och mål.
+// innehåll som kommer efter "Laddar…", tabellrader som byter plats under live och mål.
 // Ändrar aldrig data eller text; allt är tillfälliga animeringar (Web Animations) och bilder som tas bort efteråt.
 // Avstängt vid "minska rörelse" och under automatiska tester (navigator.webdriver), som motion.js; self.M3_FORCE slår på.
 'use strict';
@@ -69,8 +69,7 @@ const fx = (() => {
     if (!pt || !pt.el || !pt.el.isConnected) return null;
     const n = pt.el.closest && pt.el.closest(sel);
     if (!n) return null;
-    const r = n.getBoundingClientRect(), p = n.classList.contains('lmx') && n.previousElementSibling;   // utfälld match: raden och det utfällda tillsammans
-    if (p) { const q = p.getBoundingClientRect(); return { top: Math.min(q.top, r.top), left: Math.min(q.left, r.left), right: Math.max(q.right, r.right), bottom: Math.max(q.bottom, r.bottom) }; }
+    const r = n.getBoundingClientRect();
     return r.width && r.height ? { top: r.top, left: r.left, right: r.right, bottom: r.bottom } : null;
   }
   // Övergång från "Laddar…" till innehåll: korten tonar upp ett i taget (en gång, inte vid varje omritning).

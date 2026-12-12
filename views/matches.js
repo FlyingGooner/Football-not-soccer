@@ -27,46 +27,14 @@ function goalFlash(node, m) {
 }
 
 // ---------- Rendering: matches ----------
-function eventsView(m, goalsOnly) {
-  const evs = m.events && goalsOnly ? m.events.filter((e) => e.kind === 'goal') : m.events;
-  if (!evs) return el('div', { class: 'evs muted small', text: 'Ingen matchinfo tillgänglig.' });
-  if (!evs.length) return el('div', { class: 'evs muted small', text: goalsOnly ? 'Inga mål.' : 'Inga mål eller kort.' });
-  const icon = (e, i) => (e.kind === 'goal' ? '⚽ ' : e.kind === 'yellow' ? '🟨 '
-    : evs.some((x, j) => j < i && x.kind === 'yellow' && x.name === e.name && x.teamId === e.teamId) ? '🟨🟥 ' : '🟥 ');   // second yellow
-  // Hemma: minut, ikon, namn mot vänsterkanten. Borta speglat mot högerkanten: namn, ikon, minut (2026-11-21).
-  const line = (e, away) => {
-    const name = [el('span', { text: e.name }), e.pen ? el('span', { class: 'muted', text: ' (str.)' }) : null, e.og ? el('span', { class: 'muted', text: ' (sj.)' }) : null];
-    const ic = el('span', { class: 'i', text: icon(e, evs.indexOf(e)).trim() }), min = el('span', { class: 'm', text: e.min });
-    return el('div', { class: 'ev' }, ...(away ? [...name, ic, min] : [min, ic, ...name]));
-  };
-  const col = (id, cls) => el('div', { class: cls }, evs.filter((e) => e.teamId === id).map((e) => line(e, cls === 'a')));
-  return el('div', { class: 'evs' }, col(m.home.id, 'h'), col(m.away.id, 'a'));
-}
-const openMatches = new Set();   // expanded match rows (session only)
-// A live or played match that expands its events on tap: live = goals and cards, played = goals only.
-// Goals missing (team schedule) → fetched once via summary ("Hämtar…"). Returns [row, box]; box is a `tag`.
-function expandable(row, m, tag = 'div') {
-  if (m.state === 'pre') return [row];
-  const box = el(tag, { class: 'lmx' });
-  const sync = () => {
-    const open = openMatches.has(m.id);
-    row.setAttribute('aria-expanded', String(open));
-    if (!open) { fill(box); return; }
-    const evs = matchEvents(m);
-    if (evs === undefined) { fill(box, el('div', { class: 'evs muted small', text: 'Hämtar…' })); fetchGoals(m, () => { if (box.isConnected) sync(); }); return; }
-    fill(box, eventsView({ ...m, events: evs }, m.state === 'post'),
-      el('button', { type: 'button', class: 'link det-btn', text: 'Matchsida ›', on: { click: (e) => { e.stopPropagation(); openMatch(m); } } }));
-  };
-  const toggle = () => {
-    // 2026-12-12: ihopfällning – det utfällda tonar ut och krymper mot raden (bilden ligger kvar medan raderna under glider upp).
-    if (openMatches.has(m.id) && box.firstChild) fx.ghost(box, [{ opacity: 1, scale: '1 1' }, { opacity: 0, scale: '1 .85' }], { ms: 130, origin: 'top center' });
-    if (openMatches.has(m.id)) openMatches.delete(m.id); else openMatches.add(m.id); sync();
-    if (openMatches.has(m.id) && !matchMedia('(prefers-reduced-motion: reduce)').matches) { box.classList.remove('lmx-in'); void box.offsetWidth; box.classList.add('lmx-in'); } };   // 2026-12-11: kortet växer fram, bara vid tryck (inte vid omritning)
+// Tryck på en match öppnar matchsidan direkt (2026-12-12, som FotMob) – även kommande matcher (nedräkning, kalender).
+// Den utfällda vyn med mål och kort under raden är borttagen; allt det finns på matchsidan.
+function tappable(row, m) {
+  const open = () => openMatch(m);
   row.classList.add('tap'); row.setAttribute('role', 'button'); row.tabIndex = 0;
-  row.addEventListener('click', toggle);
-  row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-  sync();
-  return [row, box];
+  row.addEventListener('click', open);
+  row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  return row;
 }
 // Statistik som staplar (nollrader dolda) och startelvor med lagmärke – används på matchsidan.
 function statsPanel(d) {
@@ -124,12 +92,12 @@ function teamMatchList(list, past, id = favId()) {
   return el('ul', { class: 'mlist' }, list.map((m) => {
     const d = new Date(m.date), o = opponent(m, id), r = resultOf(m, id), home = isHomeFor(m, id);
     const comp = compShort(m);
-    return expandable(el('li', { class: past && r === 'W' ? 'win' : past && r === 'L' ? 'lose' : past && r === 'D' ? 'draw' : null },
+    return tappable(el('li', { class: past && r === 'W' ? 'win' : past && r === 'L' ? 'lose' : past && r === 'D' ? 'draw' : null },
       el('span', { class: 'd', text: past ? fmtShort.format(d) : `${fmtShort.format(d)} ${fmtTime.format(d)}` }),
       el('span', { class: 'o' }, teamName(o, m.leagueId), ` (${home ? 'H' : 'B'})`),
       el('span', { class: 'c', text: comp }),
       past ? el('span', { class: 'r' }, `${scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore)} `, r ? el('span', { class: `badge ${r}`, text: RESULT_SHORT[r] }) : null)
-        : el('span', { class: 'r' })), m, 'li');
+        : el('span', { class: 'r' })), m);
   }));
 }
 function dayLabel(date) {
@@ -175,7 +143,7 @@ function matchRow(m) {
     el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)), mid,
     el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
   goalFlash(row, m);
-  return expandable(row, m);
+  return tappable(row, m);
 }
 // ---------- Matcher (2026-12-01): en dag i taget, dagens matcher under varje liga man visar; svep byter dag ----------
 let extra = { next: 0, past: 0 };   // Lag/Favorit: rows added with Visa fler (reset by go())
@@ -187,7 +155,7 @@ const dayLeagues = () => pickerLeagues(layout);
 function setDay(off) {
   off = Math.max(-DAY_MAX, Math.min(DAY_MAX, off));
   if (off === dayOff) return;
-  dayOff = off; openMatches.clear();
+  dayOff = off;
   renderLeagueMatches(); scrollTo(0, 0);
 }
 function renderLeagueMatches() {

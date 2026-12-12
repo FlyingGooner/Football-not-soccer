@@ -200,28 +200,25 @@ T.test('lagväljaren: liga fälls ut, ☆ favorit (ersätter, gamla följs), + f
   T.eq(follows().length, 7);
   T.eq(T.$('#pick-count').textContent, '7 av 8 följda');
 });
-T.test('Favorit: mittknappen visar laget, form, listor, spelad match → mål via summary (inga kort)', async () => {
+T.test('Favorit: mittknappen visar laget, form, listor; tryck på spelad match → matchsidan med mål via summary', async () => {
   tab('fav');
   await settle();
   T.eq(T.$('#tab-fav-name').textContent, 'Eng 2');
   T.eq(T.$('#teambar-name').textContent, 'Eng 2');
   T.eq(document.querySelectorAll('#team-form .dot').length, 5);
   T.eq(realRows('#team-last-list'), 3);
-  T.ok(!T.$('#view-fav table') && !T.$('#team-last .evs'), 'ingen tabell, inga mål innan tryck');
+  T.ok(!T.$('#view-fav table') && !T.$('#team-last .evs, #team-last .lmx'), 'ingen tabell, ingen utfälld vy');
   const m = T.$('#team-last .hero');
-  click(m);
-  await T.until(() => ((T.$('#team-last .evs') || {}).textContent || '').includes('S. Summary'), 'mål från summary');
-  T.ok(!T.$('#team-last .evs').textContent.includes('🟨'), 'spelad match: bara mål');
+  click(m);   // 2026-12-12: direkt till matchsidan (som FotMob)
+  T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'matchsidan öppen, ett steg');
+  await T.until(() => (T.$('#match-page .mp-evs') || {}).textContent?.includes('S. Summary'), 'mål från summary');
   T.ok(__calls.some((c) => /\/eng\.1\/summary\?event=\d+$/.test(c.url)), 'summary-anrop');
   T.eq(Object.keys(JSON.parse(localStorage.getItem('fns.goals.v1'))).length, 1);
-  const n = __calls.length;
-  click(m); click(m);
-  T.eq(__calls.length, n, 'sparade mål hämtas inte igen');
+  history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger');
 });
-T.test('Matchsida: Matchsida › öppnar sidan, flikar, Bakåt stänger (2026-12-09)', async () => {
-  const b = T.$('#team-last .det-btn'); T.ok(b, 'knappen under målen');
+T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (2026-12-09)', async () => {
   const n = __calls.length, tabs = () => document.querySelectorAll('#match-page .mp-tab');
-  b.click();
+  click('#team-last .hero');
   T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'sidan öppen, ett steg');
   T.ok(T.$('#match-page .mp-ev'), 'händelser');
   tabs()[1].click();
@@ -292,24 +289,23 @@ T.test('CL: lag får sin inhemska liga', async () => {
   click('#teambar-fol');
   await T.until(() => (JSON.parse(localStorage.getItem('fns.teams.v1')).follow.find((t) => t.id === '301') || {}).leagueId === 'ita.1', 'inhemsk liga hittades inte');
 });
-T.test('matchdetaljer: spelad visar bara mål, pågående även kort', async () => {
+T.test('Matcher: tryck på spelad, pågående och kommande match öppnar matchsidan; ingen utfälld vy (2026-12-12)', async () => {
   tab('matches');
   await settle();
-  setDay(-1);
-  const row = T.$('#match-list .dleague:not(.dfav) .lm.tap');   // Följer-kortet överst har följda lags nästa match (2026-12-11)
-  click(row);
-  T.ok(row.nextElementSibling.textContent.includes('A. Skytt'), 'målskytt');
-  T.ok(!row.nextElementSibling.textContent.includes('🟨'), 'inget kort');
-  T.eq(row.getAttribute('aria-expanded'), 'true');
+  for (const [off, sel] of [[-1, '.dleague:not(.dfav) .lm.tap'], [0, '.live'], [0, '.dleague:not(.dfav) .lm:not(:has(.sc))']]) {
+    setDay(off);
+    const row = T.$('#match-list ' + sel).closest('.lm');
+    T.ok(row && row.getAttribute('role') === 'button', 'tryckbar rad ' + sel);
+    click(row);
+    T.ok(!T.$('#match-page').hidden, 'matchsidan öppen ' + sel);
+    T.ok(!T.$('#match-list .evs, #match-list .lmx'), 'ingen utfälld vy');
+    history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd ' + sel);
+  }
   setDay(0);
-  const live = T.$('#match-list .live').closest('.lm');
-  click(live);
-  T.ok(live.nextElementSibling.textContent.includes('🟨'), 'gult kort i pågående');
 });
-T.test('matchdetaljer: andra gula visas 🟨🟥, live-tid med tilläggstid och HT', () => {
-  const m = { home: { id: '1' }, away: { id: '2' }, events: [{ kind: 'yellow', min: "20'", name: 'X', teamId: '1' }, { kind: 'red', min: "70'", name: 'X', teamId: '1' }, { kind: 'red', min: "80'", name: 'Y', teamId: '2' }] };
-  const t = [...eventsView(m).querySelectorAll('.ev')].map((n) => n.textContent);
-  T.eq(t, ["20'🟨X", "70'🟨🟥X", "Y🟥80'"], 'borta speglat: namn, ikon, minut');
+T.test('matchsidan: andra gula visas 🟨🟥, live-tid med tilläggstid och HT', () => {
+  const evs = [{ kind: 'yellow', min: "20'", name: 'X', teamId: '1' }, { kind: 'red', min: "70'", name: 'X', teamId: '1' }, { kind: 'red', min: "80'", name: 'Y', teamId: '2' }];
+  T.eq(evs.map((e) => mpIcon(evs, e)), ['🟨', '🟨🟥', '🟥']);
   T.eq(liveText({ clock: "45'+3'", detail: '' }), "45'+3");
   T.eq(liveText({ clock: "45'", detail: 'HT' }), 'HT');
 });
@@ -366,7 +362,7 @@ T.test('kortordning: flytta och dölja kort, sparas och återställs', async () 
   T.eq(localStorage.getItem('fns.layout.v1'), null);
   T.eq([...T.$('#arr-fav').children].map((n) => n.dataset.card), ['next', 'last']);
 });
-T.test('lagnamn i matchrad öppnar lagets vy, fäller inte ut matchen', async () => {
+T.test('lagnamn i matchrad öppnar lagets vy, inte matchsidan', async () => {
   tab('matches');
   await settle();
   const n = T.$('#view-matches .lm .tlink');
@@ -375,18 +371,8 @@ T.test('lagnamn i matchrad öppnar lagets vy, fäller inte ut matchen', async ()
   click(n);
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, name);
-  T.ok(row.getAttribute('aria-expanded') !== 'true', 'matchen fälldes inte ut');
+  T.ok(T.$('#match-page').hidden, 'matchsidan öppnades inte');
   tab('matches');
-});
-T.test('byte av vy: utfällda matcher återställs', async () => {
-  tab('matches');
-  await settle();
-  click(T.$('#match-list .live').closest('.lm'));
-  T.ok(T.$('#match-list .evs'), 'utfälld');
-  tab('table');
-  tab('matches');
-  await settle();
-  T.ok(!T.$('#match-list .evs'), 'matchen ihopfälld igen');
 });
 T.test('Matcher utan matcher en dag: bara en kort rad', () => {
   const ids = pickerLeagues(layout), saved = ids.map((id) => L(id).league);
@@ -427,9 +413,7 @@ T.test('Lag: all-schema (2 anrop), vänskapsmatcher bort, live var 20:e sekund',
   T.ok(Object.values(cache.teams).every((t) => t.matches.every((m) => m.leagueId !== 'club.friendly' && m.id !== '1')), 'vänskapsmatch borttagen');
 });
 
-T.test('lag-hero visar bara mål; vyn spränger inte bredden', () => {
-  const m = { home: { id: '1' }, away: { id: '2' }, events: [{ kind: 'goal', min: "10'", name: 'G', teamId: '1' }, { kind: 'yellow', min: "20'", name: 'Y', teamId: '2' }] };
-  T.eq(eventsView(m, true).querySelectorAll('.ev').length, 1);
+T.test('vyn spränger inte bredden', () => {
   tab('matches');
   T.eq(getComputedStyle(T.$('#view-matches')).gridTemplateColumns.split(' ').length, 1);
 });

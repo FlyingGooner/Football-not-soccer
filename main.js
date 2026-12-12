@@ -23,7 +23,7 @@ function go(v, fetch = true, push = true) {
   if (view !== 'fav' && peek) { peek = null; syncFav(); }
   // Leaving Inställningar folds its sections again (as in Stress control and Simple nutrition).
   if (prev === 'settings' && view !== 'settings') for (const d of document.querySelectorAll('#view-settings details[open]')) d.open = false;
-  if (view !== prev) { openMatches.clear(); teamOpen.next = teamOpen.last = false; lagOpen.clear(); extra = { next: 0, past: 0 }; showPwd = false; }   // new view: start fresh
+  if (view !== prev) { teamOpen.next = teamOpen.last = false; lagOpen.clear(); extra = { next: 0, past: 0 }; showPwd = false; }   // new view: start fresh
   if (location.hash !== '#' + view) {
     if (push && view !== prev) history.pushState({ fns: 1 }, '', '#' + view);   // fns: a step this app added (← may go back)
     else history.replaceState(history.state, '', '#' + view);
@@ -179,7 +179,7 @@ let liveAt = 0, liveTry = 0;   // senaste lyckade live-hämtning, senaste förs�
 setInterval(() => { document.querySelectorAll('[data-kickoff]').forEach((n) => { n.textContent = countdown(new Date(n.dataset.kickoff) - Date.now()); }); }, 30000);
 let filePick = false;   // returning from the file picker is not "reopening the app"
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { clearTimeout(liveTimer); if (!filePick) { openMatches.clear(); teamOpen.next = teamOpen.last = false; lagOpen.clear(); } return; }   // 2026-12-02: mål, kort och utfällda listor (Matcher, favoritlaget) fälls ihop när appen lämnas
+  if (document.hidden) { clearTimeout(liveTimer); if (!filePick) { teamOpen.next = teamOpen.last = false; lagOpen.clear(); } return; }   // 2026-12-02: mål, kort och utfällda listor (Matcher, favoritlaget) fälls ihop när appen lämnas
   if (filePick) { filePick = false; scheduleLive(); return; }
   go(view);
 });

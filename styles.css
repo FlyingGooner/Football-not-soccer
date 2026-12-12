@@ -148,9 +148,6 @@ ul.mlist .r { font-weight: 700; text-align: right; }
 .lm .s .live { display: flex; width: max-content; margin: 2px auto 0; padding: 1px 6px; }
 .lm.tap { cursor: pointer; border-radius: var(--r-md); }
 .lm.tap:active { background: color-mix(in srgb, currentColor 8%, transparent); }
-.evs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: .8125rem; padding: 2px 0 8px; }
-.evs.muted { display: block; text-align: center; }
-.evs .h { text-align: right; }
 .ev .m { opacity: .7; margin: 0 4px; }
 
 /* Inställningar: collapsible groups and sections (as simple-nutrition) */
@@ -259,7 +256,6 @@ ul.mlist li.win, ul.mlist li.lose { box-shadow: inset 3px 0 rgb(var(--side)); } 
 #view-fav .time { font-size: 1.125rem; line-height: 1.2; }
 #view-fav .mid { gap: 2px; }
 #view-fav .meta { margin-top: 4px; font-size: .75rem; }
-#view-fav .evs { padding-bottom: 2px; font-size: .75rem; }
 #view-fav ul.mlist { margin: 6px -12px 0; }
 #view-fav ul.mlist li { grid-template-columns: 92px 1fr auto auto; gap: 8px; padding: 6px 12px; min-height: 36px; font-size: .875rem; }
 #view-fav ul.mlist .o { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -281,7 +277,6 @@ ul.mlist li.win, ul.mlist li.lose { box-shadow: inset 3px 0 rgb(var(--side)); } 
 /* Favorit in the menu: the favourite's badge (beslut 2026-11-13) */
 .tab .fav-ic img { width: 24px; height: 24px; object-fit: contain; }
 .tab .fav-n { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-ul.mlist li.lmx { display: block; padding: 0 12px; min-height: 0; border-top: 0; }
 ul.mlist li.tap { cursor: pointer; }
 /* Lag: all followed teams */
 .lchips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
@@ -317,7 +312,6 @@ ul.mlist li.tap { cursor: pointer; }
 #view-team ul.mlist li { grid-template-columns: 92px 1fr auto auto; gap: 8px; padding: 6px 14px; min-height: 36px; font-size: .875rem; }
 #view-team ul.mlist .o { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #view-team .more-btn { min-height: 36px; margin: 0; }
-#view-fav ul.mlist li.lmx, #view-team ul.mlist li.lmx { display: block; min-height: 0; padding-top: 0; padding-bottom: 0; border-top: 0; }
 .tab .fav-n { display: block; width: auto; height: auto; background: none !important; border-radius: 0; font-size: inherit; }
 #lag-body, #lag-cards, #pick-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 #lag-body[hidden] { display: none; }
@@ -466,12 +460,6 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .brand { font-size: 1.25rem; font-weight: 600; letter-spacing: 0; }
 .version { font-size: .8125rem; font-weight: 600; line-height: 1; padding: 6px 12px; background: var(--surface-container-high); color: var(--on-surface); -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none; }
 /* Mål och kort mot respektive kant (2026-11-21): hemma vänster, borta höger och speglat – minuten ytterst */
-.evs:not(.muted) { padding-inline: 14px; }
-.evs .h { text-align: left; }
-.evs .a { text-align: right; }
-.evs .a .ev .m { margin: 0 0 0 4px; }
-.evs .h .ev .i { margin-right: 4px; }
-.evs .a .ev .i { margin-left: 4px; }
 /* Liten, symmetrisk rubrikrad (2026-11-21): appnamn och version lika diskreta, i höjd med varandra */
 .brand { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
 .version { font-size: .75rem; font-weight: 600; line-height: 1; padding: 5px 10px; }
@@ -688,7 +676,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #teambar-fol, #teambar-fav { flex: none; }
 /* Matchdetaljer (2026-12-08) */
 .det { padding: 4px 0 8px; }
-.det-btn { display: block; margin: 4px auto; }
 .det.open { margin: 4px 8px 10px; padding: 4px 12px 12px; border-radius: 14px; background: var(--bg); }
 .det-tabs { display: flex; gap: 4px; padding: 3px; margin: 2px 0 10px; border-radius: 999px; background: var(--card); }
 .det-tab { flex: 1; min-height: 36px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
@@ -798,14 +785,12 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .mf.W { background: var(--win); } .mf.D { background: var(--draw); } .mf.L { background: var(--loss); }
 .sp-side .mform { margin: 0; } .sp-side .mform .mf { width: 7px; height: 7px; }
 /* Matchkortet växer fram ur raden vid tryck. */
-.lmx.lmx-in { animation: fns-grow 320ms cubic-bezier(.05,.7,.1,1); transform-origin: top center; }
-@keyframes fns-grow { from { opacity: 0; translate: 0 -6px; scale: 1 .9; } }
 /* Mål: raden lyser kort i nyckelfärgen och ställningen tickar. */
 .goal { animation: fns-goal 1.8s ease-out; }
 @keyframes fns-goal { 0%, 30% { background-color: color-mix(in srgb, var(--primary) 26%, transparent); } 100% { background-color: transparent; } }
 .goal :is(.sc, .sp-score) { display: inline-block; animation: fns-tick 600ms cubic-bezier(.3,1.6,.5,1); }
 @keyframes fns-tick { 0% { scale: 1; } 40% { scale: 1.35; } 100% { scale: 1; } }
-@media (prefers-reduced-motion: reduce) { .lmx.lmx-in, .goal, .goal :is(.sc, .sp-score), .sp-live::before { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .goal, .goal :is(.sc, .sp-score), .sp-live::before { animation: none !important; } }
 
 /* Matcher (2026-12-12): varje liga som eget kort med ligans färg – en märkesruta vid rubriken och en svag ton överst.
    Färgen syns bara som accent (aldrig som kant på en sida); --lc-vis blandas mot textfärgen så att den syns i både ljust och mörkt. */

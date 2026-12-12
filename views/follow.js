@@ -61,7 +61,7 @@ function renderFollowed() {
   const seen = new Set(), live = [];
   for (const x of shown) for (const m of x.live) if (!seen.has(m.id)) { seen.add(m.id); live.push(m); }
   $('lag-live').hidden = !live.length;
-  fill($('lag-live-list'), live.map((m) => expandable(liveRow(m), m)));
+  fill($('lag-live-list'), live.map((m) => tappable(liveRow(m), m)));
   fill($('lag-cards'), shown.map(({ t, ms, up, past }) => el('section', { class: 'card lag', 'data-team': t.id },
     el('h2', { class: 'lag-h' }, el('button', { type: 'button', class: 'lag-open', 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId) } },
       logo(t.logo), el('span', { text: t.name }), t.id === teams.favorite ? el('span', { class: 'star', 'aria-label': 'Favorit', text: '★' }) : null),

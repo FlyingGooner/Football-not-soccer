@@ -23,9 +23,9 @@ function renderTeam() {
   else {
     const upcoming = td.matches.filter((m) => m.state !== 'post'), past = td.matches.filter((m) => m.state === 'post').reverse();
     $('team-next-title').textContent = upcoming[0] && upcoming[0].state === 'in' ? 'Pågår nu' : 'Nästa match';
-    fill($('team-next'), upcoming[0] ? expandable(matchHero(upcoming[0], 'next'), upcoming[0]) : el('p', { class: 'muted', text: 'Ingen inplanerad match.' }));
+    fill($('team-next'), upcoming[0] ? tappable(matchHero(upcoming[0], 'next'), upcoming[0]) : el('p', { class: 'muted', text: 'Ingen inplanerad match.' }));
     fill($('team-next-list'), teamList(upcoming.slice(1), false, CONFIG.upcomingCount));
-    fill($('team-last'), past[0] ? expandable(matchHero(past[0], 'last'), past[0]) : el('p', { class: 'muted', text: 'Inga spelade matcher.' }));
+    fill($('team-last'), past[0] ? tappable(matchHero(past[0], 'last'), past[0]) : el('p', { class: 'muted', text: 'Inga spelade matcher.' }));
     fill($('team-last-list'), teamList(past.slice(1), true, CONFIG.recentCount));
   }
   // Form in the team bar (no placing, no table here; that is under Tabell).

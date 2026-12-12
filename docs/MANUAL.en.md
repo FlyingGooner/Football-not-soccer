@@ -4,7 +4,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 
 ## Matches and table
 
-- Choose Premier League, LaLiga, Serie A or Champions League with the buttons at the top. Under Matches you first see live and today's matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. While matches are being played the table is live: the scores count straight away, the teams playing have a red dot and the heading says · live.
+- Choose Premier League, LaLiga, Serie A or Champions League with the buttons at the top. Under Matches you first see live and today's matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown and Add to calendar). While matches are being played the table is live: the scores count straight away, the teams playing have a red dot and the heading says · live.
 - The list fills the screen. Show more shows more matches and fetches another week when needed.
 
 ## Why your data is safe here
