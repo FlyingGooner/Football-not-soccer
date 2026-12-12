@@ -269,6 +269,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 ## Ändrat 2026-12-11
 - **⭐ Följer överst i Matcher** visar nästa match för alla följda lag, inte bara favoritens: i tidsordning under en rubrik per dag (Idag, I morgon, datum), laget man följer med ★ och fet stil. En match mellan två följda lag visas en gång.
 - **2026-12-12: Följer i Matcher är kompakt** (tog för mycket plats): ingen stor kortvy, ingen ⭐ eller ★ – rubriken Följer och vanliga matchrader som under ligorna, laget man följer i fet stil.
+- **2026-12-12: Tabell** – ligans namn är en knapp som öppnar en lista med alla ligor (följda överst, sedan Fler ligor; även en liga man inte följer kan visas). Svep i Tabell byter läge Enkel/Hel/Form (förut liga); prickarna för ligabyte är borttagna. Matchsidan öppnas alltid på Kommentarer (före avspark Händelser).
 - **2026-12-12 (senare): rutan Följer i Matcher är borttagen.** Lagens nästa match finns redan under fliken Följer. I Matcher står lagen man följer i fet stil i ligornas rader.
 
 ## Ändrat 2026-12-11: matchlistan Design v3

@@ -4,7 +4,7 @@ const click = (s) => { const n = typeof s === 'string' ? T.$(s) : s; T.ok(n, `sa
 const tab = (v) => click(`#tabbar [data-view="${v}"]`);
 const settle = () => T.until(() => !busy && !again && !leagueTimer, 'refresh blev inte klar');
 const tableRows = () => [...document.querySelectorAll('#table-full tbody tr')];
-const pickLeague = (id) => click(`#view-${view} [data-league="${id}"]`);   // Tabell: prickarna (ingen ligaväljare sedan 2026-12-12)
+const pickLeague = (id) => { if (T.$('#lg-menu').hidden) click('#table-lg'); click(`#lg-menu [data-league="${id}"]`); };   // Tabell: listan under ligans namn (2026-12-12)
 const heads = () => [...document.querySelectorAll('#match-list .dl-h')].map((n) => n.textContent);
 // Swipe handled on document (bubbles), only clearly horizontal.
 const swipe = (node, x0, x1, y1 = 100) => {
@@ -79,9 +79,14 @@ T.test('säkerhet: klubbmärken från annan värd visas inte', () => {
   T.eq(document.querySelectorAll('img:not(.shot)').length, 0, 'bara manualens bilder');
   T.ok(document.querySelectorAll('.ph').length > 0, 'platshållare');
 });
-T.test('ligor: standard fyra i väljaren, VM väljs under Inställningar och visar grupper, svep byter liga', async () => {
-  const picker = () => [...T.$('#view-table .league-dots').children].map((b) => b.dataset.league);
+T.test('ligor: följda överst i listan, VM väljs under Inställningar och visar grupper, svep byter läge', async () => {
+  const picker = () => { click('#table-lg'); const r = [...document.querySelectorAll('#lg-menu .lg-fol [data-league]')].map((b) => b.dataset.league); click('#table-lg'); return r; };
   T.eq(picker(), ['eng.1', 'esp.1', 'ita.1', 'uefa.champions']);
+  click('#table-lg');
+  T.ok(!T.$('#lg-menu').hidden && T.$('#table-lg').getAttribute('aria-expanded') === 'true', 'listan öppen');
+  T.ok(T.$('#lg-menu .lg-rest [data-league="ger.1"]'), 'fler ligor under');
+  document.body.click();
+  T.ok(T.$('#lg-menu').hidden, 'tryck utanför stänger');
   tab('settings');
   click(T.$('.lay-list[data-view="leagues"] [aria-label="Följ VM"]'));
   T.eq(JSON.parse(localStorage.getItem('fns.layout.v1')).leagues.hidden.includes('fifa.world'), false);
@@ -92,13 +97,17 @@ T.test('ligor: standard fyra i väljaren, VM väljs under Inställningar och vis
   await settle();
   T.eq([...document.querySelectorAll('#table-full .grp')].map((h) => h.textContent), ['Group A', 'Group B']);
   T.eq(document.querySelectorAll('#table-full tbody tr').length, 8);
-  const card = T.$('#view-table');
-  swipe(card, 100, 300);
-  T.eq(league, 'uefa.champions');
-  await settle();
+  const card = T.$('#view-table'), tv = () => T.$('#tview-slot [aria-pressed="true"]').dataset.tview;
+  T.eq(tv(), 'short');
   swipe(card, 300, 100);
-  T.eq(league, 'fifa.world');
+  T.eq([league, tv()], ['fifa.world', 'full'], 'svep vänster → Hel, samma liga');
+  swipe(card, 300, 100); swipe(card, 300, 100);
+  T.eq(tv(), 'form', 'stannar vid Form');
+  swipe(card, 100, 300); swipe(card, 100, 300);
+  T.eq(tv(), 'short');
+  pickLeague('ger.1');   // en liga man inte följer
   await settle();
+  T.eq([league, T.$('#table-title').textContent], ['ger.1', 'Bundesliga']);
   tab('settings');
   click('[data-reset="leagues"]');
   T.eq(league, 'eng.1', 'dold liga → första synliga');

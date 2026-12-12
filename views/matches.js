@@ -202,7 +202,7 @@ function onSwipe(node, fn, ok = () => true) {
   }, { passive: true });
 }
 // Whole screen between the top bar and the menu (not on the league buttons, which may scroll sideways).
-// 2026-12-01: svep i Matcher = byt dag, i Tabell = byt liga.
+// 2026-12-01: svep i Matcher = byt dag, i Tabell = byt liga (2026-12-12: byt läge Enkel/Hel/Form).
 // 2026-12-12: svep i Matcher trycker på dagpilen, så att dagen glider åt rätt håll precis som med pilarna.
 // 2026-12-12: aldrig när matchsidan är eller nyss var öppen (t.ex. telefonens Bakåt-svep från kanten stänger den mitt i draget),
 // och inte från skärmens kanter där telefonen har sina egna svep.
@@ -211,8 +211,8 @@ addEventListener('popstate', () => { lastPop = Date.now(); });
 onSwipe(document, (dir) => {
   if (mp || Date.now() - lastPop < 1000) return;
   if (view === 'matches') { const b = document.querySelectorAll('#day-bar .dnav')[dir > 0 ? 1 : 0]; if (b && !b.disabled) b.click(); else setDay(dayOff + dir); }
-  else if (view === 'table') swipeLeague(dir);
+  else if (view === 'table') { if ($('lg-menu').hidden) swipeTview(dir); }   // 2026-12-12: svep = byt läge, ligan väljs i listan
 },
-  (e) => !mp && e.touches[0].clientX > 24 && e.touches[0].clientX < innerWidth - 24 && Date.now() - lastPop > 1000 && !e.target.closest('header, nav, .league-picker, dialog, #match-page, input, textarea, select'));
+  (e) => !mp && e.touches[0].clientX > 24 && e.touches[0].clientX < innerWidth - 24 && Date.now() - lastPop > 1000 && !e.target.closest('header, nav, .league-picker, .lg-menu, dialog, #match-page, input, textarea, select'));
 
 

@@ -37,9 +37,13 @@
   <!-- Tabell: vald liga -->
   <section class="view" id="view-table" hidden>
     <section class="card flush" id="table-card">
-      <div class="tbl-head"><h2 id="table-title">Premier League</h2><div id="tview-slot"></div></div>   <!-- 2026-12-12: en rad, läget till höger -->
+      <!-- 2026-12-12: en rad, läget till höger. Tryck på ligans namn = lista med ligor (följda först); svep = byt läge. -->
+      <div class="tbl-head">
+        <button type="button" id="table-lg" class="tbl-lg" aria-haspopup="listbox" aria-expanded="false" aria-controls="lg-menu"><h2 id="table-title">Premier League</h2><span class="tbl-chv" aria-hidden="true"></span></button>
+        <div id="tview-slot"></div>
+        <div id="lg-menu" class="lg-menu" role="listbox" aria-label="Välj liga" hidden></div>
+      </div>
       <div id="table-full"><span class="muted pad-x">Laddar…</span></div>
-      <div class="league-dots" aria-label="Svep åt sidan för att byta liga"></div>
     </section>
   </section>
 
@@ -149,7 +153,7 @@
         <summary class="sec-sum"><span class="set-title">Hjälp och manual</span><span class="set-hint">Så funkar appen</span></summary>
         <div class="set-body">
           <details><summary>Matcher och tabell</summary>
-            <p>Tryck på en ligas rubrik under Matcher för att se ligans tabell. Under Matcher står först pågående och dagens matcher, sedan Kommande och Spelade som hopfällda rader – tryck för att fälla ut (Visa fler under var och en), under Tabell hela tabellen. Tryck på en match för att öppna matchsidan med händelser, statistik och startelvor (kommande match: nedräkning). Svep åt sidan för att byta flik. Har matchen inga mål eller kort än öppnas Kommentarer först. Tryck på ett lag på matchsidan för att se lagets sida. Medan matcher spelas är tabellen live: ställningen räknas in direkt, rubriken säger ● Live och lagen som spelar visar ställningen i en bubbla (grön = leder, grå = oavgjort, röd = ligger under; tryck = matchsidan). Välj Enkel, Hel (alla kolumner) eller Form (senaste fem matcherna) överst i tabellen.</p>
+            <p>Tryck på en ligas rubrik under Matcher för att se ligans tabell. Under Matcher står först pågående och dagens matcher, sedan Kommande och Spelade som hopfällda rader – tryck för att fälla ut (Visa fler under var och en), under Tabell hela tabellen. Tryck på en match för att öppna matchsidan med händelser, statistik och startelvor (kommande match: nedräkning). Svep åt sidan för att byta flik. Matchsidan öppnas alltid på Kommentarer. Tryck på ett lag på matchsidan för att se lagets sida. Medan matcher spelas är tabellen live: ställningen räknas in direkt, rubriken säger ● Live och lagen som spelar visar ställningen i en bubbla (grön = leder, grå = oavgjort, röd = ligger under; tryck = matchsidan). Välj Enkel, Hel (alla kolumner) eller Form (senaste fem matcherna) överst i tabellen, eller svep i sidled.</p>
             <p>Listan fyller skärmen. Visa fler visar fler matcher och hämtar en vecka till när det behövs.</p></details>
           <details><summary>Varför din data är säker här</summary>
             <p>Här finns vilka lag du följer – inte så känsligt, men ingen annans sak. Sådant ska inte hamna hos ett företag, en annonsör eller en hackare.</p>
@@ -165,7 +169,7 @@
             <p>Följer visar alla följda lag: överst märkena (tryck för att bara visa ett lag), pågående matcher och ett kort per lag med kommande och senast spelade match. Tryck på ett lagnamn var som helst i appen (tabell, matcher, lagkort) för att öppna lagsidan. ← i lagraden (eller Bakåt) tar dig tillbaka dit du var. Bakåt går genom flikarna du besökt; appen stängs först där du började. Tryck på Kommande eller Spelad för fler matcher. Under Inställningar → Lag slutar ✕ följa ett lag. Ångra finns direkt efteråt. Går ingen data att hämta finns knappen Försök igen.</p></details>
           <details><summary>Flytta kort</summary>
             <p>Under Inställningar → Lag och ligor → Följda ligor väljer du vilka ligor och turneringar du följer: + följer, ✓ slutar följa, ↑ ↓ ändrar ordningen. Ligorna du följer syns under Matcher och i Tabell. Under Inställningar → Utseende → Kortordning ändrar du ordningen på korten på lagsidan (● visar, ○ döljer). Återställ ger standard.</p>
-            <p>Det finns Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, VM, EM, Copa América, Afrikanska mästerskapen och Gold Cup. Matcher visar en dag i taget med matcherna under varje liga du valt; svep i sidled (eller tryck ‹ ›) för att byta dag. Svep i sidled på Tabell, eller tryck på prickarna under ligans namn, för att byta liga.</p></details>
+            <p>Det finns Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, VM, EM, Copa América, Afrikanska mästerskapen och Gold Cup. Matcher visar en dag i taget med matcherna under varje liga du valt; svep i sidled (eller tryck ‹ ›) för att byta dag. Tryck på ligans namn överst i Tabell för att byta liga: ligorna du följer står först, sedan de andra.</p></details>
           <details><summary>Matcher och live</summary>
             <p>Tryck på en spelad match för att se målskyttarna, på en pågående även gula och röda kort. Under pågående match uppdateras ställningen var 20:e sekund medan appen är öppen. Övrig data hämtas bara igen när en match har börjat.</p>
             <p>Under målen hämtar 📊 Statistik och laguppställning bollinnehav, skott, hörnor, kort och startelvorna (när ESPN har dem).</p>
@@ -189,7 +193,7 @@
         <summary class="sec-sum"><span class="set-title">Help and manual</span><span class="set-hint">How the app works</span></summary>
         <div class="set-body">
           <details><summary>Matches and table</summary>
-            <p>Tap a league's heading under Matches to see its table. Under Matches you first see live and today&#x27;s matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown). Swipe sideways to switch tab. If the match has no goals or cards yet, Commentary opens first. Tap a team on the match page to see its page. While matches are being played the table is live: the scores count straight away, the heading says ● Live and the teams playing show the score in a bubble (green = leading, grey = level, red = behind; tap = match page). Choose Short, Full (all columns) or Form (last five matches) at the top of the table.</p>
+            <p>Tap a league's heading under Matches to see its table. Under Matches you first see live and today&#x27;s matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown). Swipe sideways to switch tab. The match page always opens on Commentary. Tap a team on the match page to see its page. While matches are being played the table is live: the scores count straight away, the heading says ● Live and the teams playing show the score in a bubble (green = leading, grey = level, red = behind; tap = match page). Choose Short, Full (all columns) or Form (last five matches) at the top of the table, or swipe sideways.</p>
             <p>The list fills the screen. Show more shows more matches and fetches another week when needed.</p></details>
           <details><summary>Why your data is safe here</summary>
             <p>This app holds which teams you follow – not very sensitive, but nobody else&#x27;s business. That should not end up with a company, an advertiser or a hacker.</p>
@@ -205,7 +209,7 @@
             <p>Following shows all followed teams: at the top the badges (tap to show only one team), live matches and a card per team with the upcoming and latest played match. Tap a team name anywhere in the app (table, matches, team card) to open the team page. ← in the team row (or Back) takes you back where you were. Back goes through the tabs you have visited; the app closes only where you started. Tap Upcoming or Played for more matches. Under Settings → Teams ✕ stops following a team. Undo is available right after. If no data can be fetched, there is a Try again button.</p></details>
           <details><summary>Move cards</summary>
             <p>Under Settings → Teams and leagues → Followed leagues you choose which leagues and competitions you follow: + follows, ✓ stops following, ↑ ↓ changes the order. The leagues you follow show under Matches and in Table. Under Settings → Appearance → Card order you change the order of the cards on the team page (● shows, ○ hides). Reset restores the default.</p>
-            <p>There are Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, World Cup, Euros, Copa América, Africa Cup of Nations and Gold Cup. Matches shows one day at a time with the matches under each league you chose; swipe sideways (or tap ‹ ›) to change day. Swipe sideways on Table, or tap the dots under the league name, to change league.</p></details>
+            <p>There are Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, World Cup, Euros, Copa América, Africa Cup of Nations and Gold Cup. Matches shows one day at a time with the matches under each league you chose; swipe sideways (or tap ‹ ›) to change day. Tap the league name at the top of Table to change league: the leagues you follow come first, then the others.</p></details>
           <details><summary>Matches and live</summary>
             <p>Tap a played match to see the scorers, and a live one to also see yellow and red cards. During a live match the score updates every 20 seconds while the app is open. Other data is only fetched again when a match has started.</p>
             <p>Below the goals, 📊 Stats and line-ups fetches possession, shots, corners, cards and the starting XIs (when ESPN has them).</p>

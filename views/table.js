@@ -24,6 +24,30 @@ function renderPickers() {
       on: { click: () => { if (l.id !== league) setLeague(l.id); } } })));
   }
 }
+// Ligalistan i Tabell (2026-12-12, som FotMob): tryck på ligans namn → alla ligor, de man följer överst. Valet byter tabell
+// (även till en liga man inte följer; den hämtas då som vald liga). Stängs vid val, tryck utanför, Esc och vybyte.
+function renderLgMenu() {
+  const menu = $('lg-menu'), fol = pickerLeagues(layout), rest = LEAGUES.map((l) => l.id).filter((id) => !fol.includes(id));
+  const item = (id) => { const l = leagueById(id); return el('button', { type: 'button', role: 'option', class: 'lg-it', 'data-league': id, 'aria-selected': String(id === league),
+    text: l.name, on: { click: (e) => { e.stopPropagation(); lgMenu(false); setLeague(id); } } }); };
+  fill(menu, el('div', { class: 'lg-sec lg-fol' }, el('p', { class: 'lg-h', text: 'Följer' }), fol.map(item)),
+    rest.length ? el('div', { class: 'lg-sec lg-rest' }, el('p', { class: 'lg-h', text: 'Fler ligor' }), rest.map(item)) : null);
+}
+function lgMenu(open) {
+  const menu = $('lg-menu'), btn = $('table-lg');
+  if (open) renderLgMenu();
+  menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+  if (open && !fx.off()) fx.anim(menu, [{ opacity: 0, transform: 'scale(.96) translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: fx.STD });
+  if (open) { const on = menu.querySelector('[aria-selected="true"]'); if (on) on.focus({ preventScroll: true }); }
+}
+$('table-lg').addEventListener('click', (e) => { e.stopPropagation(); lgMenu($('lg-menu').hidden); });
+document.addEventListener('click', (e) => { if (!$('lg-menu').hidden && !e.target.closest('#lg-menu')) lgMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('lg-menu').hidden) lgMenu(false); });
+// Svep i Tabell (2026-12-12): byter läge Enkel ↔ Hel ↔ Form; tabellen glider åt svepets håll.
+function swipeTview(dir) {
+  const ids = TVIEWS.map(([id]) => id), next = ids[ids.indexOf(tview) + dir];
+  if (next) fx.swap($('table-full'), dir, () => setTview(next));
+}
 let leagueMenuOpen = false;
 document.addEventListener('click', () => { if (leagueMenuOpen) { leagueMenuOpen = false; renderPickers(); } });
 
@@ -93,7 +117,8 @@ const noTable = () => el('p', { class: 'muted pad-x', text: 'Ingen tabell tillg�
 function renderTable() {
   const rows = liveTable(L(league).table, L(league).league);   // pågående matcher räknas in (2026-11-29)
   const isLive = Array.isArray(rows) && rows.some((r) => r.live);
-  $('table-title').textContent = leagueById(league).name;   // 2026-12-12: "Live" står i tabellens rubrikrad (som FotMob)
+  $('table-title').textContent = leagueById(league).name;
+  if (view !== 'table' && !$('lg-menu').hidden) lgMenu(false);   // 2026-12-12: "Live" står i tabellens rubrikrad (som FotMob)
   fill($('tview-slot'), tviewSeg());   // läget på samma rad som ligans namn (2026-12-12, sparar plats)
   const box = $('table-full'), same = box.__fxLeague === league && !box.__fxLoading;   // samma liga igen (t.ex. live): raderna glider till sina nya platser
   box.__fxLeague = league;
