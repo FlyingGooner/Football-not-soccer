@@ -1027,3 +1027,19 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .mp-cards { display: grid; gap: 8px; }
 .mp-card { padding: 14px 12px; border-radius: 20px; background: var(--card); }
 .mp-ch { margin: 0 4px 6px; font-size: .875rem; font-weight: 600; color: var(--on-surface); letter-spacing: 0; text-transform: none; }
+
+/* Startelvor (2026-12-12): avbytare under elvan, byten med pil och minut. */
+.det-xi li { align-items: baseline; }
+.det-pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-sub { flex: none; margin-left: auto; padding-left: 4px; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.det-sub.out { color: var(--loss); } .det-sub.in { color: var(--win); }
+.det-bh { margin: 12px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); font-size: .75rem; font-weight: 600; color: var(--on-surface-variant); }
+.det-bench li:not(.p-in) .det-pn { color: var(--on-surface-variant); }
+/* 2026-12-12: Byten mellan elvan och avbytarna. */
+.det-swaps { list-style: none; margin: 0; padding: 0; }
+.det-swap { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: .8125rem; }
+.det-min { flex: none; width: 2.2em; text-align: right; font-size: .75rem; font-weight: 600; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.det-sw { display: flex; flex-direction: column; min-width: 0; }
+.det-sw > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-in { color: var(--win); font-weight: 600; } .det-out { color: var(--on-surface-variant); }
+.det-sub.out { color: var(--on-surface-variant); font-weight: 500; }

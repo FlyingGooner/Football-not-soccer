@@ -311,11 +311,13 @@ function parseSummaryDetails(data, homeId, awayId) {
   const lineup = (id) => {
     const r = rosters.find((x) => tid(x) === String(id));
     if (!r || !Array.isArray(r.roster)) return null;
-    const xi = r.roster.filter((p) => isObj(p) && p.starter === true).slice(0, 11).map((p) => ({
-      no: /^\d{1,3}$/.test(String(p.jersey ?? '')) ? String(p.jersey) : '',
+    // 2026-12-12: även avbytarna (bänken) och vilka som bytts in/ut (bara true räknas).
+    const pl = (p) => ({ no: /^\d{1,3}$/.test(String(p.jersey ?? '')) ? String(p.jersey) : '',
       name: clip(isObj(p.athlete) && (p.athlete.displayName || p.athlete.shortName), 40) || '?',
-      pos: clip(isObj(p.position) && p.position.abbreviation, 4) || '' }));
-    return xi.length ? { formation: /^[\d-]{3,12}$/.test(String(r.formation ?? '')) ? String(r.formation) : '', xi } : null;
+      pos: clip(isObj(p.position) && p.position.abbreviation, 4) || '', ...(p.subbedOut === true ? { out: true } : {}), ...(p.subbedIn === true ? { in: true } : {}) });
+    const xi = r.roster.filter((p) => isObj(p) && p.starter === true).slice(0, 11).map(pl);
+    const bench = r.roster.filter((p) => isObj(p) && p.starter !== true).slice(0, 23).map(pl);
+    return xi.length ? { formation: /^[\d-]{3,12}$/.test(String(r.formation ?? '')) ? String(r.formation) : '', xi, bench } : null;
   };
   out.home = lineup(homeId); out.away = lineup(awayId);
   // Matchsida (2026-12-09): alla händelser (mål, kort, byten) och kommentarer om källan har dem. Text från källan bara som data, klippt.

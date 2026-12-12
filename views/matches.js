@@ -56,9 +56,19 @@ function statsPanel(d) {
 }
 function xiPanel(d, m) {
   if (!d.home && !d.away) return el('p', { class: 'muted small mp-empty', text: 'Ingen laguppställning tillgänglig.' });
-  const xi = (t, side) => el('div', { class: 'det-xi' },
+  // 2026-12-12: utbytta i elvan får 🔄 + minut; Byten (minut, ↑ in, ↓ ut) mellan elvan och avbytarna; inbytta först bland avbytarna.
+  const subs = (d.events || []).filter((e) => e.kind === 'sub'), num = (x) => parseInt(x, 10) || 999;
+  const row = (p, bench) => el('li', { class: ((p.out ? 'p-out' : '') + (p.in ? ' p-in' : '')).trim() || null }, el('span', { class: 'det-no', text: p.no }), el('span', { class: 'det-pn', 'data-no-tr': '', text: p.name }),
+    p.out && !bench ? el('span', { class: 'det-sub out', text: `🔄 ${(subs.find((x) => x.other === p.name) || {}).min || ''}`.trim() }) : null);
+  const swaps = (t) => t.bench.filter((p) => p.in).map((p) => { const e = subs.find((x) => x.name === p.name); return { min: e ? e.min : '', in: p.name, out: e ? e.other : '' }; }).sort((a, b) => num(a.min) - num(b.min));
+  const swapRow = (s) => el('li', { class: 'det-swap' }, el('span', { class: 'det-min', text: s.min }),
+    el('span', { class: 'det-sw', 'data-no-tr': '' }, el('span', { class: 'det-in', text: `↑ ${s.in}` }), s.out ? el('span', { class: 'det-out', text: `↓ ${s.out}` }) : null));
+  const xi = (t, side) => { const sw = t && t.bench ? swaps(t) : [];
+    return el('div', { class: 'det-xi' },
     el('div', { class: 'det-team' }, logo(side.logo), el('span', { class: 'det-tn', 'data-no-tr': '', text: side.name }), t && t.formation ? el('span', { class: 'det-f muted', text: t.formation }) : null),
-    t ? el('ol', {}, t.xi.map((p) => el('li', {}, el('span', { class: 'det-no', text: p.no }), el('span', { 'data-no-tr': '', text: p.name })))) : el('p', { class: 'muted small', text: '–' }));
+    t ? el('ol', {}, t.xi.map((p) => row(p))) : el('p', { class: 'muted small', text: '–' }),
+    sw.length ? [el('p', { class: 'det-bh', text: 'Byten' }), el('ul', { class: 'det-swaps' }, sw.map(swapRow))] : null,
+    t && t.bench && t.bench.length ? [el('p', { class: 'det-bh', text: 'Avbytare' }), el('ol', { class: 'det-bench' }, [...t.bench.filter((p) => p.in), ...t.bench.filter((p) => !p.in)].map((p) => row(p, true)))] : null); };
   return el('div', { class: 'det-xis' }, xi(d.home, m.home), xi(d.away, m.away));
 }
 // Leader/winner's side ' win', loser's ' lose'; a draw or no score stays neutral (hero and Matcher rows).

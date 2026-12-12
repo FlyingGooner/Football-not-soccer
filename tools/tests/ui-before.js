@@ -53,7 +53,7 @@
     if (u.searchParams.has("dates") && !/^\d{6}$/.test(u.searchParams.get("dates"))) return Promise.resolve(new Response("{}", { status: 400 }));   // as ESPN: day ranges give 400
     if (a) { const lid = ofTeam(a[1]); body = schedule(lid, a[1], u.searchParams.get("fixture") === "true"); body.events.forEach((e) => { e.league = { slug: lid }; delete e.competitions[0].details; }); body.events.push({ ...ev("eng.1", 1, { id: a[1], name: "X" }, { id: "999", name: "Vän" }, now - 3 * day, "post", 1, 0), league: { slug: "club.friendly" } }); }
     // summary: goals of a played match (the team schedule, as ESPN's, has none); schedule match ids are team id * 100 + n, that team scores.
-    else if (/\/summary$/.test(u.pathname)) body = { keyEvents: [{ scoringPlay: true, type: { text: "Goal" }, clock: { displayValue: "9'" }, team: { id: String(Math.floor(Number(u.searchParams.get("event")) / 100)) }, participants: [{ athlete: { shortName: "S. Summary" } }] }, { type: { text: "Yellow Card" }, clock: { displayValue: "20'" }, team: { id: String(Math.floor(Number(u.searchParams.get("event")) / 100)) }, participants: [{ athlete: { shortName: "Gul" } }] }] };
+    else if (/\/summary$/.test(u.pathname)) body = { keyEvents: [{ scoringPlay: true, type: { text: "Goal" }, clock: { displayValue: "9'" }, team: { id: String(Math.floor(Number(u.searchParams.get("event")) / 100)) }, participants: [{ athlete: { shortName: "S. Summary" } }] }, { type: { text: "Yellow Card" }, clock: { displayValue: "20'" }, team: { id: String(Math.floor(Number(u.searchParams.get("event")) / 100)) }, participants: [{ athlete: { shortName: "Gul" } }] }, { type: { text: "Substitution" }, clock: { displayValue: "67'" }, team: { id: String(Math.floor(Number(u.searchParams.get("event")) / 100)) }, participants: [{ athlete: { displayName: "Inbytt" } }, { athlete: { displayName: "Spelare 10" } }] }] };
     else if (t) body = { team: { id: t[1], defaultLeague: { slug: ofTeam(t[1]) || "zzz.1" } } };
     else if (m && m[2] === "standings") body = standings(m[1]);
     else if (m && m[2] === "scoreboard") body = scoreboard(m[1]);
@@ -61,7 +61,7 @@
     // Matchdetaljer (2026-12-08): statistik och startelvor för alla lag-id 1–999 (fejk), och elvor.
     if (/\/summary$/.test(u.pathname)) Object.assign(body, {
       boxscore: { teams: Array.from({ length: 999 }, (_, i) => ({ team: { id: String(i + 1) }, statistics: [{ name: "possessionPct", displayValue: "50" }, { name: "totalShots", displayValue: String(i % 9) }] })) },
-      rosters: Array.from({ length: 999 }, (_, i) => ({ team: { id: String(i + 1) }, formation: "4-4-2", roster: Array.from({ length: 11 }, (_, k) => ({ starter: true, jersey: String(k + 1), athlete: { displayName: "Spelare " + (k + 1) }, position: { abbreviation: "M" } })) })),
+      rosters: Array.from({ length: 999 }, (_, i) => ({ team: { id: String(i + 1) }, formation: "4-4-2", roster: [...Array.from({ length: 11 }, (_, k) => ({ starter: true, subbedOut: k === 9, jersey: String(k + 1), athlete: { displayName: "Spelare " + (k + 1) }, position: { abbreviation: "M" } })), { starter: false, subbedIn: true, jersey: "18", athlete: { displayName: "Inbytt" } }, { starter: false, jersey: "12", athlete: { displayName: "Bänk" } }] })),
     });
     return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
   };

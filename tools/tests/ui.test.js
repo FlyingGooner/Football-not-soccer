@@ -235,7 +235,13 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   T.eq(document.querySelectorAll('#match-page .mp-card').length, 2, 'två kort: statistik och händelser');
   T.ok(T.$('#match-page .mp-card:last-child .mp-ev'), 'händelserna i andra kortet');
   tabs()[2].click();
-  T.eq(document.querySelectorAll('#match-page .det-xi li').length, 22, 'två elvor');
+  T.eq(document.querySelectorAll('#match-page .det-xi > ol:not(.det-bench) li').length, 22, 'två elvor');
+  T.eq(document.querySelectorAll('#match-page .det-bench li').length, 4, 'avbytare under varje elva (2026-12-12)');
+  T.eq((T.$('#match-page .det-xi > ol:not(.det-bench) li.p-out .det-sub.out') || {}).textContent, "🔄 67'", 'utbytt i elvan: 🔄 + minut');
+  T.eq(document.querySelectorAll('#match-page .det-swap').length, 2, 'Byten mellan elvan och avbytarna');
+  T.eq(T.$('#match-page .det-swap').textContent, "67'↑ Inbytt↓ Spelare 10", 'byte: minut, in, ut');
+  T.ok(T.$('#match-page .det-swaps').nextElementSibling.classList.contains('det-bh'), 'Byten före Avbytare');
+  T.eq(T.$('#match-page .det-bench li').classList.contains('p-in'), true, 'inbytta först');
   // Svep (2026-12-12): höger → förra fliken, vänster vid sista fliken stannar, kort drag byter inte.
   const sw = (x0, x1) => { const b = T.$('#match-page .mp-body'), t = (x) => new Touch({ identifier: 1, target: b, clientX: x, clientY: 300 });
     b.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(x0)] }));

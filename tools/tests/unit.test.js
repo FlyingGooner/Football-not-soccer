@@ -229,7 +229,9 @@ T.test('matchdetaljer: statistik och startelvor ur summary (2026-12-08)', () => 
       { team: { id: '2' }, formation: 'x<script>', roster: 'trasig' }],
   }, '1', '2');
   T.eq(d.stats, [['Bollinnehav %', 56, 44], ['Skott', 12, 7]]);
-  T.eq(d.home, { formation: '4-3-3', xi: [{ no: '1', name: '<b>Keeper</b>', pos: 'G' }] });
+  T.eq(d.home, { formation: '4-3-3', xi: [{ no: '1', name: '<b>Keeper</b>', pos: 'G' }], bench: [{ no: '', name: 'Bänk', pos: '' }] });
+  const sb = parseSummaryDetails({ rosters: [{ team: { id: '1' }, roster: [{ starter: true, jersey: '9', subbedOut: true, athlete: { displayName: 'Ut' } }, { starter: false, jersey: '18', subbedIn: true, athlete: { displayName: 'In' } }, { starter: false, subbedIn: 'ja', athlete: { displayName: 'Bänk' } }] }] }, '1', '2').home;
+  T.eq([sb.xi[0].out, sb.bench.map((p) => !!p.in)], [true, [true, false]], 'byten: bara true räknas (2026-12-12)');
   T.eq(d.away, null);
   T.eq(parseSummaryDetails(null, '1', '2'), { stats: [], home: null, away: null, events: [], commentary: [] });
   // 2026-12-12: avspark, halvtid, slutsignal, missad straff och VAR följer med.

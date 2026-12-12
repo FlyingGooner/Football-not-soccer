@@ -32,7 +32,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 ## Matcher och live
 
 - Tryck på en spelad match för att se målskyttarna, på en pågående även gula och röda kort. Under pågående match uppdateras ställningen var 20:e sekund medan appen är öppen. Övrig data hämtas bara igen när en match har börjat.
-- Under målen hämtar 📊 Statistik och laguppställning bollinnehav, skott, hörnor, kort och startelvorna (när ESPN har dem).
+- Under målen hämtar 📊 Statistik och laguppställning bollinnehav, skott, hörnor, kort och startelvorna (när ESPN har dem). Under Startelvor står byten (minut, ↑ in, ↓ ut) mellan elvan och avbytarna; utbytta spelare har 🔄 och minuten.
 - Lagen du följer står i fet stil i Matcher. Deras nästa matcher ser du under Följer. Prickarna efter lagnamnet i tabellen är formen i de fem senaste matcherna (grön vinst, grå oavgjort, röd förlust, äldst till vänster). Görs ett mål medan du tittar lyser matchen kort. En match mellan två av dina lag visas en gång.
 - Klubbmärkena sparas i telefonen så att de syns även utan nät.
 
