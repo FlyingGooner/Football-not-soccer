@@ -813,14 +813,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .dleague { --lc: var(--primary); --lc-vis: color-mix(in srgb, var(--lc) 78%, var(--on-surface)); }
 .dfav { --lc: var(--primary); }
 #card-matches:has(.dleague) { padding: 0; background: none !important; box-shadow: none !important; outline: none !important; }
-#match-list > .dleague { position: relative; padding: 12px 10px 8px; border-radius: 24px; overflow: hidden;
-  background: var(--surface-container, var(--card));
-  outline: 1px solid color-mix(in srgb, var(--lc-vis) 22%, color-mix(in srgb, var(--outline-variant) 55%, transparent)); outline-offset: -1px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(0 0 0 / .12); }
-#match-list > .dleague + .dleague { margin-top: 12px; }
-#match-list > .dleague > .dl-h { display: flex; align-items: center; gap: 10px; margin: 0 0 6px 6px; color: var(--on-surface); font-size: .75rem; letter-spacing: .08em; }
-#match-list > .dleague:not(.dfav) > .dl-h::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lc-vis);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc-vis) 20%, transparent); }
+#match-list > .dleague { position: relative; padding: 12px 10px 8px; border-radius: 12px; overflow: hidden;
+  background: var(--surface-container-low, var(--card)); }
+#match-list > .dleague + .dleague { margin-top: 8px; }
+#match-list > .dleague > .dl-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 6px; color: var(--on-surface); font-size: .875rem; font-weight: 500; letter-spacing: .006em; text-transform: none; }
+#match-list > .dleague:not(.dfav) > .dl-h::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lc-vis); }
 #match-list > .dempty { margin-top: 8px; }
 
 /* Tunna vinklar (2026-12-12) i stället för ▸ ▾: Välj lag, lagrader under Följer och utfällbara matchgrupper. Pekar ner när öppen, åt höger när stängd. */
@@ -852,3 +849,30 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 @media (prefers-reduced-motion: reduce) { .mp-hero.goal, .mp-hero.goal .mp-score, .fx-loading, .fx-skel { animation: none !important; } }
 /* 2026-12-12 (användarens beslut): inga övertoningar i appen – klara, tydliga färger. Skenet bakom rubriken (polish.css, gemensam fil) stängs av här. */
 html body::before { content: none; background: none; animation: none; }
+/* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #4c8c2b (2026-12-12).
+   Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
+  :root {
+    --primary: #456732; --on-primary: #ffffff; --primary-container: #c5efab; --on-primary-container: #2e4f1c;
+    --secondary: #55624c; --on-secondary: #ffffff; --secondary-container: #d9e7cb; --on-secondary-container: #3e4a35;
+    --tertiary: #386666; --on-tertiary: #ffffff; --tertiary-container: #bbebec; --on-tertiary-container: #1e4e4e;
+    --error: #ba1a1a; --on-error: #ffffff; --error-container: #ffdad6; --on-error-container: #93000a;
+    --surface: #f8faf0; --surface-dim: #d9dbd1; --surface-bright: #f8faf0; --surface-container-lowest: #ffffff;
+    --surface-container-low: #f2f5ea; --surface-container: #edefe4; --surface-container-high: #e7e9df; --surface-container-highest: #e1e4d9;
+    --on-surface: #191d16; --on-surface-variant: #43483e; --outline: #74796d; --outline-variant: #c3c8bb;
+    --inverse-surface: #2e312b; --inverse-on-surface: #f0f2e7; --inverse-primary: #aad291; --scrim: #000000;
+    --shadow: #000000;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --primary: #aad291; --on-primary: #173807; --primary-container: #2e4f1c; --on-primary-container: #c5efab;
+    --secondary: #bdcbb0; --on-secondary: #283420; --secondary-container: #3e4a35; --on-secondary-container: #d9e7cb;
+    --tertiary: #a0cfcf; --on-tertiary: #003737; --tertiary-container: #1e4e4e; --on-tertiary-container: #bbebec;
+    --error: #ffb4ab; --on-error: #690005; --error-container: #93000a; --on-error-container: #ffdad6;
+    --surface: #11140e; --surface-dim: #11140e; --surface-bright: #373a33; --surface-container-lowest: #0c0f09;
+    --surface-container-low: #191d16; --surface-container: #1d211a; --surface-container-high: #282b24; --surface-container-highest: #32362f;
+    --on-surface: #e1e4d9; --on-surface-variant: #c3c8bb; --outline: #8d9286; --outline-variant: #43483e;
+    --inverse-surface: #e1e4d9; --inverse-on-surface: #2e312b; --inverse-primary: #456732; --scrim: #000000;
+    --shadow: #000000;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  } }
+/* M3-tokens:end */

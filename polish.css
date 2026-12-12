@@ -1,152 +1,132 @@
-/* polish.css – gemensam finputs för alla appar, från template (2026-12-11). Ändra bara i template/ och kopiera ut oförändrad.
-   Laddas sist (efter styles.css och motion.css). Bara M3-roller (STIL.md), inga nya färger, inga skuggor på kort.
-   Allt rörligt stängs av vid "minska rörelse". */
+/* polish.css – Material 3 (Design v5, 2026-12-12, användarens beslut: "perfekt Material Design av Google – goda exempel").
+   Gemensam fil från template; ändra bara i template/ och kopiera ut oförändrad. Laddas sist (efter styles.css och motion.css).
+   Följer m3.material.io: färgroller (genererade per app i styles.css, "M3-tokens"), typskalan, former, höjdnivåer och
+   komponenterna Top app bar, Navigation bar, Common buttons, FAB, Chips, Segmented buttons, Text fields, Search, Dialogs,
+   Snackbar och Cards. Inga övertoningar, inget glas, ingen suddighet, inga egna skuggor – bara M3:s höjdnivåer.
+   Fitness buddys tema Griffeltavla (html[data-theme="chalk"]) är medvetet inte M3 och undantas. */
 
-/* Text: skarp kantutjämning, tal i jämn bredd (siffror hoppar inte när de ändras eller räknas upp). */
-html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; -webkit-tap-highlight-color: transparent; }
+/* Höjdnivåer (M3 elevation) och tillstånd (state layers). */
+:root {
+  --m3-elev-1: 0 1px 2px 0 rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15);
+  --m3-elev-2: 0 1px 2px 0 rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15);
+  --m3-elev-3: 0 1px 3px 0 rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15);
+  --m3-hover: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
+  --m3-press: inset 0 0 0 100vmax color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Text: skarp kantutjämning, tal i jämn bredd, kontroller i appens färg. */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; -webkit-tap-highlight-color: transparent; accent-color: var(--primary); }
 body { font-variant-numeric: tabular-nums; font-feature-settings: "kern", "calt", "tnum"; }
 ::selection { background: color-mix(in srgb, var(--primary) 28%, transparent); }
-
-/* Luft: 16 px sidomarginal (M3 compact), även vid skärmens rundade hörn. */
+h1, h2, h3, .view-title { text-wrap: balance; }
+/* Luft: 16 px sidomarginal (M3 compact window), även vid skärmens rundade hörn. */
 body { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+/* Fokus (M3 focus indicator): 3 px i secondary, 2 px utanför. */
+:where(button, a, summary, input, select, textarea, [role=button], [tabindex]):focus-visible { outline: 3px solid var(--secondary, var(--primary)); outline-offset: 2px; }
 
-/* Vyrubrik: M3 Headline small, lugnare luft under. */
-.view-title { font-size: 1.5rem; line-height: 2rem; font-weight: 400; letter-spacing: 0; margin: 4px 0 12px; }
+html:not([data-theme="chalk"]) body::before { content: none !important; background: none !important; animation: none !important; }
+html:not([data-theme="chalk"]) body { background: var(--surface); }
 
-/* Utfällning: tunn vinkel som vrids mjukt (i stället för textens ▸). */
-.set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before {
-  content: '' !important; flex: none; box-sizing: border-box; width: 8px; height: 8px; margin: 0 8px 0 4px;
-  border: solid var(--on-surface-variant); border-width: 0 2px 2px 0; border-radius: 1px;
-  transform: rotate(-45deg) !important; transition: transform 320ms cubic-bezier(.2, 0, 0, 1); }
-.set-sec[open] > summary::before, .set-group-wrap[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px) !important; }
+/* Top app bar (small): appens namn i Title large, versionen som Label medium. */
+html:not([data-theme="chalk"]) .topbar .brand { display: inline-flex; align-items: center; gap: 0; font-size: 1.375rem; line-height: 1.75rem; font-weight: 400; letter-spacing: 0; color: var(--on-surface); white-space: nowrap; }
+html:not([data-theme="chalk"]) .topbar .brand::before { content: none !important; display: none !important; animation: none !important; }
+html:not([data-theme="chalk"]) .topbar .version, html:not([data-theme="chalk"]) .topbar #version, html:not([data-theme="chalk"]) .version, html:not([data-theme="chalk"]) #version { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--on-surface-variant) !important; font-size: .75rem !important; line-height: 1rem !important; font-weight: 500 !important; letter-spacing: .03125rem !important; }
+html:not([data-theme="chalk"]) #status { font-size: .75rem; line-height: 1rem; letter-spacing: .025rem; }
 
-/* Grupper i Inställningar: egen yta (fyllt kort) i stället för lös text på bakgrunden. */
-.set-group-wrap { margin: 0 !important; }
-.set-group-wrap > summary { box-sizing: border-box; min-height: 52px; margin: 0 0 8px !important; padding: 0 16px 0 12px !important;
-  border-radius: var(--r-lg, 20px); background: var(--surface-container); font-size: .9375rem !important; line-height: 1.25rem; font-weight: 500 !important; }
-.set-group-wrap > summary > :first-child { flex: none; white-space: nowrap; }   /* gruppnamnet bryts aldrig; tipset till höger kortas i stället */
-.set-group-wrap > summary > .set-hint { min-width: 0; flex: 1 1 auto; }
-.set-group-wrap[open] > summary { margin-bottom: 8px !important; }
+/* Typskala: vyrubrik = Headline small, kort- och sektionsrubriker = Title small (inga versaler – M3). */
+html:not([data-theme="chalk"]) .view-title { font-size: 1.5rem !important; line-height: 2rem !important; font-weight: 400 !important; letter-spacing: 0 !important; margin: 4px 0 16px; }
+html:not([data-theme="chalk"]) main h2, html:not([data-theme="chalk"]) .dl-h, html:not([data-theme="chalk"]) .sub-h, html:not([data-theme="chalk"]) .month-h { text-transform: none !important; font-size: .875rem; line-height: 1.25rem; font-weight: 500 !important; letter-spacing: .00625rem !important; }
 
-/* Fält: mjuk övergång när de får fokus. */
-input, select, textarea { transition: border-color 200ms, box-shadow 200ms, background-color 200ms; }
+/* Kort (Filled card): surface-container, hörn 12 px (medium), ingen kant, ingen skugga. */
+html:not([data-theme="chalk"]) .card { border-radius: 12px; outline: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not([data-theme="chalk"]) .card .card { box-shadow: none !important; }
 
-/* Tryck: rader och kort ger efter lite (taktil känsla), fjädrar tillbaka. */
-.tap, [role="button"].card, li[role="button"], .card > [role="button"], .lm, .mc { transition: scale 160ms cubic-bezier(.2, 0, 0, 1); }
-.tap:active, [role="button"].card:active, li[role="button"]:active, .lm:active { scale: .985; }
+/* Inställningar: grupperna som listobjekt i ett fyllt kort; vinkeln (expand_more) vrids mjukt. */
+html:not([data-theme="chalk"]) .set-sec > summary::before, html:not([data-theme="chalk"]) .set-group-wrap > summary::before, html:not([data-theme="chalk"]) summary.set-group::before { content: '' !important; flex: none; box-sizing: border-box; width: 8px; height: 8px; margin: 0 12px 0 4px; border: solid var(--on-surface-variant); border-width: 0 2px 2px 0; border-radius: 1px; transform: rotate(-45deg) !important; transition: transform 300ms cubic-bezier(.2, 0, 0, 1); }
+html:not([data-theme="chalk"]) .set-sec[open] > summary::before, html:not([data-theme="chalk"]) .set-group-wrap[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px) !important; }
+html:not([data-theme="chalk"]) .set-group-wrap { margin: 0 !important; }
+html:not([data-theme="chalk"]) .set-group-wrap > summary { box-sizing: border-box; min-height: 56px; margin: 0 0 8px !important; padding: 0 16px 0 12px !important; border-radius: 12px; background: var(--surface-container); color: var(--on-surface); font-size: 1rem !important; line-height: 1.5rem; font-weight: 400 !important; letter-spacing: .03125rem; }
+html:not([data-theme="chalk"]) .set-group-wrap > summary > :first-child { flex: none; white-space: nowrap; }
+html:not([data-theme="chalk"]) .set-group-wrap > summary > .set-hint { min-width: 0; flex: 1 1 auto; }
 
-/* Scrim bakom dialoger tonar in. */
-dialog::backdrop { animation: pol-scrim 220ms linear; }
+/* Navigation bar: solid surface-container i hela bredden, 80 px, ingen kant/skugga/glas; aktiv flik = pill 64 × 32 i secondary-container,
+   ikon 24 px (kontur, fylld när vald), etikett Label medium 12/16 500 – vald on-surface, övriga on-surface-variant. */
+html:not([data-theme="chalk"]) .tabbar, html:not([data-theme="chalk"]) #nav { background: var(--surface-container) !important; background-image: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not([data-theme="chalk"]) .tabbar::before, html:not([data-theme="chalk"]) #nav::before, html:not([data-theme="chalk"]) .tabbar::after, html:not([data-theme="chalk"]) #nav::after { content: none !important; }
+html:not([data-theme="chalk"]) .tabbar .tab, html:not([data-theme="chalk"]) #nav > button, html:not([data-theme="chalk"]) #nav > a { font-size: .75rem !important; line-height: 1rem !important; font-weight: 500 !important; letter-spacing: .03125rem !important; color: var(--on-surface-variant) !important; background: none !important; box-shadow: none !important; text-shadow: none !important; }
+html:not([data-theme="chalk"]) .tabbar .tab.on, html:not([data-theme="chalk"]) .tabbar .tab.active, html:not([data-theme="chalk"]) .tabbar [aria-current="page"], html:not([data-theme="chalk"]) #nav > [aria-current="page"], html:not([data-theme="chalk"]) #nav > .active, html:not([data-theme="chalk"]) #nav > .on { color: var(--on-surface) !important; font-weight: 500 !important; }
+html:not([data-theme="chalk"]) .tabbar .tab > span:first-child, html:not([data-theme="chalk"]) #nav .pill { width: 64px !important; height: 32px !important; border-radius: 16px !important; display: grid !important; place-items: center; box-shadow: none !important; }
+html:not([data-theme="chalk"]) .tabbar .tab:not(.on):not(.active):not([aria-current="page"]) > span:first-child, html:not([data-theme="chalk"]) #nav > :not([aria-current="page"]):not(.active):not(.on) .pill { background: transparent !important; }
+html:not([data-theme="chalk"]) .tabbar .tab.on > span:first-child, html:not([data-theme="chalk"]) .tabbar .tab.active > span:first-child, html:not([data-theme="chalk"]) .tabbar [aria-current="page"] > span:first-child, html:not([data-theme="chalk"]) #nav > [aria-current="page"] .pill, html:not([data-theme="chalk"]) #nav > .active .pill, html:not([data-theme="chalk"]) #nav > .on .pill { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; }
+html:not([data-theme="chalk"]) .tabbar .tab:hover > span:first-child, html:not([data-theme="chalk"]) #nav > :hover .pill { box-shadow: var(--m3-hover) !important; }
+html:not([data-theme="chalk"]) .tabbar .tab:active > span:first-child, html:not([data-theme="chalk"]) #nav > :active .pill { box-shadow: var(--m3-press) !important; }
+.pol-has-ico { font-size: 0 !important; line-height: 0 !important; }
+.pol-ico { width: 24px; height: 24px; fill: currentColor; stroke: none; overflow: visible; }
+.pol-ico .pol-f { display: none; }
+:is(.tab.on, .tab.active, [aria-current="page"]) .pol-ico .pol-f { display: inline; }
+:is(.tab.on, .tab.active, [aria-current="page"]) .pol-ico .pol-o { display: none; }
+html:not([data-theme="chalk"]) .pol-has-ico { color: var(--on-surface-variant) !important; text-shadow: none !important; }
+html:not([data-theme="chalk"]) :is(.tab.on, html:not([data-theme="chalk"]) .tab.active, html:not([data-theme="chalk"]) [aria-current="page"]) .pol-has-ico { color: var(--on-secondary-container) !important; }
+.pol-arrow { display: inline-grid; place-items: center; }
+.pol-arrow > .pol-ico { width: 24px; height: 24px; }
+
+/* Common buttons: höjd 40, helt rundade, Label large 14/20 500. Fylld/tonad/outlined 24 px sidoluft, text 12 px.
+   Tryck och hover = state layer (8 % / 10 % av innehållets färg), ingen skalning, ingen skugga. */
+html:not([data-theme="chalk"]) .btn, html:not([data-theme="chalk"]) .btn-filled, html:not([data-theme="chalk"]) .btn-text, html:not([data-theme="chalk"]) .btn-tonal, html:not([data-theme="chalk"]) .btn-danger, html:not([data-theme="chalk"]) .danger-fill, html:not([data-theme="chalk"]) .primary, html:not([data-theme="chalk"]) button.link { min-height: 40px; border-radius: 999px; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: .00625rem; box-shadow: none; text-shadow: none; scale: none !important; }
+html:not([data-theme="chalk"]) .btn.filled, html:not([data-theme="chalk"]) .btn-filled, html:not([data-theme="chalk"]) .btn.tonal, html:not([data-theme="chalk"]) .btn-tonal, html:not([data-theme="chalk"]) .danger-fill, html:not([data-theme="chalk"]) .btn-danger, html:not([data-theme="chalk"]) .btn.outlined { padding-inline: 24px; }
+html:not([data-theme="chalk"]) .btn.text, html:not([data-theme="chalk"]) .btn-text, html:not([data-theme="chalk"]) button.link { padding-inline: 12px; background: transparent; border: 0; }
+html:not([data-theme="chalk"]) .btn.filled, html:not([data-theme="chalk"]) .btn-filled { background: var(--primary); color: var(--on-primary); border: 0; }
+html:not([data-theme="chalk"]) .btn.tonal, html:not([data-theme="chalk"]) .btn-tonal { background: var(--secondary-container); color: var(--on-secondary-container); border: 0; }
+html:not([data-theme="chalk"]) .danger-fill { background: var(--error); color: var(--on-error, #fff); border: 0; }
+html:not([data-theme="chalk"]) .btn, html:not([data-theme="chalk"]) .btn-filled, html:not([data-theme="chalk"]) .btn-text, html:not([data-theme="chalk"]) .btn-tonal, html:not([data-theme="chalk"]) .btn-danger, html:not([data-theme="chalk"]) .danger-fill, html:not([data-theme="chalk"]) .primary, html:not([data-theme="chalk"]) button.link, html:not([data-theme="chalk"]) .icon-btn, html:not([data-theme="chalk"]) .chip { transition: box-shadow 150ms linear, background-color 150ms linear, color 150ms linear; }
+html:not([data-theme="chalk"]) :is(.btn, html:not([data-theme="chalk"]) .btn-filled, html:not([data-theme="chalk"]) .btn-text, html:not([data-theme="chalk"]) .btn-tonal, html:not([data-theme="chalk"]) .btn-danger, html:not([data-theme="chalk"]) .danger-fill, html:not([data-theme="chalk"]) .primary, html:not([data-theme="chalk"]) button.link, html:not([data-theme="chalk"]) .icon-btn, html:not([data-theme="chalk"]) .chip):not(:disabled):hover { box-shadow: var(--m3-hover); }
+html:not([data-theme="chalk"]) :is(.btn, html:not([data-theme="chalk"]) .btn-filled, html:not([data-theme="chalk"]) .btn-text, html:not([data-theme="chalk"]) .btn-tonal, html:not([data-theme="chalk"]) .btn-danger, html:not([data-theme="chalk"]) .danger-fill, html:not([data-theme="chalk"]) .primary, html:not([data-theme="chalk"]) button.link, html:not([data-theme="chalk"]) .icon-btn, html:not([data-theme="chalk"]) .chip):not(:disabled):active { box-shadow: var(--m3-press); }
+html:not([data-theme="chalk"]) :is(.btn, html:not([data-theme="chalk"]) .btn-filled, html:not([data-theme="chalk"]) .btn-text, html:not([data-theme="chalk"]) .btn-tonal, html:not([data-theme="chalk"]) .btn-danger, html:not([data-theme="chalk"]) .danger-fill, html:not([data-theme="chalk"]) .primary):disabled { background: color-mix(in srgb, var(--on-surface) 12%, transparent) !important; color: color-mix(in srgb, var(--on-surface) 38%, transparent) !important; box-shadow: none !important; }
+html:not([data-theme="chalk"]) .icon-btn { border-radius: 999px; }
+/* Listrader och kort som går att trycka på: state layer i stället för att ge efter. */
+html:not([data-theme="chalk"]) .tap, html:not([data-theme="chalk"]) li[role="button"], html:not([data-theme="chalk"]) [role="button"].card, html:not([data-theme="chalk"]) .card > [role="button"], html:not([data-theme="chalk"]) .lm[role="button"] { scale: none !important; transition: box-shadow 150ms linear; }
+html:not([data-theme="chalk"]) :is(.tap, html:not([data-theme="chalk"]) li[role="button"], html:not([data-theme="chalk"]) [role="button"].card, html:not([data-theme="chalk"]) .card > [role="button"], html:not([data-theme="chalk"]) .lm[role="button"]):active { box-shadow: var(--m3-press) !important; }
+html:not([data-theme="chalk"]) .set-group-wrap > summary:active, html:not([data-theme="chalk"]) .set-sec > summary:active { box-shadow: var(--m3-press); }
+
+/* FAB och Extended FAB: primary-container, hörn 16 px, höjd 56, höjdnivå 3 (M3). */
+html:not([data-theme="chalk"]) .fab, html:not([data-theme="chalk"]) .new-case, html:not([data-theme="chalk"]) .new-fab { min-height: 56px; border: 0 !important; border-radius: 16px !important; background: var(--primary-container) !important; color: var(--on-primary-container) !important; box-shadow: var(--m3-elev-3) !important; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: .00625rem; }
+html:not([data-theme="chalk"]) :is(.fab, html:not([data-theme="chalk"]) .new-case, html:not([data-theme="chalk"]) .new-fab):active { box-shadow: var(--m3-elev-3), var(--m3-press) !important; }
+
+/* Chips (filter/assist): höjd 32, hörn 8, 1 px outline-variant; vald = secondary-container utan kant. Label large. */
+html:not([data-theme="chalk"]) .chip { min-height: 32px; border-radius: 8px !important; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: .00625rem; }
+html:not([data-theme="chalk"]) .chip:not(.on):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]) { border: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface-variant); }
+html:not([data-theme="chalk"]) .chip.on, html:not([data-theme="chalk"]) .chip[aria-pressed="true"], html:not([data-theme="chalk"]) .chip[aria-checked="true"], html:not([data-theme="chalk"]) .chip[aria-selected="true"] { border: 1px solid transparent; background: var(--secondary-container); color: var(--on-secondary-container); }
+
+/* Segmented buttons: 40 px, outline runt om, helt rundade ändar, avdelare i outline; vald = secondary-container med bock. */
+html:not([data-theme="chalk"]) .segs { display: flex; gap: 0 !important; padding: 0 !important; border: 1px solid var(--outline) !important; border-radius: 999px !important; overflow: hidden; background: transparent !important; box-shadow: none !important; }
+html:not([data-theme="chalk"]) .segs .seg { flex: 1 1 0; min-width: 0; min-height: 38px; margin: 0 !important; padding: 0 12px; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--on-surface) !important; box-shadow: none; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: .00625rem; scale: none !important; }
+html:not([data-theme="chalk"]) .segs .seg + .seg { border-left: 1px solid var(--outline) !important; }
+html:not([data-theme="chalk"]) .segs .seg.on, html:not([data-theme="chalk"]) .segs .seg[aria-pressed="true"], html:not([data-theme="chalk"]) .segs .seg[aria-checked="true"] { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; }
+html:not([data-theme="chalk"]) .segs .seg.on::before, html:not([data-theme="chalk"]) .segs .seg[aria-pressed="true"]::before, html:not([data-theme="chalk"]) .segs .seg[aria-checked="true"]::before { content: '\2713\00a0' !important; }
+html:not([data-theme="chalk"]) .segs .seg:hover { box-shadow: var(--m3-hover); }
+html:not([data-theme="chalk"]) .segs .seg:active { box-shadow: var(--m3-press); }
+
+/* Text fields (outlined): 1 px outline, hörn 4, höjd 56, Body large; fokus = 2 px primary. Sökfält = M3 Search bar (56, helt rundat). */
+html:not([data-theme="chalk"]) .field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), html:not([data-theme="chalk"]) textarea, html:not([data-theme="chalk"]) select) { box-sizing: border-box; min-height: 56px; padding: 0 16px; border: 1px solid var(--outline) !important; border-radius: 4px !important; background: transparent !important; color: var(--on-surface); font-size: 1rem; line-height: 1.5rem; letter-spacing: .03125rem; box-shadow: none !important; transition: border-color 150ms, box-shadow 150ms; }
+html:not([data-theme="chalk"]) .field textarea { padding: 16px; }
+html:not([data-theme="chalk"]) .field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), html:not([data-theme="chalk"]) textarea, html:not([data-theme="chalk"]) select):hover { border-color: var(--on-surface) !important; }
+html:not([data-theme="chalk"]) .field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), html:not([data-theme="chalk"]) textarea, html:not([data-theme="chalk"]) select):focus { outline: none !important; border-color: var(--primary) !important; box-shadow: inset 0 0 0 1px var(--primary) !important; }
+html:not([data-theme="chalk"]) input.search, html:not([data-theme="chalk"]) input[type="search"] { box-sizing: border-box; min-height: 56px; border: 0 !important; border-radius: 28px !important; background: var(--surface-container-high) !important; padding-inline: 20px !important; color: var(--on-surface); font-size: 1rem; line-height: 1.5rem; letter-spacing: .03125rem; box-shadow: none !important; }
+html:not([data-theme="chalk"]) input.search:focus, html:not([data-theme="chalk"]) input[type="search"]:focus { outline: none; box-shadow: inset 0 0 0 2px var(--primary) !important; }
+
+/* Dialogs (Basic dialog): surface-container-high, hörn 28, 24 px luft, höjdnivå 3, Headline small; scrim 32 %, ingen suddighet. */
+html:not([data-theme="chalk"]) dialog { border-radius: 28px !important; background: var(--surface-container-high); color: var(--on-surface); box-shadow: var(--m3-elev-3) !important; }
+html:not([data-theme="chalk"]) dialog h2, html:not([data-theme="chalk"]) dialog h3:first-child { font-size: 1.5rem; line-height: 2rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+dialog::backdrop { background: rgb(0 0 0 / .32) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: pol-scrim 200ms linear; }
 @keyframes pol-scrim { from { opacity: 0; } }
 
-/* Tema byts mjukt (ljust/mörkt) i stället för ett blink. */
+/* Snackbar: inverse-surface, hörn 4, Body medium, åtgärd i inverse-primary, höjdnivå 3. */
+html:not([data-theme="chalk"]) #snackbar { background: var(--inverse-surface) !important; color: var(--inverse-on-surface) !important; border: 0 !important; border-radius: 4px !important; box-shadow: var(--m3-elev-3) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; min-height: 48px; font-size: .875rem; line-height: 1.25rem; letter-spacing: .015625rem; }
+html:not([data-theme="chalk"]) #snackbar button { background: transparent !important; color: var(--inverse-primary) !important; border: 0 !important; border-radius: 999px; min-height: 40px; padding-inline: 12px; font-size: .875rem; font-weight: 500; letter-spacing: .00625rem; box-shadow: none; }
+
+/* Övergångar: tema byts mjukt; vinkeln vrids. Allt rörligt stängs av vid "minska rörelse". */
 body, .card, .tabbar, #nav, header { transition: background-color 300ms, color 300ms; }
-
-/* ===== Design v2 (2026-12-11): tydlig hierarki, appens färg som ljus i bakgrunden, skarpare detaljer ===== */
-
-/* Bakgrund: ett mjukt sken av appens färg högst upp (bara färgroller, fast lager bakom allt innehåll). */
-body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 420px; z-index: -1; pointer-events: none;
-  background: radial-gradient(130% 100% at 50% -30%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 72%); }
-
-/* Rubrikraden: appens namn som ordmärke med en liten märkesruta i appens färg; versionen som diskret etikett. */
-.topbar .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; font-size: 1.3125rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -.02em; color: var(--on-surface); }
-.topbar .brand::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
-.topbar .version, .topbar #version { padding: 4px 10px !important; border-radius: 999px !important; background: transparent !important;
-  box-shadow: inset 0 0 0 1px var(--outline-variant) !important; color: var(--on-surface-variant) !important; font-size: .6875rem !important; font-weight: 600 !important; letter-spacing: .02em; line-height: 1 !important; }
-
-/* Rubrikrad med knappar (Power buddy: elområde, 15m/60m): mindre ordmärke så att inget krockar. */
-.topbar:has(.top-r) .brand { font-size: 1.0625rem; gap: 8px; }
-.topbar:has(.top-r) .brand::before { width: 10px; height: 10px; border-radius: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
-
-/* Vyrubrik: större och tätare, som en redaktionell rubrik. */
-.view-title { font-size: 1.75rem !important; line-height: 2.25rem !important; font-weight: 600 !important; letter-spacing: -.025em !important; }
-
-/* Sektionsrubriker (versaler): luftigare spärrning, tydligare vikt. */
-main h2, .dl-h, .sub-h, .month-h { letter-spacing: .06em; }
-main h2, .dl-h, .sub-h, .month-h { font-weight: 600; }
-
-/* Kort: mjukare hörn och en hårfin kant, så att vita kort står skarpt mot bakgrunden. */
-.card { border-radius: 24px; }
-.card { outline: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent); outline-offset: -1px; }   /* kanten följer temat (mörk i mörkt läge) */
-
-/* Flytande huvudknapp (Nytt ärende, Ny lista): lyft med färgad skugga (M3 FAB, elevation 3). */
-.new-case, .new-fab { box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--primary) 60%, transparent), 0 2px 6px -2px rgb(0 0 0 / .18) !important; }
-
-/* Navigeringsraden: hårfin linje överst, tydligare vald etikett. */
-.tabbar, #nav { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--outline-variant) 45%, transparent); }
-.tabbar .active, .tabbar [aria-current], #nav .active, #nav [aria-current], .tabbar .on, #nav .on { font-weight: 700; }
-
 @media (prefers-reduced-motion: reduce) {
-  .set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before, input, select, textarea, body, .card, .tabbar, #nav, header { transition: none !important; }
+  .set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before, body, .card, .tabbar, #nav, header, .btn, .btn-filled, .btn-text, .chip, .icon-btn, .tap { transition: none !important; }
   dialog::backdrop { animation: none !important; }
-  .tap:active, [role="button"].card:active, li[role="button"]:active, .lm:active { scale: none; }
 }
-/* 2026-12-11: sökfält som mjuk pill (ingen understrykning), tydlig fokusring. */
-input.search { border: 0 !important; border-radius: 999px !important; background: var(--surface-container-high, rgba(127,127,127,.12)) !important; padding-inline: 20px !important; min-height: 48px; box-sizing: border-box; transition: box-shadow .2s, background-color .2s; }
-input.search:focus { outline: none; box-shadow: 0 0 0 2px var(--primary) !important; background: var(--surface-container-highest, var(--surface-container-high)) !important; }
-/* 2026-12-11 (v3): frostat glas, mjukare scrim, fokusringar och svävande kort. */
-.tabbar, #nav { background-color: color-mix(in srgb, var(--surface-container, #f0f0f0) 80%, transparent) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
-dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-:where(button, a, summary, [role=button], [tabindex]):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 12px; }
-@media (hover: hover) and (pointer: fine) {
-  .card { transition: box-shadow .25s cubic-bezier(.2,0,0,1), translate .25s cubic-bezier(.2,0,0,1); }
-  :where(.tap, li[role=button], .lm, .set-group-wrap > summary):hover { filter: brightness(.97); }
-}
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
-/* 2026-12-11 (v3): textfält som sökfälten – mjukt rundade, ingen understrykning, fokusring i nyckelfärgen. */
-.field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select) { border: 0 !important; border-radius: 14px !important; background-color: color-mix(in srgb, currentColor 8%, transparent) !important; transition: box-shadow .2s; }
-.field :is(input, textarea, select):focus { outline: none !important; box-shadow: 0 0 0 2px var(--primary) !important; }
-
-/* ===== Design v4 (2026-12-12, användarens beslut: "som ett miljardbolag") – polish.js ritar ikonerna och den glidande markeringen ===== */
-:root { --pol-spring: cubic-bezier(.34, 1.3, .64, 1); --pol-bounce: cubic-bezier(.34, 1.56, .64, 1); }
-@supports (transition-timing-function: linear(0, 1)) {
-  :root { --pol-spring: linear(0, 0.07, 0.223, 0.399, 0.565, 0.705, 0.813, 0.893, 0.947, 0.981, 1.001, 1.011, 1.015, 1.015, 1.013, 1.01, 1.008, 1.005, 1.004, 1.002, 1.001, 1.001, 1, 1, 1);
-    --pol-bounce: linear(0, 0.043, 0.15, 0.291, 0.444, 0.593, 0.727, 0.84, 0.929, 0.995, 1.041, 1.068, 1.081, 1.083, 1.078, 1.068, 1.056, 1.043, 1.031, 1.02, 1.011, 1.004, 0.999, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 1); }
-}
-
-/* Menyraden: linjeikoner (emojin finns kvar som dold text), vald flik får tjockare linje och fylld form. */
-.pol-has-ico { font-size: 0 !important; line-height: 0 !important; }
-.pol-ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; overflow: visible;
-  transition: stroke-width 250ms, fill 250ms, scale 450ms var(--pol-spring); }
-html:not([data-theme="chalk"]) .pol-has-ico { color: var(--on-surface-variant) !important; text-shadow: none !important; }
-html:not([data-theme="chalk"]) :is(.tab.on, .tab.active, [aria-current="page"]) .pol-has-ico { color: var(--on-secondary-container, var(--on-surface)) !important; }
-:is(.tab.on, .tab.active, [aria-current="page"]) .pol-ico { stroke-width: 2.1; }
-:is(.tab.on, .tab.active, [aria-current="page"]) .pol-solid { fill: currentColor; }
-:is(.tabbar, #nav) :is(a, button):active .pol-ico { scale: .84; transition-duration: 120ms; }
-/* Glidande markering: en tillfällig bild under flikarna. */
-.pol-ind { position: absolute; z-index: 0; pointer-events: none; will-change: translate, scale; }
-:is(.tabbar, #nav) > :not(.pol-ind) { position: relative; z-index: 1; }
-.pol-ind-hide { background-color: transparent !important; transition: none !important; }
-.pol-ind-snap { transition: none !important; }
-
-/* Djup: kort lyfts med en mjuk, lagrad skugga (syns knappt i mörkt läge); inre kort och genomskinliga ytor utan. */
-.card { box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(0 0 0 / .12); }
-.card .card { box-shadow: none; }
-dialog { box-shadow: 0 1px 3px rgb(0 0 0 / .08), 0 28px 64px -16px rgb(0 0 0 / .38) !important; }
-
-/* Ljus: skenet i bakgrunden får ett andra, svagare ljus från höger och andas långsamt. */
-body::before { height: 520px; background:
-  radial-gradient(120% 90% at 20% -30%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%),
-  radial-gradient(80% 70% at 95% -10%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%);
-  animation: pol-glow-in 1200ms cubic-bezier(.2, 0, 0, 1) both, pol-breathe 18s ease-in-out 1200ms infinite alternate; transform-origin: 50% 0; }
-@keyframes pol-glow-in { from { opacity: 0; } }
-@keyframes pol-breathe { to { scale: 1.12 1.18; translate: 0 -12px; } }
-
-/* Start: märkesrutan i ordmärket fjädrar in. */
-.topbar .brand::before { animation: pol-mark 900ms var(--pol-bounce) 120ms both; }
-@keyframes pol-mark { from { scale: 0; rotate: -90deg; opacity: 0; } 40% { opacity: 1; } }
-
-/* Kontroller i appens färg (kryssrutor, radioknappar, reglage). */
-html { accent-color: var(--primary); }
-/* Rubriker bryts jämnt. */
-h1, h2, h3, .view-title { text-wrap: balance; }
-
-@media (prefers-reduced-motion: reduce) {
-  .pol-ico { transition: none !important; }
-  :is(.tabbar, #nav) :is(a, button):active .pol-ico { scale: none; }
-  body::before, .topbar .brand::before { animation: none !important; }
-}
-/* Bläddringspilar som tunna vinklar (polish.js). */
-.pol-arrow { display: inline-grid; place-items: center; }
-.pol-arrow > .pol-ico { width: 22px; height: 22px; stroke-width: 2.25; }
