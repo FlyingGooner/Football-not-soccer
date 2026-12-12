@@ -142,12 +142,8 @@ function liveText(m) {
   const c = (m.clock || '').replace(/'\+(\d+)'?$/, "'+$1");
   return c || 'LIVE';   // 2026-11-21: bara tiden, röd bakgrund visar att det är live
 }
-// Ställningen (2026-12-12): varje siffra i egen span – vinnaren/ledaren sn-w, förloraren sn-l (dämpad), lika ingen. Texten är densamma som scoreText ("2–1").
-function scoreEl(m, cls) {
-  const a = m.homeScore, b = m.awayScore, ok = a != null && b != null && +a !== +b;
-  const num = (v, w) => el('span', { class: 'sn' + (!ok ? '' : w ? ' sn-w' : ' sn-l'), text: v ?? '–' });
-  return el('span', { class: cls }, num(a, +a > +b), '–', num(b, +b > +a));
-}
+// Ställningen som text, utan markering av vem som leder (2026-12-12).
+const scoreEl = (m, cls) => el('span', { class: cls, text: scoreText(m.homeScore, m.awayScore) });
 // One match as a card row (Matcher): time or score in the middle, the leader's side tinted.
 function matchRow(m) {
   const { hs, as, scored, cls } = sides(m);

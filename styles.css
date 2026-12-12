@@ -773,8 +773,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list .lm.mc, #match-list .lm.mc.lead-h, #match-list .lm.mc.lead-a, #match-list .lm.mc.lead-d { background: none !important; border-radius: 0 !important; margin: 0 !important; min-height: 52px; padding: 0 4px !important; }
 #match-list .lm.mc + .lm.mc { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--outline-variant) 60%, transparent); }
 #match-list .lm.mc > .t { color: var(--on-surface) !important; font-weight: 500; font-size: .9375rem; }
-#match-list .lm.mc.lead-h > .t:last-child, #match-list .lm.mc.lead-a > .t.h { color: var(--on-surface-variant) !important; opacity: .72; font-weight: 400; }
-#match-list .lm.mc.lead-h > .t.h, #match-list .lm.mc.lead-a > .t:last-child { font-weight: 700; }
 #match-list .lm.mc > .s { background: var(--surface-container-highest, var(--surface-container-high)) !important; color: var(--on-surface) !important; width: 64px !important; min-width: 64px !important; min-height: 36px; border-radius: 10px !important; margin: 8px 6px !important; padding: 2px 6px !important; }
 #match-list .lm.mc > .s:not(:has(.sc)) { background: none !important; font-size: .9375rem !important; font-weight: 600; color: var(--on-surface-variant) !important; }
 #match-list .lm.mc > .s .sc { font-size: 1.0625rem !important; font-weight: 700; letter-spacing: .04em; }
@@ -794,7 +792,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .sp-side { display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
 .sp-side img, .sp-side .ph { width: 44px; height: 44px; object-fit: contain; }
 .sp-name { font-size: .875rem; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-side.fol .sp-name, .sp-side.win .sp-name { font-weight: 700; } .sp-side.lose .sp-name { opacity: .7; }
+.sp-side.fol .sp-name { font-weight: 700; }   /* 2026-12-12: bara laget man följer är fet; vinst/förlust markeras inte */
 .sp-mid { display: grid; justify-items: center; gap: 2px; min-width: 88px; }
 .sp-time, .sp-score { font-size: 1.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .sp-cd { font-size: .75rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
@@ -855,16 +853,8 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .lm-sec > summary::after, .lm-sec[open] > summary::after { content: ''; }
 @media (prefers-reduced-motion: reduce) { .chv, .lm-sec > summary::after { transition: none; } }
 
-/* Vem vinner (2026-12-12, som en sportapp): ställningen i neutral färg, förlorarens siffra och namn dämpade, vinnarens namn fet,
-   och en liten grön pil vid ställningen som pekar mot vinnaren/ledaren. Lika = inget av det. Färgen aldrig på siffrorna. */
-:root { --win-mark: color-mix(in srgb, rgb(46 160 67) 82%, var(--on-surface)); }
-.sn-l { opacity: .42; }
+/* Ställning saklig (2026-12-12, användarens beslut): ingen markering av vem som leder eller vann – inga färger, pilar eller dämpade namn.
+   Båda lagen och båda siffrorna ser likadana ut; röd ton och minut visar bara att matchen pågår. */
 #match-list .lm.mc > .s:has(.live) .sc, .spot.is-live .sp-score { color: var(--on-surface); }
-#match-list .lm.mc > .s, .sp-score { position: relative; overflow: visible; } .sp-score { display: inline-block; }
-#match-list .lm.mc.lead-h > .s::before, #match-list .lm.mc.lead-a > .s::after,
-.sp-main:has(> .sp-side.win:first-child) .sp-score::before, .sp-main:has(> .sp-side.win:last-child) .sp-score::after {
-  content: ''; position: absolute; top: 50%; width: 0; height: 0; border-block: 5px solid transparent; translate: 0 -50%; }   /* ingen animering: raden ritas om vid varje liveuppdatering */
-#match-list .lm.mc.lead-h > .s::before, .sp-main:has(> .sp-side.win:first-child) .sp-score::before { left: -9px; border-right: 6px solid var(--win-mark); }
-#match-list .lm.mc.lead-a > .s::after, .sp-main:has(> .sp-side.win:last-child) .sp-score::after { right: -9px; border-left: 6px solid var(--win-mark); }
-.sp-main:has(> .sp-side.win) .sp-score::before { left: -14px; } .sp-main:has(> .sp-side.win) .sp-score::after { right: -14px; }
-.sp-side.lose .sp-name { opacity: .55; } .sp-side.win .sp-name { font-weight: 700; }
+#match-list .lm.mc > .t, #match-list .lm.mc.lead-h > .t, #match-list .lm.mc.lead-a > .t { color: var(--on-surface) !important; opacity: 1 !important; font-weight: 500 !important; }
+#match-list .lm.mc > .t.fol { font-weight: 700 !important; }   /* laget man följer (★) är fortfarande fet */
