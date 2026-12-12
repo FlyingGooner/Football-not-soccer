@@ -29,7 +29,7 @@ function lagLine(kind, t, list) {
   const row = el('div', { class: 'lrow tap', role: 'button', tabindex: '0', 'aria-expanded': String(!!state), 'data-lag': key,
     on: { click: toggle, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } } },
   label, what, el('span', { class: 'muted small', text: past ? fmtShort.format(d) : compShort(m) }),
-  el('span', { class: 'chev', 'aria-hidden': 'true', text: '▾' }));
+  el('span', { class: 'chev chv', 'aria-hidden': 'true' }));
   if (!state) return row;
   // Rows that fit: screen minus header, badge row, card head, two lines and the menu (~330 px), shared by two lists of ~33 px rows.
   const fit = Math.max(CONFIG.moreStep, Math.floor((innerHeight - 330) / 2 / 33));
@@ -83,7 +83,7 @@ function renderTeamPicker() {
   fill($('pick-list'), LEAGUES.filter((l) => l.kind === 'league').map((l) => {
     const open = pickOpen.has(l.id), rows = cache.leagues[l.id] && cache.leagues[l.id].table;
     const head = el('button', { type: 'button', class: 'pick-l', 'aria-expanded': String(open), 'data-pick-league': l.id, on: { click: () => togglePickLeague(l.id) } },
-      el('span', { text: l.name }), el('span', { class: 'muted', 'aria-hidden': 'true', text: open ? '▾' : '▸' }));
+      el('span', { text: l.name }), el('span', { class: 'chv', 'aria-hidden': 'true' }));
     const body = !open ? null : rows && rows.length
       ? el('ul', { class: 'rows' }, [...rows].sort((a, b) => a.name.localeCompare(b.name, 'sv')).map((r) => pickRow(r, l.id)))
       : pickLoading.has(l.id) ? el('p', { class: 'muted small', text: 'Hämtar…' })

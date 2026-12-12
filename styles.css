@@ -846,3 +846,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list > .dleague:not(.dfav) > .dl-h::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lc-vis);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc-vis) 20%, transparent); }
 #match-list > .dempty { margin-top: 8px; }
+
+/* Tunna vinklar (2026-12-12) i stället för ▸ ▾: Välj lag, lagrader under Följer och utfällbara matchgrupper. Pekar ner när öppen, åt höger när stängd. */
+.chv, .lm-sec > summary::after { display: inline-block; flex: none; box-sizing: border-box; width: 8px; height: 8px; margin: 0 6px; border: solid var(--on-surface-variant); border-width: 0 2px 2px 0; border-radius: 1px;
+  font-size: 0; transform: translateY(-2px) rotate(45deg); transition: transform 320ms cubic-bezier(.2, 0, 0, 1); }
+.pick-l[aria-expanded="false"] .chv, .lrow[aria-expanded="false"] .chv, .lm-sec:not([open]) > summary::after { transform: rotate(-45deg); }
+.lrow[aria-expanded="true"] .chv { border-color: var(--primary); }
+.lm-sec > summary::after, .lm-sec[open] > summary::after { content: ''; }
+@media (prefers-reduced-motion: reduce) { .chv, .lm-sec > summary::after { transition: none; } }
