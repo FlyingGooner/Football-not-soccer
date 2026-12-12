@@ -221,10 +221,8 @@ dialog p { margin: 0 0 12px; }
 .l-off .row-name { color: var(--muted); text-decoration: line-through; }
 .lay-list[data-view="leagues"] .l-off .row-name { text-decoration: none; }   /* 2026-12-12: ej följd liga = dämpad, inte överstruken */
 /* Card Matcher: tabs, rows as tall as table rows, Visa fler */
-/* Platt (2026-11-21): inga skuggor. Ett kort per match: ledarens sida grön, den andra röd, färgerna flyter mjukt ihop i mitten; resultat/tid i en flytande vit bubbla */
+/* Platt (2026-11-21): inga skuggor. Ett kort per match, resultat/tid i en flytande vit bubbla. 2026-12-12: inga övertoningar – en klar färg. */
 .lm.mc { padding: 0 6px; min-height: 44px; margin: 5px 0; gap: 0; align-items: center; border-radius: 18px; overflow: hidden; background: var(--surface-container-high); box-shadow: none; }
-.lm.mc.lead-h { background: linear-gradient(90deg, rgba(46,160,67,.24) 0%, rgba(46,160,67,.14) 35%, rgba(211,47,47,.10) 65%, rgba(211,47,47,.20) 100%), var(--surface-container-high); }
-.lm.mc.lead-a { background: linear-gradient(90deg, rgba(211,47,47,.20) 0%, rgba(211,47,47,.10) 35%, rgba(46,160,67,.14) 65%, rgba(46,160,67,.24) 100%), var(--surface-container-high); }
 .lm.mc > .t { padding: 4px 8px; display: flex; align-items: center; color: inherit; }
 .lm.mc > .s { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); margin: 5px 0; line-height: 1.15; box-shadow: none; }
 .lm.mc > .s .sc { background: none; padding: 0; box-shadow: none; }
@@ -445,12 +443,9 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
   border: 1px solid rgba(255,255,255,.45);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.18); }
-.tabbar::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 50%); }
 @media (prefers-color-scheme: dark) {
   .tabbar { background: color-mix(in srgb, var(--surface-container) 30%, transparent); border-color: rgba(255,255,255,.14);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.5); }
-  .tabbar::before { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 55%); }
 }
 .help img.shot { display: block; width: 100%; max-width: 390px; height: auto; margin: 4px 0 12px; border: 1px solid var(--outline-variant, #ccc); border-radius: 12px; }
 /* Live (2026-11-21): bara tiden, större, ingen prick – röd bakgrund visar live */
@@ -494,8 +489,6 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
     --score-c: #36363c; --on-error: #690005; --on-score-c: #f4f4f6;
   }
 }
-.lm.mc.lead-h { background: linear-gradient(90deg, var(--win-c) 0 50%, var(--loss-c) 50% 100%); }
-.lm.mc.lead-a { background: linear-gradient(90deg, var(--loss-c) 0 50%, var(--win-c) 50% 100%); }
 .lm.mc.lead-h > .t.h, .lm.mc.lead-a > .t:last-child { color: var(--on-win-c); }
 .lm.mc.lead-h > .t:last-child, .lm.mc.lead-a > .t.h { color: var(--on-loss-c); }
 /* Lika (2026-11-29): neutral ljusblå över hela kortet, både slutresultat och pågående match som står lika. */
@@ -785,7 +778,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list .lm.mc.tap:active { background: color-mix(in srgb, currentColor 6%, transparent) !important; }
 @media (prefers-reduced-motion: reduce) { #match-list .lm.mc > .s .live::before { animation: none; } }
 /* 2026-12-11: Mina lag först – stort kort för närmaste matchen med följda lag. */
-.spot { margin: 4px 0 10px; padding: 12px 12px 14px; border-radius: 20px; cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 16%, var(--surface-container-high)), var(--surface-container-high) 70%); }
+.spot { margin: 4px 0 10px; padding: 12px 12px 14px; border-radius: 20px; cursor: pointer; background: color-mix(in srgb, var(--primary) 10%, var(--surface-container-high)); }
 .spot:active { scale: .985; }
 .sp-top { display: flex; justify-content: space-between; font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--on-surface-variant); }
 .sp-main { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; margin-top: 8px; }
@@ -836,7 +829,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .dfav { --lc: var(--primary); }
 #card-matches:has(.dleague) { padding: 0; background: none !important; box-shadow: none !important; outline: none !important; }
 #match-list > .dleague { position: relative; padding: 12px 10px 8px; border-radius: 24px; overflow: hidden;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--lc-vis) 15%, transparent), transparent 72px), var(--surface-container, var(--card));
+  background: var(--surface-container, var(--card));
   outline: 1px solid color-mix(in srgb, var(--lc-vis) 22%, color-mix(in srgb, var(--outline-variant) 55%, transparent)); outline-offset: -1px;
   box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(0 0 0 / .12); }
 #match-list > .dleague + .dleague { margin-top: 12px; }
@@ -867,8 +860,10 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .mp-hero.goal { animation: fns-goal-ring 1.8s ease-out; }
 @keyframes fns-goal-ring { 0%, 30% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 3px transparent; } }
 .mp-hero.goal .mp-score { display: inline-block; animation: fns-tick 600ms cubic-bezier(.3,1.6,.5,1); }
-.fx-loading { background: linear-gradient(90deg, var(--muted) 35%, var(--text) 50%, var(--muted) 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-shimmer 1.6s linear infinite; }
-.fx-skel { height: 36px; margin: 6px 0; border-radius: 12px; background: linear-gradient(90deg, var(--line) 30%, color-mix(in srgb, var(--line) 40%, transparent) 50%, var(--line) 70%) 0 0 / 300% 100%; animation: fx-shimmer 1.6s linear infinite; }
+.fx-loading { animation: fx-pulse 1.4s ease-in-out infinite; }
+.fx-skel { height: 36px; margin: 6px 0; border-radius: 12px; background: var(--line); animation: fx-pulse 1.4s ease-in-out infinite; }
 .fx-skel.h { width: 40%; height: 14px; margin: 14px 0 10px 8px; border-radius: 7px; }
-@keyframes fx-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .mp-hero.goal, .mp-hero.goal .mp-score, .fx-loading, .fx-skel { animation: none !important; } .fx-loading { color: var(--muted); background: none; } }
+@keyframes fx-pulse { 50% { opacity: .45; } }   /* laddning pulserar i en klar färg (inga övertoningar, 2026-12-12) */
+@media (prefers-reduced-motion: reduce) { .mp-hero.goal, .mp-hero.goal .mp-score, .fx-loading, .fx-skel { animation: none !important; } }
+/* 2026-12-12 (användarens beslut): inga övertoningar i appen – klara, tydliga färger. Skenet bakom rubriken (polish.css, gemensam fil) stängs av här. */
+html body::before { content: none; background: none; animation: none; }

@@ -282,5 +282,8 @@ Appens egna rörelser ligger i `fx.js` (det gemensamma – flikbyte, rader, dial
 - Matchsidan växer ut från matchen man tryckte på och krymper tillbaka dit vid Bakåt. Flikmarkeringen glider mellan flikarna, innehållet glider in från det hållet man går, statistikens staplar växer ut från mitten, händelser och startelvor tonar upp rad för rad. Data som kommer efter "Hämtar…" tonar in. Mål i pågående match: rutan lyser kort och ställningen studsar.
 - Svep i Matcher byter dag med samma glidning som pilarna. Byte av liga i Tabell (tryck eller svep): gamla tabellen glider ut, nya in åt rätt håll.
 - Utfälld match fälls ihop med en kort toning; raderna under glider upp som hela rader (lagnamnen gled förut iväg ensamma).
-- Laddning: skelettrader som skimrar; när datan kommer tonar ligorna/tabellraderna upp en i taget (bara då, inte vid varje uppdatering).
+- Laddning: skelettrader som pulserar (inga övertoningar); när datan kommer tonar ligorna/tabellraderna upp en i taget (bara då, inte vid varje uppdatering).
 - Tabellen under pågående match: lag som byter plats glider till sin nya plats.
+
+## Ändrat 2026-12-12: inga övertoningar
+Inga gradienter någonstans i appen – klara, tydliga färger: ligakorten, Följer-kortet, menyraden och bakgrunden är enfärgade (skenet från polish.css stängs av i styles.css), laddningen pulserar i stället för att skimra.
