@@ -912,6 +912,11 @@ html body::before { content: none; background: none; animation: none; }
 .fchip.last::after { bottom: -4px !important; }
 #table-full .legend { padding-top: 8px !important; }
 #table-card .league-dots { justify-content: center; margin: 8px 0 0; }
+/* Mer bredd (2026-12-12): tabellen går ut till 8 px från skärmkanten (som FotMob), resten av sidan har kvar 16 px. */
+#table-card { margin-inline: -8px !important; }
+#table-full table.full td.pos { padding-left: 8px !important; }
+#table-full table.full td.pts, #table-full table.full th:last-child { padding-right: 10px !important; }
+#table-full table.full th.live-h { padding-left: 12px !important; }
 /* Lagraden (2026-12-12): bara en knapp, Följ (fylld) / Följer (kontur), som FotMob. */
 #teambar-fol { flex-direction: row !important; width: auto !important; height: 36px !important; min-height: 36px; padding: 0 18px !important; border-radius: 999px !important;
   background: var(--primary) !important; color: var(--on-primary) !important; border: 1px solid var(--primary) !important; }
