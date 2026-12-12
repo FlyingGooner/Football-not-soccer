@@ -18,15 +18,15 @@ De flesta fotbollsappar är fulla av nyheter, reklam, notiser och konton. Den h�
 ## Begrepp
 - **Liga**: en av `CONFIG.leagues` – Premier League (`eng.1`), LaLiga (`esp.1`), Serie A (`ita.1`). Vald liga sparas; första start är Premier League.
 - **Ligavy**: flikarna Matcher och Tabell visar vald liga som helhet.
-- **Favorit**: ett lag (mittknappen), visas som hel lagvy. **Följda lag**: högst 8 inklusive favoriten, visas samlat under Lag. Varje lags liga sparas med laget, så att Real Madrid alltid hämtar LaLiga.
+- **Följda lag**: högst 8, visas samlat under Följer. Inget favoritlag (borttaget 2026-12-12: det räcker att följa; funktionerna överlappade). **Lagsidan**: ett lag man tryckt på, inte en flik. Varje lags liga sparas med laget, så att Real Madrid alltid hämtar LaLiga.
 - **Match**: en match i någon av de konfigurerade turneringarna, med tillstånd `pre` (kommande), `in` (pågår) eller `post` (spelad).
 - **Turneringar** i lagläge: lagets liga, Champions League, Europa League och Conference League (`CONFIG.teamCompetitions`). Matcher hämtas från alla och slås ihop; turneringar där laget saknar matcher syns inte.
 - **Zoner** i tabellen, per liga (`CONFIG.leagues[].zones`): Champions League (1–4), Europa (5–6) och nedflyttning (18–20). Antal lag läses från tabellen.
 - **Form**: V/O/F i lagets 5 senaste ligamatcher.
-- **Flik**: en av fem vyer i menyn nertill. Vald flik sparas (`fns.tab.v1`) och appen öppnas på den; första start är Matcher (Favorit om en favorit redan är vald).
+- **Flik**: en av fyra vyer i menyn nertill. Vald flik sparas (`fns.tab.v1`) och appen öppnas på den; första start är Matcher.
 
 ## Skärmar
-Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens namn och versionsetikett, och under namnet en liten statusrad ("Uppdaterad 14:32", datum bara om inte idag, fel och offline; beslut 2026-11-11, sparar plats), innehållet i en kolumn (max 520 px) och menyn nertill: **⚽ Matcher · 📋 Tabell · [favoritens märke] · ⭐ Följer · ⚙️ Inst.** Bara mobillayout (se `../STIL.md`); på bredare skärm centreras kolumnen. Ingen uppdatera-knapp.
+Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens namn och versionsetikett, och under namnet en liten statusrad ("Uppdaterad 14:32", datum bara om inte idag, fel och offline; beslut 2026-11-11, sparar plats), innehållet i en kolumn (max 520 px) och menyn nertill: **⚽ Matcher · 📋 Tabell · ⭐ Följer · ⚙️ Inst.** (Favorit-knappen i mitten borttagen 2026-12-12) Bara mobillayout (se `../STIL.md`); på bredare skärm centreras kolumnen. Ingen uppdatera-knapp.
 
 ### 1. Matcher (ombyggd 2026-12-01: en dag i taget)
 ```
@@ -59,9 +59,10 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - Raden "Idag i alla ligor" är borttagen (beslut 2026-11-11).
 
 ### 2. Tabell
-- Hela tabellen för vald liga (placering, lag, M, V, O, F, MS, P) med zonfärger och förklaring. På smal skärm döljs V/O/F. Tryck på en rad – eller på ett lagnamn var som helst i appen (matchrader, lagkort, lagväljaren, Inställningar) – → laget visas i Favorit-vyn (samma vy som favoriten, beslut 2026-11-14); där följer man med + och gör till favorit med ☆ i lagraden. I menyn förblir fliken man kom från markerad (tryck på den, på ← i lagraden eller Bakåt → tillbaka dit; ← syns bara då, inte för favoriten). Bakåt gäller hela appen: varje flikbyte är ett steg, appen stängs först i startvyn (beslut 2026-11-14). Mittknappen visar alltid favoriten igen.
+- Hela tabellen för vald liga (placering, lag, M, V, O, F, MS, P) med zonfärger och förklaring. På smal skärm döljs V/O/F. Tryck på en rad – eller på ett lagnamn var som helst i appen (matchrader, lagkort, lagväljaren, Inställningar) – → lagsidan (beslut 2026-11-14); där följer man med **Följ** i lagraden (en knapp: fylld Följ, kantad Följer, 2026-12-12). I menyn förblir fliken man kom från markerad (tryck på den, på ← i lagraden eller Bakåt → tillbaka dit; ← syns bara då, inte för favoriten). Bakåt gäller hela appen: varje flikbyte är ett steg, appen stängs först i startvyn (beslut 2026-11-14). 
 
-### 3. Favorit (mittknappen, beslut 2026-11-13)
+### 3. Lagsidan (tidigare Favorit, mittknappen 2026-11-13; ingen flik sedan 2026-12-12)
+- 2026-12-12: favoritlaget är borttaget. Vyn (`fav` i koden) visar bara ett lag man öppnat (från tabell, matchsida, Följer eller Lag). Texten nedan om favoriten är historik.
 - Mittknappen i menyn är favoritlagets märke (namn under). Utan favorit: tom ☆ "Favorit", vyn visar "Inget favoritlag valt" och knappen **Välj lag** (öppnar lagväljaren).
 - **Hela vyn får plats utan scroll** på en vanlig telefon: kompakta kort, matchrader på en rad. Lagraden har + (följ) och ☆ (favorit) för laget som visas.
 - Favoritlaget: rad med märke, namn och **formen** (5 senaste ligamatcher, V/O/F). Neutral bakgrund (`--surface-container-high`), lagets färg bara som kant till vänster. Ingen placering, ingen tabell.
@@ -84,12 +85,12 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - Inga lag följda: "Inga lag följda" och knappen **Välj lag**.
 
 ### 5. Inställningar
-- Grupper som fälls ut, som i simple-nutrition: **Lag** (följda lag: ★ gör till favorit, ✕ slutar följa, samt **Välj lag**), **Utseende** (Kortordning) och **Allmänt** (Data, Hjälp och manual, Installera appen). Sist en rad med version och "matchdata från ESPN".
+- Grupper som fälls ut, som i simple-nutrition: **Lag** (följda lag: ✕ slutar följa, samt **Välj lag**), **Utseende** (Kortordning) och **Allmänt** (Data, Hjälp och manual, Installera appen). Sist en rad med version och "matchdata från ESPN".
 
 ### Lagväljaren (beslut 2026-11-13)
-- Egen vy (← tillbaka) från [+] under Följer, **Välj lag** och Inställningar → Lag. Listar ligorna i `LEAGUES` (inte cuper), alla ihopfällda. Tryck på en liga → dess lag i bokstavsordning (märke, namn, **☆/★** favorit, **+/✓** följ); flera ligor kan vara öppna.
+- Egen vy (← tillbaka) från [+] under Följer, **Välj lag** och Inställningar → Lag. Listar ligorna i `LEAGUES` (inte cuper), alla ihopfällda. Tryck på en liga → dess lag i bokstavsordning (märke, namn, **+/✓** följ; ☆ favorit borttagen 2026-12-12); flera ligor kan vara öppna.
 - Lagen tas ur ligans tabell (cachad tabell först, annars ett anrop när ligan fälls ut).
-- Högst 8 följda lag, favoriten inräknad; det 9:e ger ett meddelande. Bara en favorit; ny favorit ersätter den gamla, som fortsätter följas. Favorit följs automatiskt; slutar man följa favoriten finns ingen favorit.
+- Högst 8 följda lag; det 9:e ger ett meddelande. (Favorit borttagen 2026-12-12; `teams.favorite` finns kvar i datan men är alltid `null`.) Bara en favorit; ny favorit ersätter den gamla, som fortsätter följas. Favorit följs automatiskt; slutar man följa favoriten finns ingen favorit.
 - Tabellen har ingen följ-dialog längre. Följda lags rader markeras med lagets egen färg (vänsterkant och svag bakgrundston), saknas färg används primärfärgen.
 
 ### Matchdetaljer
@@ -102,7 +103,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
   - **Ligor:** Premier League `eng.1`, LaLiga `esp.1`, Serie A `ita.1`, Bundesliga `ger.1`, Ligue 1 `fra.1`, Eredivisie `ned.1`, Primeira Liga `por.1`, Allsvenskan `swe.1`.
   - **Europacuper:** Champions League `uefa.champions`, Europa League `uefa.europa`, Conference League `uefa.europa.conf` – ligafasens tabell med zonerna Åttondelsfinal (1–8) och Playoff (9–24). Inget slutspelsträd.
   - **Landslag:** VM `fifa.world`, EM `uefa.euro`, Copa América `conmebol.america`, Afrikanska mästerskapen `caf.nations`, Gold Cup `concacaf.gold` (Asiatiska mästerskapen saknar data). Tabellen visas per grupp (gruppens namn som rubrik), utan zoner. Mellan turneringarna visas senaste turneringens data eller tomt läge.
-- **Ligaväljaren** visar de ligor användaren valt, i vald ordning (standard: PL, LaLiga, Serie A, CL; övriga dolda). Fler än fyra → raden kan scrollas i sidled. Väljs under Inställningar → Lag och ligor → **Följda ligor** (2026-12-12, flyttad från Utseende): ↑ ↓ flyttar, + följer, ✓ slutar följa, Återställ. Gruppens tips visar favoriten och antalet ligor ("Arsenal · 4 ligor"). Utseende har bara Kortordning (Favorit-korten, ●/○). Minst en måste visas. Döljs den valda ligan byts till första synliga. Gäller både Matcher och Tabell. Sparas i `fns.layout.v1` under `leagues` (exporteras som övrig kortordning).
+- **Ligaväljaren** visar de ligor användaren valt, i vald ordning (standard: PL, LaLiga, Serie A, CL; övriga dolda). Fler än fyra → raden kan scrollas i sidled. Väljs under Inställningar → Lag och ligor → **Följda ligor** (2026-12-12, flyttad från Utseende): ↑ ↓ flyttar, + följer, ✓ slutar följa, Återställ. Gruppens tips visar antalet lag och ligor ("3 lag · 4 ligor"). Utseende har bara Kortordning (lagsidans kort, ●/○). Minst en måste visas. Döljs den valda ligan byts till första synliga. Gäller både Matcher och Tabell. Sparas i `fns.layout.v1` under `leagues` (exporteras som övrig kortordning).
 - **Svep på Tabell** åt vänster/höger byter till nästa/föregående liga i ligaväljaren. På Matcher byter svep dag (2026-12-01).
 - Lag i en europacups tabell kan följas; laget får då sin inhemska liga om den är en av ligorna ovan, annars visas bara cupens data. **Landslag** kan följas från turneringens tabell; laget får turneringen som liga och bara den turneringens matcher hämtas (inga europacuper).
 - Reserven "varje lags schema" används bara för ligor, aldrig för cuper och landslagsturneringar (för många anrop).
@@ -118,7 +119,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 
 ### Kortet Data
 - Enligt `../STANDARD.md` punkt 5 (undantag U5), mönstret från budget-buddy (`packData`/`unpackData`/`exportText`/`importText` i `store.js`, `backup.js`). Lösenordsgenerator och Kopiera som simple-nutrition (2026-11-13): **Skapa slumpmässigt lösenord**, färgkodad förhandsvisning, **Kopiera** bara för genererat lösenord (U5), dolt användarnamn ”Football not soccer backup”.
-- Exporteras: följda lag och favorit, vald liga (utan matchdata) och kortordning. Vald flik exporteras inte. Matchcachen exporteras aldrig – den hämtas om.
+- Exporteras: följda lag, vald liga (utan matchdata) och kortordning. Vald flik exporteras inte. Matchcachen exporteras aldrig – den hämtas om.
 - Import validerar varje fält som vid läsning från `localStorage`; okänt `leagueId` eller lag-id som inte är `^\d{1,10}$` förkastas.
 - **Radera all data** sist i kortet: tar bort alla `fns.*`-nycklar.
 
@@ -232,7 +233,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 
   - Vald flik, segmenterad knapp och menyns aktiva ikon: `--primary-container` med `--on-primary-container`. Versionsetiketten likadant.
   - `theme-color` = `--surface-container` (ljust `#ecefe5`, mörkt `#1a2521`); manifest `theme_color #1a2521`, `background_color #0c1210` (se PWA-krav).
-  - **Lagtema (beslut 2026-11-13):** favoritlagets färg från ESPN (strikt `#rrggbb`) ersätter `--primary-container`/`--on-primary-container` (vald flik, chips, menyn, lagraden, versionsetiketten). `teamTheme()` i store.js: ljust = lagets färg (för ljusa färger mörkad till luminans ≤ 0,7), mörkt = samma kulör mörkad till luminans ≤ 0,06; text vit/svart resp. ljus ton, alltid kontrast ≥ 4.5:1. Andra klubbfärgen (ESPN `alternateColor`, sparas som `color2` i lagcachen, strikt `#rrggbb`) visas som 3 px linje nertill på lagraden när den skiljer sig tydligt från lagfärgen (RGB-avstånd ≥ 100 ljust, ≥ 60 mörkt). Inget favoritlag → grönt. Hörnen behålls (nästan fyrkantiga).
+  - **Lagtema (beslut 2026-11-13):** favoritlagets färg från ESPN (strikt `#rrggbb`) ersätter `--primary-container`/`--on-primary-container` (vald flik, chips, menyn, lagraden, versionsetiketten). `teamTheme()` i store.js: ljust = lagets färg (för ljusa färger mörkad till luminans ≤ 0,7), mörkt = samma kulör mörkad till luminans ≤ 0,06; text vit/svart resp. ljus ton, alltid kontrast ≥ 4.5:1. Andra klubbfärgen (ESPN `alternateColor`, sparas som `color2` i lagcachen, strikt `#rrggbb`) visas som 3 px linje nertill på lagraden när den skiljer sig tydligt från lagfärgen (RGB-avstånd ≥ 100 ljust, ≥ 60 mörkt). Inget favoritlag → grönt (sedan 2026-12-12 alltid grönt). Hörnen behålls (nästan fyrkantiga).
   - Ikonerna (`icons/`) görs om i den nya gröna färgen.
   - Kontrast minst 4.5:1 för text i båda temana (kontrolleras med skärmbild ljust och mörkt).
   - Vid bygget uppdateras nyckelfärgen också i `../CLAUDE.md` och projektets `CLAUDE.md`.
@@ -267,6 +268,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 
 ## Ändrat 2026-12-11
 - **⭐ Följer överst i Matcher** visar nästa match för alla följda lag, inte bara favoritens: i tidsordning under en rubrik per dag (Idag, I morgon, datum), laget man följer med ★ och fet stil. En match mellan två följda lag visas en gång.
+- **2026-12-12: Följer i Matcher är kompakt** (tog för mycket plats): ingen stor kortvy, ingen ⭐ eller ★ – rubriken Följer och vanliga matchrader som under ligorna, laget man följer i fet stil.
 
 ## Ändrat 2026-12-11: matchlistan Design v3
 Matchraderna är lugna rader i en sammanhängande lista per liga (tunna avdelare) i stället för gröna/röda fält: vinnaren i fetstil, förloraren dämpad, resultatet i en kompakt ruta, pågående match med röd pulserande punkt och minut.

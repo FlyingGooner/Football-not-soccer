@@ -29,7 +29,7 @@ I18N.add({
   'Ny kod skapad. Spara en ny backup nu.': 'New code created. Save a new backup now.',
   'Din egen kod är sparad. Spara en ny backup nu.': 'Your own code is saved. Save a new backup now.',
   'Spara backup': 'Save backup',
-  'Fler val': 'More options', 'Backupen innehåller dina inställningar (lag, favorit, liga), inte matchdata. Läs in den på en annan enhet för att flytta dem.': 'The backup contains your settings (teams, favourite, league), not match data. Load it on another device to move them.', 'Backupen låses med koden. Spara den i din lösenordshanterare.': 'The backup is locked with the code. Save it in your password manager.',
+  'Fler val': 'More options', 'Backupen innehåller dina inställningar (lag, liga), inte matchdata. Läs in den på en annan enhet för att flytta dem.': 'The backup contains your settings (teams, league), not match data. Load it on another device to move them.', 'Backupen låses med koden. Spara den i din lösenordshanterare.': 'The backup is locked with the code. Save it in your password manager.',
   'Välj egen kod': 'Choose your own code',
   'Koden låser dina backup-filer och sparas på den här enheten.': 'The code locks your backup files and is stored on this device.',
   'Spara kod': 'Save code',
@@ -50,11 +50,11 @@ I18N.add({
   'Visa fler': 'Show more', 'Visa färre': 'Show fewer', 'Välj lag': 'Choose teams', 'Nästa match': 'Next match', 'Senaste match': 'Latest match', 'Inga lag följda.': 'No teams followed.',
   'Pågår nu': 'Live now', 'Lag': 'Teams', 'Följda lag': 'Followed teams', 'Följda ligor': 'Followed leagues', 'Lag och ligor': 'Teams and leagues', 'Kortordning': 'Card order',
   'Ligorna du följer syns under Matcher och i Tabell, i den här ordningen. + följer, ✓ slutar följa, ↑ ↓ flyttar.': 'The leagues you follow are shown under Matches and in Table, in this order. + follows, ✓ stops following, ↑ ↓ moves.',
-  'Högst åtta lag. ★ gör laget till favorit, ✕ slutar följa laget och tar bort dess sparade data.': 'At most eight teams. ★ makes the team your favourite, ✕ stops following the team and removes its saved data.',
+  'Högst åtta lag. ✕ slutar följa laget och tar bort dess sparade data.': 'At most eight teams. ✕ stops following the team and removes its saved data.',
   'Utseende': 'Appearance', 'Ligor, kortordning': 'Leagues, card order', 'Ligor och kortordning': 'Leagues and card order', 'Ligor': 'Leagues',
   'Språk, data, hjälp': 'Language, data, help', 'Importera (ersätter inställningarna)': 'Import (replaces the settings)',
-  'Följda lag, favorit och all sparad matchdata tas bort från den här enheten. Det går inte att ångra.': 'Followed teams, favourite and all saved match data are removed from this device. This cannot be undone.',
-  'Ersätta inställningarna?': 'Replace the settings?', 'Följda lag, favorit och liga ersätts. Du kan ångra direkt efteråt.': 'Followed teams, favourite and league are replaced. You can undo right afterwards.',
+  'Följda lag och all sparad matchdata tas bort från den här enheten. Det går inte att ångra.': 'Followed teams and all saved match data are removed from this device. This cannot be undone.',
+  'Ersätta inställningarna?': 'Replace the settings?', 'Följda lag och liga ersätts. Du kan ångra direkt efteråt.': 'Followed teams and league are replaced. You can undo right afterwards.',
   'Liga': 'League', 'Tillbaka': 'Back', 'Följ': 'Follow', 'Gör till favorit': 'Make favourite', 'Ta bort som favorit': 'Remove as favourite', 'Sluta följa': 'Stop following',
   'Förlust': 'Loss', 'Vinst': 'Win', 'Oavgjort': 'Draw', 'V': 'W', 'O': 'D', 'F': 'L', 'M': 'P', 'P': 'Pts', 'MS': 'GD', '#': '#',
   'Hämtar ny data…': 'Fetching new data…', 'Hämtar…': 'Fetching…', 'Laddar…': 'Loading…', 'Kunde inte hämta data': 'Could not fetch data', 'Offline – visar sparad data': 'Offline – showing saved data',
@@ -83,6 +83,7 @@ I18N.add({
   [/^(.+) återställd$/, (g, tr) => `${tr(g[1])} reset`],
   [/^Återställ (.+)$/, (g, tr) => `Reset ${tr(g[1])}`],
   // 2026-11-23: även med exportdatum och överhoppade lag
+  [/^Liga: (.+?)\. (\d+) följda lag(?:\. Exporterad ([\d-]+))?\.?(?: (\d+) ogiltiga hoppas över\.)?$/, (g, tr) => `League: ${tr(g[1])}. ${g[2]} followed teams` + (g[3] ? `. Exported ${g[3]}.` : '.') + (g[4] ? ` ${g[4]} invalid skipped.` : '')],
   [/^Liga: (.+?)\. Favorit: (.+?)\. (\d+) följda lag(?:\. Exporterad ([\d-]+))?\.?(?: (\d+) ogiltiga hoppas över\.)?$/, (g, tr) => `League: ${tr(g[1])}. Favourite: ${g[2] === 'ingen' ? 'none' : g[2]}. ${g[3]} followed teams`
     + (g[4] ? `. Exported ${g[4]}.` : '.') + (g[5] ? ` ${g[5]} invalid skipped.` : '')],
   [/^(Gör till favorit|Ta bort som favorit): (.+)$/, (g) => `${g[1] === 'Gör till favorit' ? 'Make favourite' : 'Remove as favourite'}: ${g[2]}`],
@@ -107,7 +108,7 @@ I18N.add({
 I18N.add({ '(den här)': '(this one)' });
 I18N.add({
   '📊 Statistik och laguppställning': '📊 Stats and line-ups', 'Dölj statistik': 'Hide stats', 'Ingen statistik tillgänglig.': 'No stats available.',
-  'Händelser': 'Events', 'Kommentarer': 'Commentary', 'Enkel': 'Short', 'Hel': 'Full', 'Senaste 5': 'Last 5', 'Tabelläge': 'Table view', 'Live': 'Live', '+/−': '+/−', 'Inga kommentarer än.': 'No commentary yet.', 'Matchsida ›': 'Match page ›', 'Matchsida': 'Match page', 'Matchen har inte börjat.': 'The match has not started.', 'Laguppställningar och statistik visas när matchen har börjat.': 'Line-ups and stats appear once the match has started.', 'Ingen laguppställning tillgänglig.': 'No line-up available.', 'Statistik': 'Stats', 'Dölj': 'Hide', 'Startelvor': 'Starting XIs', 'Bollinnehav %': 'Possession %', 'Skott': 'Shots', 'Skott på mål': 'Shots on target', 'Hörnor': 'Corners',
+  'Händelser': 'Events', 'Kommentarer': 'Commentary', 'Lagsidan': 'Team page', 'Enkel': 'Short', 'Hel': 'Full', 'Senaste 5': 'Last 5', 'Tabelläge': 'Table view', 'Live': 'Live', '+/−': '+/−', 'Inga kommentarer än.': 'No commentary yet.', 'Matchsida ›': 'Match page ›', 'Matchsida': 'Match page', 'Matchen har inte börjat.': 'The match has not started.', 'Laguppställningar och statistik visas när matchen har börjat.': 'Line-ups and stats appear once the match has started.', 'Ingen laguppställning tillgänglig.': 'No line-up available.', 'Statistik': 'Stats', 'Dölj': 'Hide', 'Startelvor': 'Starting XIs', 'Bollinnehav %': 'Possession %', 'Skott': 'Shots', 'Skott på mål': 'Shots on target', 'Hörnor': 'Corners',
   'Regelbrott': 'Fouls', 'Offside': 'Offside', 'Gula kort': 'Yellow cards', 'Röda kort': 'Red cards', 'Räddningar': 'Saves',
 });
 I18N.add({ 'Nästa:': 'Next:', 'Nu:': 'Now:', '(Hemma) ·': '(Home) ·', '(Borta) ·': '(Away) ·' });

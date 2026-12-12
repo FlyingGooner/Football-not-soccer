@@ -43,15 +43,11 @@
     </section>
   </section>
 
-  <!-- Favorit: favoritlaget (mittknappen) -->
+  <!-- Lagsidan: ett lag man tryckt på (inte en flik; inget favoritlag sedan 2026-12-12) -->
   <section class="view" id="view-fav" hidden>
     <div id="teambar" hidden>
       <button type="button" class="icon-btn sm" id="teambar-back" aria-label="Tillbaka" hidden>←</button><span id="teambar-logo"></span><span class="tb-mid"><span class="n" id="teambar-name"></span><span class="tform" id="team-form"></span></span>
-      <button type="button" class="icon-btn sm" id="teambar-fol" aria-pressed="false" aria-label="Följ"></button><button type="button" class="icon-btn sm" id="teambar-fav" aria-pressed="false" aria-label="Gör till favorit"></button>
-    </div>
-    <div class="card empty" id="team-empty" hidden>
-      <p>Inget favoritlag valt.</p>
-      <button type="button" class="btn filled" data-open-pick>Välj lag</button>
+      <button type="button" class="icon-btn sm" id="teambar-fol" aria-pressed="false" aria-label="Följ"></button>
     </div>
     <div class="arr" id="arr-fav">
       <section class="card" data-card="next">
@@ -101,7 +97,7 @@
         <summary class="sec-sum"><span class="set-title">Följda lag</span><span class="set-hint" id="hint-follow"></span></summary>
         <div class="set-body">
           <ul class="rows" id="follow-list"></ul>
-          <p class="muted small">Högst åtta lag. ★ gör laget till favorit, ✕ slutar följa laget och tar bort dess sparade data.</p>
+          <p class="muted small">Högst åtta lag. ✕ slutar följa laget och tar bort dess sparade data.</p>
           <div class="actions"><button type="button" class="btn tonal" data-open-pick>Välj lag</button></div>
         </div>
       </details>
@@ -144,7 +140,7 @@
               <div class="actions"><span class="spacer"></span><button type="button" class="btn tonal" id="import-btn">Importera</button></div>
             </details>
             <div class="actions"><button type="button" class="btn text" id="pwd-own">Välj egen kod</button></div>
-            <p class="muted small">Backupen innehåller dina inställningar (lag, favorit, liga), inte matchdata. Läs in den på en annan enhet för att flytta dem.</p>
+            <p class="muted small">Backupen innehåller dina inställningar (lag, liga), inte matchdata. Läs in den på en annan enhet för att flytta dem.</p>
             <div class="actions"><button type="button" class="btn text danger" id="reset">Radera all data</button></div>
           </details>
         </div>
@@ -163,23 +159,23 @@
             <p>Öppen kod. All kod ligger öppet på GitHub och kan granskas av vem som helst.</p>
             <p>Ärligt: inget är 100 % säkert. Det som återstår är din egen telefon – lås den med kod och håll den uppdaterad – ett svagt backup-lösenord, och att appens kod på GitHub Pages inte ändras av någon obehörig. Men för den här sortens uppgifter finns inget säkrare praktiskt sätt än att de aldrig lämnar telefonen.</p></details>
           <details><summary>Följa ett lag</summary>
-            <p>Välj lag (under Följer, Favorit eller Inställningar → Lag) visar ligorna. Tryck på en liga, sedan + för att följa ett lag och ☆ för att göra det till favorit. Trycker du på ett lag i tabellen visas laget som under Favorit – där följer du det med + och gör det till favorit med ☆. Högst åtta lag kan följas.</p>
-            <p>Favorit (mitten i menyn) visar favoritlagets nästa och senaste match i alla turneringar och formen i de fem senaste ligamatcherna. Visa fler fäller ut fler matcher. Appen öppnas alltid på Matcher.</p></details>
+            <p>Välj lag (under Följer eller Inställningar → Lag) visar ligorna. Tryck på en liga, sedan + för att följa ett lag. Trycker du på ett lag i tabellen eller på matchsidan öppnas lagsidan – där följer du det med Följ. Högst åtta lag kan följas.</p>
+            <p>Lagsidan visar lagets nästa och senaste match i alla turneringar och formen i de fem senaste ligamatcherna. Visa fler fäller ut fler matcher. Appen öppnas alltid på Matcher.</p></details>
           <details><summary>Följer</summary>
-            <p>Följer visar alla följda lag: överst märkena (tryck för att bara visa ett lag), pågående matcher och ett kort per lag med kommande och senast spelade match. Tryck på ett lagnamn var som helst i appen (tabell, matcher, lagkort) för att se laget som under Favorit. ← i lagraden (eller Bakåt) tar dig tillbaka dit du var. Bakåt går genom flikarna du besökt; appen stängs först där du började. Tryck på Kommande eller Spelad för fler matcher. Under Inställningar → Lag gör ★ ett lag till favorit och ✕ slutar följa det. Ångra finns direkt efteråt. Går ingen data att hämta finns knappen Försök igen.</p></details>
+            <p>Följer visar alla följda lag: överst märkena (tryck för att bara visa ett lag), pågående matcher och ett kort per lag med kommande och senast spelade match. Tryck på ett lagnamn var som helst i appen (tabell, matcher, lagkort) för att öppna lagsidan. ← i lagraden (eller Bakåt) tar dig tillbaka dit du var. Bakåt går genom flikarna du besökt; appen stängs först där du började. Tryck på Kommande eller Spelad för fler matcher. Under Inställningar → Lag slutar ✕ följa ett lag. Ångra finns direkt efteråt. Går ingen data att hämta finns knappen Försök igen.</p></details>
           <details><summary>Flytta kort</summary>
-            <p>Under Inställningar → Lag och ligor → Följda ligor väljer du vilka ligor och turneringar du följer: + följer, ✓ slutar följa, ↑ ↓ ändrar ordningen. Ligorna du följer syns under Matcher och i Tabell. Under Inställningar → Utseende → Kortordning ändrar du ordningen på korten under Favorit (● visar, ○ döljer). Återställ ger standard.</p>
+            <p>Under Inställningar → Lag och ligor → Följda ligor väljer du vilka ligor och turneringar du följer: + följer, ✓ slutar följa, ↑ ↓ ändrar ordningen. Ligorna du följer syns under Matcher och i Tabell. Under Inställningar → Utseende → Kortordning ändrar du ordningen på korten på lagsidan (● visar, ○ döljer). Återställ ger standard.</p>
             <p>Det finns Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, VM, EM, Copa América, Afrikanska mästerskapen och Gold Cup. Matcher visar en dag i taget med matcherna under varje liga du valt; svep i sidled (eller tryck ‹ ›) för att byta dag. Svep i sidled på Tabell, eller tryck på prickarna under ligans namn, för att byta liga.</p></details>
           <details><summary>Matcher och live</summary>
             <p>Tryck på en spelad match för att se målskyttarna, på en pågående även gula och röda kort. Under pågående match uppdateras ställningen var 20:e sekund medan appen är öppen. Övrig data hämtas bara igen när en match har börjat.</p>
             <p>Under målen hämtar 📊 Statistik och laguppställning bollinnehav, skott, hörnor, kort och startelvorna (när ESPN har dem).</p>
-            <p>Överst i Matcher, under ⭐ Följer, står den närmaste matchen med något av dina lag som ett stort kort: lagmärken, avsparkstid och nedräkning (eller ställning och minut under matchen) och båda lagens form. Tryck på kortet för matchsidan. Dina andra lags nästa matcher står under, i tidsordning under en rubrik per dag (Idag, I morgon, datum). Lagen du följer har ★. Prickarna efter lagnamnet i tabellen är formen i de fem senaste matcherna (grön vinst, grå oavgjort, röd förlust, äldst till vänster). Görs ett mål medan du tittar lyser matchen kort. En match mellan två av dina lag visas en gång.</p>
+            <p>Överst i Matcher, under Följer, står dina lags nästa matcher som vanliga rader, i tidsordning under en rubrik per dag (Idag, I morgon, datum). Lagen du följer står i fet stil. Tryck på en rad för matchsidan. Prickarna efter lagnamnet i tabellen är formen i de fem senaste matcherna (grön vinst, grå oavgjort, röd förlust, äldst till vänster). Görs ett mål medan du tittar lyser matchen kort. En match mellan två av dina lag visas en gång.</p>
             <p>Klubbmärkena sparas i telefonen så att de syns även utan nät.</p></details>
           <details><summary>Språk</summary>
             <p>Appen är på svenska från början. Byt språk under Inställningar → Allmänt → Språk. Lag- och liganamn kommer från ESPN och är desamma på båda språken.</p></details>
           <details><summary>Offline och data</summary>
             <p>Senast hämtad data sparas och visas utan nät, med tid för senaste uppdatering. Matchdata hämtas från ESPN direkt från din enhet. ESPN ser din IP-adress och vilka ligor och lag som hämtas, men inget konto och inga cookies.</p>
-            <p>Under Inställningar → Data sparar du en krypterad backup-fil med följda lag, favorit och liga. Matchdata ingår inte, den hämtas igen.</p>
+            <p>Under Inställningar → Data sparar du en krypterad backup-fil med följda lag och liga. Matchdata ingår inte, den hämtas igen.</p>
             <p>Backup-filen låses alltid med din kod: 16 slumpade tecken som appen skapar åt dig första gången den startas och sparar på enheten. Vill du hellre använda en egen kod (t.ex. samma i alla dina appar) trycker du Välj egen kod – den måste ha minst 16 tecken med stor och liten bokstav, siffra och specialtecken, samma krav som den skapade. Backup sparas med ett tryck. Under Inställningar → Data finns Din kod: Visa, Kopiera och Ny kod. Spara koden i din lösenordshanterare – på en ny telefon (eller efter Radera all data) behöver du den för att öppna en backup. Läser du in en backup med en annan kod används den koden sedan för nya backuper. Ny kod gör att gamla backup-filer bara öppnas med den gamla koden (Ångra finns). Appen samlar ingen data – koden är bara en nyckel som skyddar dina backuper.</p></details>
           <details><summary>Installera som app</summary>
             <img class="shot" src="docs/manual/install-android.png" alt="Android: Chrome-menyn ⋮ → Installera app" width="390" loading="lazy">
@@ -203,23 +199,23 @@
             <p>Open code. All the code is public on GitHub and can be reviewed by anyone.</p>
             <p>Honestly: nothing is 100 % safe. What remains is your own phone – lock it with a code and keep it updated – a weak backup password, and that the app&#x27;s code on GitHub Pages is not changed by someone unauthorised. But for this kind of data there is no safer practical way than never letting it leave the phone.</p></details>
           <details><summary>Follow a team</summary>
-            <p>Choose teams (under Following, Favourite or Settings → Teams) shows the leagues. Tap a league, then + to follow a team and ☆ to make it your favourite. If you tap a team in the table it is shown as under Favourite – there you follow it with + and make it your favourite with ☆. At most eight teams can be followed.</p>
-            <p>Favourite (in the middle of the menu) shows the favourite team&#x27;s next and latest match in all competitions and the form in the last five league matches. Show more opens more matches. The app always opens on Matches.</p></details>
+            <p>Choose teams (under Following or Settings → Teams) shows the leagues. Tap a league, then + to follow a team. If you tap a team in the table or on the match page, the team page opens – there you follow it with Follow. At most eight teams can be followed.</p>
+            <p>The team page shows the team&#x27;s next and latest match in all competitions and the form in the last five league matches. Show more opens more matches. The app always opens on Matches.</p></details>
           <details><summary>Following</summary>
-            <p>Following shows all followed teams: at the top the badges (tap to show only one team), live matches and a card per team with the upcoming and latest played match. Tap a team name anywhere in the app (table, matches, team card) to see the team as under Favourite. ← in the team row (or Back) takes you back where you were. Back goes through the tabs you have visited; the app closes only where you started. Tap Upcoming or Played for more matches. Under Settings → Teams ★ makes a team your favourite and ✕ stops following it. Undo is available right after. If no data can be fetched, there is a Try again button.</p></details>
+            <p>Following shows all followed teams: at the top the badges (tap to show only one team), live matches and a card per team with the upcoming and latest played match. Tap a team name anywhere in the app (table, matches, team card) to open the team page. ← in the team row (or Back) takes you back where you were. Back goes through the tabs you have visited; the app closes only where you started. Tap Upcoming or Played for more matches. Under Settings → Teams ✕ stops following a team. Undo is available right after. If no data can be fetched, there is a Try again button.</p></details>
           <details><summary>Move cards</summary>
-            <p>Under Settings → Teams and leagues → Followed leagues you choose which leagues and competitions you follow: + follows, ✓ stops following, ↑ ↓ changes the order. The leagues you follow show under Matches and in Table. Under Settings → Appearance → Card order you change the order of the cards under Favourite (● shows, ○ hides). Reset restores the default.</p>
+            <p>Under Settings → Teams and leagues → Followed leagues you choose which leagues and competitions you follow: + follows, ✓ stops following, ↑ ↓ changes the order. The leagues you follow show under Matches and in Table. Under Settings → Appearance → Card order you change the order of the cards on the team page (● shows, ○ hides). Reset restores the default.</p>
             <p>There are Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, World Cup, Euros, Copa América, Africa Cup of Nations and Gold Cup. Matches shows one day at a time with the matches under each league you chose; swipe sideways (or tap ‹ ›) to change day. Swipe sideways on Table, or tap the dots under the league name, to change league.</p></details>
           <details><summary>Matches and live</summary>
             <p>Tap a played match to see the scorers, and a live one to also see yellow and red cards. During a live match the score updates every 20 seconds while the app is open. Other data is only fetched again when a match has started.</p>
             <p>Below the goals, 📊 Stats and line-ups fetches possession, shots, corners, cards and the starting XIs (when ESPN has them).</p>
-            <p>At the top of Matches, under ⭐ Following, the soonest match involving one of your teams is shown as a large card: crests, kick-off time and countdown (or score and minute during the match) and both teams' form. Tap the card for the match page. Your other teams' next matches are listed below, in time order under a heading per day (Today, Tomorrow, date). The teams you follow have ★. The dots after the team name in the table are the form in the last five matches (green win, grey draw, red loss, oldest on the left). If a goal is scored while you watch, the match lights up briefly. A match between two of your teams is shown once.</p>
+            <p>At the top of Matches, under Following, your teams' next matches are shown as plain rows, in time order under a heading per day (Today, Tomorrow, date). The teams you follow are in bold. Tap a row for the match page. The dots after the team name in the table are the form in the last five matches (green win, grey draw, red loss, oldest on the left). If a goal is scored while you watch, the match lights up briefly. A match between two of your teams is shown once.</p>
             <p>Club badges are saved on the phone so they show without a connection too.</p></details>
           <details><summary>Language</summary>
             <p>The app starts in Swedish. Change the language under Settings → General → Language. Team and league names come from ESPN and are the same in both languages.</p></details>
           <details><summary>Offline and data</summary>
             <p>The latest fetched data is saved and shown offline, with the time of the latest update. Match data is fetched from ESPN directly from your device. ESPN sees your IP address and which leagues and teams are fetched, but no account and no cookies.</p>
-            <p>Under Settings → Data you save an encrypted backup file with followed teams, favourite and league. Match data is not included, it is fetched again.</p>
+            <p>Under Settings → Data you save an encrypted backup file with followed teams and league. Match data is not included, it is fetched again.</p>
             <p>The backup file is always locked with your code: 16 random characters the app creates for you the first time it starts and stores on the device. If you would rather use your own code (e.g. the same in all your apps), tap Choose your own code – it needs at least 16 characters with upper and lower case, a digit and a special character, the same requirements as the created one. A backup takes one tap. Under Settings → Data you find Your code: Show, Copy and New code. Save the code in your password manager – on a new phone (or after Delete all data) you need it to open a backup. If you restore a backup with a different code, that code is used for new backups from then on. New code means old backup files open only with the old code (Undo is available). The app collects no data – the code is just a key that protects your backups.</p></details>
           <details><summary>Install as an app</summary>
             <img class="shot" src="docs/manual/install-android-en.png" alt="Android: Chrome menu ⋮ → Install app" width="390" loading="lazy">
@@ -242,7 +238,6 @@
 <nav class="tabbar" id="tabbar" aria-label="Vyer">
   <a class="tab" href="#matches" data-view="matches"><span aria-hidden="true">⚽</span>Matcher</a>
   <a class="tab" href="#table" data-view="table"><span aria-hidden="true">📋</span>Tabell</a>
-  <a class="tab" href="#fav" data-view="fav"><span class="fav-ic" id="tab-fav-icon" aria-hidden="true">☆</span><span class="fav-n" id="tab-fav-name">Favorit</span></a>
   <a class="tab" href="#team" data-view="team"><span aria-hidden="true">⭐</span>Följer</a>
   <a class="tab" href="#settings" data-view="settings"><span aria-hidden="true">⚙️</span>Inst.</a>
 </nav>
@@ -250,7 +245,7 @@
 <dialog id="confirm-dialog" aria-labelledby="cd-title">
   <form method="dialog">
     <h2 id="cd-title">Radera all data?</h2>
-    <p class="muted">Följda lag, favorit och all sparad matchdata tas bort från den här enheten. Det går inte att ångra.</p>
+    <p class="muted">Följda lag och all sparad matchdata tas bort från den här enheten. Det går inte att ångra.</p>
     <div class="actions">
       <button type="submit" class="btn text" value="cancel">Avbryt</button>
       <button type="submit" class="btn filled danger-fill" value="ok" id="cd-ok">Radera</button>
@@ -294,7 +289,7 @@
   <form method="dialog">
     <h2 id="imp-title">Ersätta inställningarna?</h2>
     <p id="imp-sum"></p>
-    <p class="muted">Följda lag, favorit och liga ersätts. Du kan ångra direkt efteråt.</p>
+    <p class="muted">Följda lag och liga ersätts. Du kan ångra direkt efteråt.</p>
     <div class="actions">
       <button type="submit" class="btn text" value="cancel">Avbryt</button>
       <button type="submit" class="btn filled" value="ok" id="imp-ok">Ersätt</button>

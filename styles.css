@@ -750,12 +750,10 @@ td.team .tname { width: 100%; }
 .mp-com li.k-red, .mp-com li.k-red2 { background: var(--error-container); color: var(--on-error-container); }
 .dfav .dfav-d { margin: 10px 4px 4px; font-size: .8rem; }   /* 2026-12-11: datum ovanför varje följd match */
 .lm .t.fol .tlink { font-weight: 700; }   /* 2026-12-11: laget man följer i kortet Följer */
-.lm .t .fol-star { margin: 0; flex: none; overflow: visible; }
 /* Tomma lägen (2026-12-11, design v2): centrerade med en stor symbol, rubrik och knapp – som en inbjudan, inte ett fel. */
 #team-empty, #lag-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 36px 24px 28px; }
 #team-empty[hidden], #lag-empty[hidden] { display: none; }
 #team-empty::before, #lag-empty::before { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 24px; font-size: 2.25rem; background: var(--secondary-container); }
-#team-empty::before { content: '⭐'; }
 #lag-empty::before { content: '⚽'; }
 #team-empty p, #lag-empty p { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
 #team-empty .btn, #lag-empty .btn { min-width: 160px; }
@@ -773,24 +771,10 @@ td.team .tname { width: 100%; }
 #match-list .lm .t img, #match-list .lm .t .ph { width: 22px; height: 22px; }
 #match-list .lm.mc.tap:active { background: color-mix(in srgb, currentColor 6%, transparent) !important; }
 /* 2026-12-11: Mina lag först – stort kort för närmaste matchen med följda lag. */
-.spot { margin: 4px 0 10px; padding: 12px 12px 14px; border-radius: 20px; cursor: pointer; background: color-mix(in srgb, var(--primary) 10%, var(--surface-container-high)); }
-.spot:active { scale: .985; }
-.sp-top { display: flex; justify-content: space-between; font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--on-surface-variant); }
-.sp-main { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; margin-top: 8px; }
-.sp-side { display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
-.sp-side img, .sp-side .ph { width: 44px; height: 44px; object-fit: contain; }
-.sp-name { font-size: .875rem; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-side.fol .sp-name { font-weight: 700; }   /* 2026-12-12: bara laget man följer är fet; vinst/förlust markeras inte */
-.sp-mid { display: grid; justify-items: center; gap: 2px; min-width: 88px; }
-.sp-time, .sp-score { font-size: 1.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.sp-cd { font-size: .75rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
-.sp-live { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 700; color: var(--error); }
-.spot.is-live .sp-score { color: var(--error); }
 /* Formkurva: fem små prickar, äldst till vänster. */
 .mform { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; flex: none; }
 .mform .mf { width: 6px; height: 6px; border-radius: 50%; }
 .mf.W { background: var(--win); } .mf.D { background: var(--draw); } .mf.L { background: var(--loss); }
-.sp-side .mform { margin: 0; } .sp-side .mform .mf { width: 7px; height: 7px; }
 /* Matchkortet växer fram ur raden vid tryck. */
 /* Mål: raden lyser kort i nyckelfärgen och ställningen tickar. */
 .goal { animation: fns-goal 1.8s ease-out; }
@@ -912,6 +896,12 @@ html body::before { content: none; background: none; animation: none; }
 #match-list > .dleague > .dl-h .dl-n { flex: 1; }
 #match-list > .dleague > .dl-h .chv { transform: rotate(-45deg); margin-right: 8px; }
 #table-card .league-dots { justify-content: flex-start; margin: -6px 10px 10px; }
+/* Lagraden (2026-12-12): bara en knapp, Följ (fylld) / Följer (kontur), som FotMob. */
+#teambar-fol { flex-direction: row !important; width: auto !important; height: 36px !important; min-height: 36px; padding: 0 18px !important; border-radius: 999px !important;
+  background: var(--primary) !important; color: var(--on-primary) !important; border: 1px solid var(--primary) !important; }
+#teambar-fol .lb { font-size: .875rem !important; font-weight: 600; color: inherit !important; }
+#teambar-fol[aria-pressed="true"] { background: transparent !important; color: var(--on-surface) !important; border-color: var(--outline) !important; }
+#teambar-fol[aria-pressed="true"] .lb { color: var(--on-surface) !important; }
 /* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #4c8c2b (2026-12-12).
    Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
   :root {

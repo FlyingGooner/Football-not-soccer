@@ -7,10 +7,6 @@ function render() {
     t.classList.toggle('on', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   }
-  // Middle button: the favourite's badge and name, else an empty ☆ "Favorit".
-  const fav = favTeam();
-  fill($('tab-fav-icon'), fav ? logo(fav.logo) : '☆');
-  $('tab-fav-name').textContent = fav ? fav.name : 'Favorit';
   arrange(); renderPickers(); renderLeagueMatches(); renderTable(); renderTeam(); renderFollowed(); renderTeamPicker(); renderSettings(); renderLayout(); renderPwd();
   if (mp) renderMatch();
 }
@@ -20,6 +16,7 @@ function render() {
 function go(v, fetch = true, push = true) {
   const prev = view;
   view = v === 'pick' ? 'pick' : loadTab(v) || 'matches';
+  if (view === 'fav' && !peek) view = 'team';   // lagsidan visar bara ett lag man öppnat; annars Följer (inget favoritlag sedan 2026-12-12)
   if (view !== 'fav' && peek) { peek = null; syncFav(); }
   // Leaving Inställningar folds its sections again (as in Stress control and Simple nutrition).
   if (prev === 'settings' && view !== 'settings') for (const d of document.querySelectorAll('#view-settings details[open]')) d.open = false;
@@ -39,7 +36,6 @@ $('tabbar').addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-view]');
   if (!t) return;
   ev.preventDefault();
-  if (t.dataset.view === 'fav' && peek) { peek = null; syncFav(); teamOpen.next = teamOpen.last = false; }   // the middle button always shows the favourite
   if (t.dataset.view === 'matches' && view === 'matches') { dayOff = -1; setDay(0); return; }   // tap on the open tab: back to today, at the top
   go(t.dataset.view);
 });
@@ -102,31 +98,23 @@ function follow(row, lid) {
   resolveLeague(t);
   return t;
 }
-// Unfollowing the favourite leaves no favourite; the team's cache goes too.
+// Unfollow: the team's cache goes too.
 function unfollow(id) {
   // 2026-11-23: Ångra – laget (och favoriten) tillbaka; matchdatan hämtas igen.
-  const was = teams.follow.find((t) => t.id === id), idx = teams.follow.indexOf(was), wasFav = teams.favorite === id;
+  const was = teams.follow.find((t) => t.id === id), idx = teams.follow.indexOf(was);
   if (was) snackbar(`Följer inte ${was.name} längre`, 'Ångra', () => {
     if (isFollowed(id) || teams.follow.length >= TEAM_MAX) return;
     teams.follow.splice(Math.min(idx, teams.follow.length), 0, was);
-    if (wasFav) teams.favorite = id;
     saveSettings(); resolveLeague(was); render(); renderStatus();
   });
   teams.follow = teams.follow.filter((t) => t.id !== id);
-  if (teams.favorite === id) teams.favorite = null;
   if (lagFilter === id) lagFilter = null;
   delete cache.teams[id];
   saveSettings(); saveCache(); render(); renderStatus();
 }
 const toggleFollow = (row, lid) => { if (isFollowed(row.id)) unfollow(row.id); else if (follow(row, lid)) render(); };
-// ★: one favourite; a new one replaces the old (which stays followed). ★ on the favourite removes it as favourite.
-function toggleFavorite(row, lid) {
-  if (teams.favorite === row.id) teams.favorite = null;
-  else { const t = follow(row, lid); if (!t) return; teams.favorite = t.id; }
-  saveSettings(); render();
-}
 
-// Tap a team (e.g. a row in Tabell): open it under Favorit, same view as the favourite; follow it there with + or ★.
+// Tap a team (e.g. a row in Tabell): open the team page; follow it there with Följ.
 function openTeam(row, lid) {
   const t = cleanTeam({ ...row, leagueId: lid || row.leagueId });
   if (!t) return;
@@ -145,7 +133,6 @@ function teamName(t, lid, cls = null) {
 // ← in the team bar: same as Bakåt (popstate below takes us to peekFrom).
 $('teambar-back').addEventListener('click', () => { if (peek) backTo(peekFrom); });
 // ★ and +/✓ in the team bar act on the shown team, which stays shown (also after unfollow).
-$('teambar-fav').addEventListener('click', () => { if (!team) return; peek = team; toggleFavorite(team, team.leagueId); });
 $('teambar-fol').addEventListener('click', () => { if (!team) return; peek = team; toggleFollow(team, team.leagueId); syncFav(); render(); });
 
 // ---------- Live ----------
@@ -527,8 +514,7 @@ function startImport(text) {
   if (r.error) return;
   pendingImport = r.data;
   const d = r.data;
-  const fav = d.teams.follow.find((t) => t.id === d.teams.favorite);
-  $('imp-sum').textContent = `Liga: ${leagueById(d.league).name}. Favorit: ${fav ? fav.name : 'ingen'}. ${d.teams.follow.length} följda lag`
+  $('imp-sum').textContent = `Liga: ${leagueById(d.league).name}. ${d.teams.follow.length} följda lag`
     + (r.exported ? `. Exporterad ${r.exported}.` : '.') + (r.skipped ? ` ${r.skipped} ogiltiga hoppas över.` : '');
   $('import-dialog').showModal();
 }
@@ -575,7 +561,7 @@ try {
   // fns.team.v2 / .v1 and fns.recent.v1 are read once (favourite + followed), then removed.
   const s = loadSettings({ teams: store.get(k.teams), team: loadTeam(store.get(k.team), store.get(k.teamV1)), recent: store.get(k.recent),
     league: store.get(k.league), layout: store.get(k.layout) });
-  teams = s.teams; syncFav();
+  teams = s.teams; teams.favorite = null; syncFav();
   if ([k.team, k.teamV1, k.recent].some((x) => store.get(x) != null)) { store.set(k.teams, teams); [k.team, k.teamV1, k.recent].forEach((x) => store.set(x, null)); }
   if (store.get(k.layout) && store.get(k.layout).team) store.set(k.layout, Object.keys(s.layout).length ? s.layout : null);
   league = pickerLeagues(s.layout).includes(s.league) ? s.league : pickerLeagues(s.layout)[0]; layout = s.layout;

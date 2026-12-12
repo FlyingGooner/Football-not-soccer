@@ -166,9 +166,9 @@ function renderLeagueMatches() {
     nav(1));
   const loading = ids.some((id) => !L(id).league);
   // Följda lags nästa match (2026-12-08 bara favoriten; 2026-12-11 alla följda lag): eget kort överst under rubriken Följer.
-  // 2026-12-11: i tidsordning under en datumrubrik per dag; laget man följer står med ★ och fet stil (annars såg det ut som att man följde båda).
+  // 2026-12-11: i tidsordning under en datumrubrik per dag; laget man följer står i fet stil. 2026-12-12: vanliga rader, inget stort kort.
   const fav = (() => {
-    const list = [team, ...teams.follow].filter(Boolean), ids = new Set(list.map((t) => String(t.id))), seen = new Set();
+    const list = teams.follow, ids = new Set(list.map((t) => String(t.id))), seen = new Set();
     const nxs = list.map((t) => ((teamData(t) || {}).matches || []).filter((m) => m.state !== 'post').sort((a, b) => (a.date < b.date ? -1 : 1))[0])
       .filter((m) => m && !seen.has(m.id) && seen.add(m.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
     if (!nxs.length) return null;   // 2026-12-09: alltid överst, även när matchen är samma dag (syns då också under sin liga)
@@ -176,11 +176,12 @@ function renderLeagueMatches() {
     // 2026-12-12: kortet är detsamma på alla dagar – "I morgon" lästes som dagen efter den visade. Datum alltid; Idag/I morgon bara på dagens sida. Pågående: ingen rubrik (kortet och raden säger det själva).
     const dayName = (m) => { const k = fmtDayKey.format(m.date), dt = fmtDate.format(new Date(m.date)); if (m.state === 'in') return ''; if (dayOff !== 0) return dt; return k === today ? `Idag · ${dt}` : k === tomorrow ? `I morgon · ${dt}` : dt; };
     const mark = (out, m) => { const row = [].concat(out)[0]; [[m.home, 0], [m.away, 1]].forEach(([t, i]) => { if (!ids.has(String(t.id))) return; const side = row.querySelectorAll('.t')[i], nm = side && side.querySelector('.tlink'); if (!nm) return;
-      side.classList.add('fol'); side.insertBefore(el('span', { class: 'fstar fol-star', 'aria-label': 'Följer', text: '★' }), nm); }); return out; };
-    let last = dayName(nxs[0]); const kids = [last ? el('p', { class: 'dfav-d muted small', text: last }) : null, spotCard(nxs[0], ids)];   // datum även över det stora kortet   // 2026-12-11: Mina lag först – närmaste matchen som stort kort, resten som rader
+      side.classList.add('fol'); }); return out; };   // 2026-12-12: bara fet stil, ingen stjärna
+    // 2026-12-12 (rent, som ligorna): bara vanliga matchrader – det stora kortet tog för mycket plats.
+    let last = dayName(nxs[0]); const kids = [last ? el('p', { class: 'dfav-d muted small', text: last }) : null, mark(matchRow(nxs[0]), nxs[0])];
     nxs.slice(1).forEach((m) => { const d = dayName(m); if (d && d !== last) { kids.push(el('p', { class: 'dfav-d muted small', text: d })); last = d; } kids.push(mark(matchRow(m), m)); });
     return el('section', { class: 'dleague dfav' },
-      el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' })), kids);
+      el('h3', { class: 'dl-h' }, el('span', { class: 'dl-n', text: 'Följer' })), kids);
   })();
   const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));
@@ -196,25 +197,6 @@ function renderLeagueMatches() {
   if (fav) { fill(box, fav, el('p', { class: 'dempty muted', text: loading ? 'Laddar…' : 'Inga matcher den här dagen.' })); done(loading); return; }
   if (loading) { fill(box, el('p', { class: 'muted fx-loading', text: 'Laddar…' }), el('div', { 'aria-hidden': 'true' }, [0, 1].map(() => [el('div', { class: 'fx-skel h' }), el('div', { class: 'fx-skel' }), el('div', { class: 'fx-skel' })]))); done(true); return; }   // skelett som skimrar
   fill(box, el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' })); done(false);
-}
-
-// Mina lag först (2026-12-11): stort kort med lagmärken, nedräkning eller live-ställning och form för följda lag. Tryck = matchsidan.
-function spotCard(m, ids) {
-  const { hs, as, cls } = sides(m), d = new Date(m.date), live = m.state === 'in';
-  const lg = L(m.leagueId) || {}, all = [...(lg.league || []), ...(((teamData(m.home) || {}).matches) || []), ...(((teamData(m.away) || {}).matches) || [])];
-  const uniq = [...new Map(all.map((x) => [x.id, x])).values()];
-  const side = (t, c) => el('div', { class: 'sp-side' + c + (ids.has(String(t.id)) ? ' fol' : '') }, logo(t.logo),
-    el('span', { class: 'sp-name' }, ids.has(String(t.id)) ? el('span', { class: 'fstar', 'aria-hidden': 'true', text: '★ ' }) : null, teamName(t, m.leagueId)), miniForm(formOf(t.id, uniq)));
-  const mid = m.state === 'pre'
-    ? el('div', { class: 'sp-mid' }, el('span', { class: 'sp-time', text: fmtTime.format(d) }), el('span', { class: 'sp-cd', 'data-kickoff': m.date, text: countdown(d - Date.now()) }))
-    : el('div', { class: 'sp-mid' }, scoreEl(m, 'sp-score'),
-      live ? liveEl('sp-live', m) : null);
-  const card = el('div', { class: 'spot' + (live ? ' is-live' : ''), role: 'button', tabindex: 0, 'aria-label': `${m.home.name} mot ${m.away.name}, öppna matchen`,
-    on: { click: () => openMatch(m), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(m); } } } },
-    el('div', { class: 'sp-top' }, el('span', { text: compShort(m) }), el('span', { text: live ? 'Pågår' : m.state === 'pre' ? '' : fmtDate.format(d) })),
-    el('div', { class: 'sp-main' }, side(m.home, cls(hs, as)), mid, side(m.away, cls(as, hs))));
-  plainNames(card); goalFlash(card, m);
-  return card;
 }
 
 // Tabell: swipe → next/previous league in the picker.

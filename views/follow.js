@@ -51,8 +51,8 @@ function renderFollowed() {
     return { t, ms, live: (ms || []).filter((m) => m.state === 'in'), up, past: (ms || []).filter((m) => m.state === 'post').reverse(),
       next: up.length ? new Date(up[0].date) - now : Infinity };
   });
-  // Favourite first, then by next kickoff.
-  data.sort((a, b) => (b.t.id === teams.favorite) - (a.t.id === teams.favorite) || a.next - b.next);
+  // Efter nästa avspark.
+  data.sort((a, b) => a.next - b.next);
   const chip = (id, label, kids) => el('button', { type: 'button', class: 'lchip', 'aria-pressed': String(lagFilter === id), 'aria-label': label, 'data-chip': id || 'all',
     on: { click: () => { lagFilter = id == null || lagFilter === id ? null : id; renderFollowed(); } } }, kids);
   fill($('lag-chips'), chip(null, 'Alla', 'Alla'), data.map(({ t }) => chip(t.id, t.name, logo(t.logo))),
@@ -64,7 +64,7 @@ function renderFollowed() {
   fill($('lag-live-list'), live.map((m) => tappable(liveRow(m), m)));
   fill($('lag-cards'), shown.map(({ t, ms, up, past }) => el('section', { class: 'card lag', 'data-team': t.id },
     el('h2', { class: 'lag-h' }, el('button', { type: 'button', class: 'lag-open', 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId) } },
-      logo(t.logo), el('span', { text: t.name }), t.id === teams.favorite ? el('span', { class: 'star', 'aria-label': 'Favorit', text: '★' }) : null),
+      logo(t.logo), el('span', { text: t.name })),
       (() => { const f = formDots(ms, t); return f ? el('span', { class: 'tform lag-form' }, [...f.children].slice(1)) : null; })()),
     ms ? [lagLine('next', t, up), lagLine('past', t, past)] : el('p', { class: 'muted', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' }))));
 }
@@ -72,9 +72,8 @@ function renderFollowed() {
 // ---------- Lagväljaren: domestic leagues, collapsed; teams from the league's table ----------
 const pickOpen = new Set(), pickLoading = new Set();
 function pickRow(r, lid) {
-  const fav = teams.favorite === r.id, on = isFollowed(r.id);
+  const on = isFollowed(r.id);
   return el('li', { class: 'row', 'data-team': r.id }, logo(r.logo), teamName(r, lid, 'row-name'),
-    el('button', { type: 'button', class: 'icon-btn sm pk-fav', 'aria-pressed': String(fav), 'aria-label': `${fav ? 'Ta bort som favorit' : 'Gör till favorit'}: ${r.name}`, text: fav ? '★' : '☆', on: { click: () => toggleFavorite(r, lid) } }),
     el('button', { type: 'button', class: 'icon-btn sm pk-fol', 'aria-pressed': String(on), 'aria-label': `${on ? 'Sluta följa' : 'Följ'} ${r.name}`, text: on ? '✓' : '+', on: { click: () => toggleFollow(r, lid) } }));
 }
 function renderTeamPicker() {

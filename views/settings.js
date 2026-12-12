@@ -2,13 +2,11 @@
 'use strict';
 function renderSettings() {
   const nl = pickerLeagues(layout).length;
-  $('hint-team').textContent = (team ? team.name : teams.follow.length ? `${teams.follow.length} lag` : 'Inga lag') + ` · ${nl} ${nl === 1 ? 'liga' : 'ligor'}`;
+  $('hint-team').textContent = (teams.follow.length ? `${teams.follow.length} lag` : 'Inga lag') + ` · ${nl} ${nl === 1 ? 'liga' : 'ligor'}`;
   $('hint-follow').textContent = `${teams.follow.length} av ${TEAM_MAX}`;
   fill($('follow-list'), teams.follow.length ? teams.follow.map((t) => {
-    const fav = teams.favorite === t.id;
     return el('li', { class: 'row' }, logo(t.logo), teamName(t, t.leagueId, 'row-name'),
       el('span', { class: 'row-sub', text: leagueById(t.leagueId).short }),
-      el('button', { type: 'button', class: 'icon-btn sm rfav', 'aria-pressed': String(fav), 'aria-label': `${fav ? 'Ta bort som favorit' : 'Gör till favorit'}: ${t.name}`, text: fav ? '★' : '☆', on: { click: () => toggleFavorite(t) } }),
       el('button', { type: 'button', class: 'icon-btn sm rdel', 'aria-label': `Sluta följa ${t.name}`, text: '✕', on: { click: () => unfollow(t.id) } }));
   }) : el('li', { class: 'muted small', text: 'Inga lag följda.' }));
   $('foot').textContent = `Football, not soccer v${self.APP_VERSION} · matchdata från ESPN`;
@@ -73,5 +71,5 @@ function renderLayout() {
   $('hint-leagues').textContent = `${shown} av ${all}`;
   fill($('leagues-body'), el('p', { class: 'muted small', text: 'Ligorna du följer syns under Matcher och i Tabell, i den här ordningen. + följer, ✓ slutar följa, ↑ ↓ flyttar.' }), layoutList('leagues', 'Ligor'));
   $('hint-layout').textContent = layout.fav ? 'Egen' : 'Standard';
-  fill($('layout-body'), el('h2', { class: 'lay-h', text: 'Favorit' }), layoutList('fav', 'Favorit'));
+  fill($('layout-body'), el('h2', { class: 'lay-h', text: 'Lagsidan' }), layoutList('fav', 'Lagsidan'));
 }

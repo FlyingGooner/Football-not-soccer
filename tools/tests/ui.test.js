@@ -25,7 +25,7 @@ T.test('säkerhet: CSP-nätverk bara ESPN, no-referrer', () => {
 T.test('struktur: rubrik med version, meny nertill med fyra flikar', () => {
   T.eq(T.$('.brand').textContent, 'Football, not soccer');
   T.ok(T.$('#version').textContent.startsWith('v'), 'version');
-  T.eq([...document.querySelectorAll('#tabbar .tab')].map((t) => t.textContent), ['⚽Matcher', '📋Tabell', '☆Favorit', '⭐Följer', '⚙️Inst.']);
+  T.eq([...document.querySelectorAll('#tabbar .tab')].map((t) => t.textContent), ['⚽Matcher', '📋Tabell', '⭐Följer', '⚙️Inst.']);
 });
 T.test('första start: Matcher idag, matcherna under varje liga, pågående med minut', async () => {
   await settle();
@@ -132,11 +132,9 @@ T.test('säkerhet: data från källan renderas som text, aldrig HTML', () => {
   T.eq(document.querySelectorAll('img[src="x"]').length, 0);
 });
 const follows = () => (JSON.parse(localStorage.getItem('fns.teams.v1')) || { follow: [] }).follow.map((t) => t.id);
-const favorite = () => (JSON.parse(localStorage.getItem('fns.teams.v1')) || {}).favorite ?? null;
 const realRows = (sel) => document.querySelectorAll(`${sel} li:not(.lmx)`).length;
-T.test('utan lag: Favorit och Lag tomma, Välj lag öppnar lagväljaren, ← tillbaka', () => {
-  tab('fav');
-  T.ok(!T.$('#team-empty').hidden && T.$('#arr-fav [data-card="next"]').hidden, 'tom favoritvy');
+T.test('utan lag: Lag tom, Välj lag öppnar lagväljaren, ← tillbaka; ingen Favorit-flik (2026-12-12)', () => {
+  T.ok(!T.$('#tabbar [data-view="fav"]') && !T.$('#team-empty') && !T.$('#teambar-fav'), 'inget favoritlag');
   tab('team');
   T.ok(!T.$('#lag-empty').hidden, 'tom lagvy');
   click('#lag-empty [data-open-pick]');
@@ -145,18 +143,16 @@ T.test('utan lag: Favorit och Lag tomma, Välj lag öppnar lagväljaren, ← til
   click('#pick-back');
   T.eq(view, 'team');
 });
-T.test('Tabell: tryck visar laget som Favorit-vyn, + följer där, egen färg', async () => {
+T.test('Tabell: tryck visar lagsidan, Följ följer där, egen färg', async () => {
   tab('table');
   await settle();
   click(tableRows()[1]);
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Esp 2');
   T.eq(follows(), [], 'tryck följer inte');
-  T.eq(T.$('#tab-fav-name').textContent, 'Favorit', 'mittknappen visar fortfarande favoriten');
   T.eq(T.$('#tabbar .on').dataset.view, 'table', 'Tabell förblir markerad');
   history.back();
   await T.until(() => view === 'table', 'Bakåt → Tabell');
-  T.eq(T.$('#tab-fav-name').textContent, 'Favorit');
   click(tableRows()[1]);
   T.ok(!T.$('#teambar-back').hidden, '← syns');
   click('#teambar-back');
@@ -165,37 +161,34 @@ T.test('Tabell: tryck visar laget som Favorit-vyn, + följer där, egen färg', 
   T.eq(view, 'fav');
   click('#teambar-fol');
   T.eq(follows(), ['202']);
-  T.eq(favorite(), null);
-  T.eq(T.$('#teambar-fol').textContent, '✓Följer');
+  T.eq(T.$('#teambar-fol').textContent, 'Följer');
   click('#teambar-fol');
   T.eq(follows(), [], '✓ slutar följa, laget visas kvar');
   T.eq(T.$('#teambar-name').textContent, 'Esp 2');
   click('#teambar-fol');
-  tab('fav');
-  T.ok(T.$('#team-empty').hidden === false, 'mittknappen: favoriten (ingen vald)');
   tab('table');
   await settle();
   T.ok(tableRows()[1].classList.contains('me') && tableRows()[1].style.getPropertyValue('--tc') === '#3366cc', 'markerad med lagets färg');
   click(tableRows()[2]); click('#teambar-fol');
   T.eq(follows(), ['202', '203']);
   tab('matches'); await settle();
-  const fr = T.$('#match-list .dfav');   // 2026-12-11: alla följda lags nästa match, inte bara favoritens
+  const fr = T.$('#match-list .dfav');   // 2026-12-11: alla följda lags nästa match
   T.ok(fr, 'kortet Följer');
-  T.eq(fr.querySelectorAll('.spot').length + fr.querySelectorAll('.lm').length, 2, 'båda följda lagens nästa match (närmaste som stort kort)');
-  T.eq(fr.querySelectorAll('.t.fol, .sp-side.fol').length, 2, 'lagen man följer har ★');
+  T.eq([fr.querySelectorAll('.spot').length, fr.querySelectorAll('.lm').length], [0, 2], 'båda följda lagens nästa match, vanliga rader (2026-12-12)');
+  T.eq(fr.querySelectorAll('.t.fol').length, 2, 'lagen man följer i fet stil');
+  T.ok(!fr.textContent.includes('⭐') && !fr.textContent.includes('★'), 'ingen stjärna');
   tab('table');
 });
-T.test('lagväljaren: liga fälls ut, ☆ favorit (ersätter, gamla följs), + följer, högst 8', async () => {
+T.test('lagväljaren: liga fälls ut, + följer, högst 8, ingen favoritknapp', async () => {
   tab('team');
   click('#lag-chips .add');
   T.eq(view, 'pick');
   click('[data-pick-league="eng.1"]');
   await T.until(() => T.$('#pick-list [data-team="101"]'), 'lagen i PL');
   const btn = (id, c) => T.$(`#pick-list [data-team="${id}"] .${c}`);
-  click(btn('101', 'pk-fav'));
-  T.eq([favorite(), follows()], ['101', ['202', '203', '101']]);
-  click(btn('102', 'pk-fav'));
-  T.eq([favorite(), follows()], ['102', ['202', '203', '101', '102']]);
+  T.ok(!T.$('#pick-list .pk-fav'), 'ingen ☆');
+  click(btn('101', 'pk-fol')); click(btn('102', 'pk-fol'));
+  T.eq(follows(), ['202', '203', '101', '102']);
   for (const id of ['103', '104', '105', '106']) click(btn(id, 'pk-fol'));
   T.eq(follows().length, 8);
   click(btn('107', 'pk-fol'));
@@ -205,10 +198,11 @@ T.test('lagväljaren: liga fälls ut, ☆ favorit (ersätter, gamla följs), + f
   T.eq(follows().length, 7);
   T.eq(T.$('#pick-count').textContent, '7 av 8 följda');
 });
-T.test('Favorit: mittknappen visar laget, form, listor; tryck på spelad match → matchsidan med mål via summary', async () => {
-  tab('fav');
+T.test('Lagsidan: laget, form, listor; tryck på spelad match → matchsidan med mål via summary', async () => {
+  tab('team');
   await settle();
-  T.eq(T.$('#tab-fav-name').textContent, 'Eng 2');
+  click('#lag-cards [data-team="102"] .lag-open');
+  T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Eng 2');
   T.eq(document.querySelectorAll('#team-form .dot').length, 5);
   T.eq(realRows('#team-last-list'), 3);
@@ -243,13 +237,12 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   T.ok(!T.$('#match-page').hidden, 'svep stänger inte sidan');
   T.ok(__calls.length <= n + 1, 'högst ett anrop');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger');
-  T.eq(view, 'fav', 'kvar i Favorit');
+  T.eq(view, 'fav', 'kvar på lagsidan');
 });
-T.test('Lag: märkesrad, favoriten först, filter, pågående match, Kommande/Spelad fälls ut', async () => {
+T.test('Lag: märkesrad, filter, pågående match, Kommande/Spelad fälls ut', async () => {
   tab('team');
   await settle();
   const cards = () => [...document.querySelectorAll('#lag-cards .card.lag')].map((c) => c.dataset.team);
-  T.eq(cards()[0], '102');
   T.eq(cards().length, 7);
   T.eq(document.querySelectorAll('#lag-chips .lchip').length, 9, 'Alla + 7 + [+]');
   T.ok(!T.$('#lag-live').hidden && T.$('#lag-live-list .lm'), 'pågående match');
@@ -268,19 +261,18 @@ T.test('Lag: märkesrad, favoriten först, filter, pågående match, Kommande/Sp
   click('#lag-cards [data-team="202"] .lag-open');
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Esp 2', 'lagnamnet öppnar lagets vy');
-  T.eq(T.$('#teambar-fol').textContent, '✓Följer');
+  T.eq(T.$('#teambar-fol').textContent, 'Följer');
   tab('team');
 });
-T.test('Inst.: följda lag, ★ byter favorit, ✕ slutar följa och tar bort cachen', () => {
+T.test('Inst.: följda lag, ✕ slutar följa och tar bort cachen', () => {
   tab('settings');
-  T.eq(T.$('#hint-team').textContent, 'Eng 2 · 4 ligor');
+  T.eq(T.$('#hint-team').textContent, '7 lag · 4 ligor');
   T.eq(T.$('#hint-follow').textContent, '7 av 8');
-  click(document.querySelectorAll('#follow-list .rfav')[0]);   // Esp 2
-  T.eq(favorite(), '202');
+  T.ok(!T.$('#follow-list .rfav'), 'ingen ★');
   click(document.querySelectorAll('#follow-list .rdel')[0]);
-  T.eq([favorite(), follows().includes('202')], [null, false]);
+  T.eq(follows().length, 6);
+  T.ok(!(follows().includes('202')), 'Esp 2 följs inte');
   T.ok(!('202' in JSON.parse(localStorage.getItem('fns.cache.v4')).teams), 'cachen borttagen');
-  T.eq(T.$('#tab-fav-name').textContent, 'Favorit');
   T.ok(T.$('#foot').textContent.includes('v' + self.APP_VERSION), 'version i foten');
 });
 T.test('fliken sparas och appen öppnas på den', () => {
@@ -300,7 +292,7 @@ T.test('CL: lag får sin inhemska liga', async () => {
   pickLeague('uefa.champions');
   await settle();
   T.ok(/^Champions League( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
-  click(tableRows()[3]);   // Ita 1 → Favorit-vyn, + följer
+  click(tableRows()[3]);   // Ita 1 → lagsidan, Följ
   click('#teambar-fol');
   await T.until(() => (JSON.parse(localStorage.getItem('fns.teams.v1')).follow.find((t) => t.id === '301') || {}).leagueId === 'ita.1', 'inhemsk liga hittades inte');
 });
@@ -327,7 +319,7 @@ T.test('matchsidan: andra gula visas 🟨🟥, live-tid med tilläggstid och HT'
 T.test('export: bara inställningar, ingen matchdata', () => {
   const t = exportText(settings(), '2026-11-11');
   T.ok(!t.includes('matches') && !t.includes('homeScore'), 'ingen matchdata');
-  T.eq(JSON.parse(t).data.teams.follow.length, 7);
+  T.eq(JSON.parse(t).data.teams.follow.length, 7);   // 6 kvar + Ita 1
 });
 T.test('import: dialog, ersätt och ångra', async () => {
   tab('settings');
@@ -335,12 +327,12 @@ T.test('import: dialog, ersätt och ångra', async () => {
   T.$('#import-text').value = text;
   click('#import-btn');
   await T.until(() => T.$('#import-dialog').open, 'importdialog');
-  T.ok(T.$('#imp-sum').textContent.includes('Favorit: Eng 5'), T.$('#imp-sum').textContent);
+  T.ok(T.$('#imp-sum').textContent.includes('1 följda lag') && !T.$('#imp-sum').textContent.includes('Favorit'), T.$('#imp-sum').textContent);
   click('#imp-ok');
   T.$('#import-dialog').close();
-  T.eq(T.$('#hint-team').textContent, 'Eng 5 · 4 ligor');
+  T.eq(T.$('#hint-team').textContent, '1 lag · 4 ligor');
   click('#snack-action');   // Ångra
-  T.ok(follows().includes('301') && favorite() === null, 'återställt');
+  T.ok(follows().includes('301'), 'återställt');
 });
 T.test('offline: sparad data och felmeddelande, aldrig blank skärm', async () => {
   tab('table');
@@ -450,10 +442,9 @@ T.test('Lösenordsgenerator: fyller båda fälten, Kopiera bara för genererat l
   T.eq(await done, null);
   T.eq([$id('pw-1').value, $id('pw-preview').children.length], ['', 0], 'fält och förhandsvisning töms');
 });
-T.test('Matcher: favoritens nästa match överst (2026-12-08); ingen kalenderknapp (2026-12-12)', async () => {
-  tab('fav'); await settle();
-  T.ok(!document.querySelector('.ics-btn'), 'ingen Lägg i kalendern');
+T.test('Matcher: följda lags nästa match överst (2026-12-08); ingen kalenderknapp (2026-12-12)', async () => {
   tab('matches'); await settle();
+  T.ok(!document.querySelector('.ics-btn'), 'ingen Lägg i kalendern');
   const f = T.$('#match-list .dfav');
   if (f) { T.ok(/Följer|Following/.test(f.textContent), 'rubriken'); T.ok(f.querySelector('.mc'), 'matchkort som de andra'); }
 });

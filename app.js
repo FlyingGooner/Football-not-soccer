@@ -119,8 +119,8 @@ async function fetchLive(live) {
 // ---------- State ----------
 let cache = emptyCache();
 let teams = emptyTeams();        // { favorite: id | null, follow: [{ id, name, logo, color, leagueId }] }, at most TEAM_MAX
-let team = null;                 // the team shown under Favorit: peek if set, else the favourite (syncFav)
-let peekFrom = 'fav';            // the tab peek was opened from; that tab stays marked in the menu
+let team = null;                 // the team shown on the team page (view 'fav'): the opened team (peek). 2026-12-12: inget favoritlag längre
+let peekFrom = 'matches';            // the tab peek was opened from; that tab stays marked in the menu
 let peek = null;               // a team opened by tapping it (e.g. in Tabell), shown under Favorit until another tab
 let league = DEFAULT_LEAGUE;     // chosen league for Matcher and Tabell
 let layout = {};              // card order per view (Inställningar → Utseende)
@@ -128,7 +128,7 @@ let goals = Object.create(null); // fns.goals.v1: goals of played matches fetche
 let view = 'matches';
 let liveTimer = null;
 const tableDue = new Set();     // leagues where a match finished but the table is not refetched yet
-const favTeam = () => teams.follow.find((t) => t.id === teams.favorite) || null;
+const favTeam = () => null;   // 2026-12-12: favoritlaget är borttaget – det räcker att följa (teams.favorite finns kvar i datan, alltid null)
 const syncFav = () => { team = peek || favTeam(); };
 const isFollowed = (id) => teams.follow.some((t) => t.id === id);
 // A match has kicked off or is live since the data was fetched → the cache is no longer valid.

@@ -1,8 +1,7 @@
-// Football, not soccer – Favorit (mittknappen): favoritlagets nästa och senaste match. Vanligt skript (delar globalt scope med app.js).
+// Football, not soccer – Lagsidan: ett lags nästa och senaste match (laget man tryckt på; inget favoritlag sedan 2026-12-12). Vanligt skript (delar globalt scope med app.js).
 'use strict';
 function renderTeam() {
   $('teambar').hidden = !team;
-  $('team-empty').hidden = !!team;
   for (const id of ['next', 'last']) $('arr-fav').querySelector(`[data-card="${id}"]`).hidden = !team;
   const c = team && (team.color || (teamData() && teamData().color));
   const st = document.documentElement.style, th = teamTheme(c, teamData() && teamData().color2);   // strict #rrggbb only
@@ -12,10 +11,8 @@ function renderTeam() {
   fill($('teambar-logo'), logo(team.logo));
   $('teambar-name').textContent = team.name;
   $('teambar-back').hidden = !peek;   // ← only for a team opened from somewhere (not the favourite)
-  const fav = teams.favorite === team.id, on = isFollowed(team.id), fb = $('teambar-fav'), ob = $('teambar-fol');
-  fill(fb, el('span', { class: 'ic', 'aria-hidden': 'true', text: fav ? '★' : '☆' }), el('span', { class: 'lb', text: 'Favorit' })); fb.setAttribute('aria-pressed', String(fav));
-  fb.setAttribute('aria-label', `${fav ? 'Ta bort som favorit' : 'Gör till favorit'}: ${team.name}`);
-  fill(ob, el('span', { class: 'ic', 'aria-hidden': 'true', text: on ? '✓' : '+' }), el('span', { class: 'lb', text: on ? 'Följer' : 'Följ' })); ob.setAttribute('aria-pressed', String(on));
+  const on = isFollowed(team.id), ob = $('teambar-fol');
+  fill(ob, el('span', { class: 'lb', text: on ? 'Följer' : 'Följ' })); ob.setAttribute('aria-pressed', String(on));   // en knapp (2026-12-12): fylld = Följ, kontur = Följer
   ob.setAttribute('aria-label', `${on ? 'Sluta följa' : 'Följ'} ${team.name}`);
   const td = teamData();
   const loading = () => el('span', { class: 'muted', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' });   // 2026-11-23: inte "Laddar…" för alltid
