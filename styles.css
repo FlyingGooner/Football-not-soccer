@@ -861,6 +861,8 @@ html body::before { content: none; background: none; animation: none; }
     --on-surface: #191d16; --on-surface-variant: #43483e; --outline: #74796d; --outline-variant: #c3c8bb;
     --inverse-surface: #2e312b; --inverse-on-surface: #f0f2e7; --inverse-primary: #aad291; --scrim: #000000;
     --shadow: #000000;
+    --surface: #ffffff; --surface-bright: #ffffff; --surface-dim: #dcdcdf; --surface-container-lowest: #ffffff; --surface-container-low: #f7f7f8;
+    --surface-container: #f1f1f3; --surface-container-high: #ebebed; --surface-container-highest: #e5e5e8;   /* ljust tema: alltid vit bakgrund och neutrala grå ytor, ingen färgton (användarens beslut 2026-12-12) */
     --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
   }
   @media (prefers-color-scheme: dark) { :root {
