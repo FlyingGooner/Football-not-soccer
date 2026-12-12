@@ -854,3 +854,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .lrow[aria-expanded="true"] .chv { border-color: var(--primary); }
 .lm-sec > summary::after, .lm-sec[open] > summary::after { content: ''; }
 @media (prefers-reduced-motion: reduce) { .chv, .lm-sec > summary::after { transition: none; } }
+
+/* Ställning (2026-12-12): vinnarens/ledarens siffra grön, lika = båda vanliga. Grönt blandas mot textfärgen så att kontrasten räcker i ljust och mörkt. */
+.sn-w { color: color-mix(in srgb, rgb(46 160 67) 78%, var(--on-surface)); }
+.spot.is-live .sp-score .sn-w { color: inherit; }
+/* Pågående: siffrorna följer samma regel (ledaren grön, annars vanlig färg); röd ton och minuten visar att matchen pågår. */
+#match-list .lm.mc > .s:has(.live) .sc .sn { color: var(--on-surface); }
+#match-list .lm.mc > .s:has(.live) .sc .sn-w { color: color-mix(in srgb, rgb(46 160 67) 78%, var(--on-surface)); }
+#match-list .lm.mc > .s:has(.live) .sc { color: var(--on-surface); }

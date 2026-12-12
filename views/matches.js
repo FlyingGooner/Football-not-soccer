@@ -142,11 +142,17 @@ function liveText(m) {
   const c = (m.clock || '').replace(/'\+(\d+)'?$/, "'+$1");
   return c || 'LIVE';   // 2026-11-21: bara tiden, röd bakgrund visar att det är live
 }
+// Ställningen med vinnarens (ledarens) siffra i grönt, lika = båda vanliga (2026-12-12). Texten är densamma som scoreText ("2–1").
+function scoreEl(m, cls) {
+  const a = m.homeScore, b = m.awayScore, num = (v, w) => el('span', { class: 'sn' + (w ? ' sn-w' : ''), text: v ?? '–' });
+  const ok = a != null && b != null;
+  return el('span', { class: cls }, num(a, ok && +a > +b), '–', num(b, ok && +b > +a));
+}
 // One match as a card row (Matcher): time or score in the middle, the leader's side tinted.
 function matchRow(m) {
   const { hs, as, scored, cls } = sides(m);
   const mid = m.state === 'pre' ? el('span', { class: 's', text: fmtTime.format(m.date) })
-    : el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }),
+    : el('span', { class: 's' }, scoreEl(m, 'sc'),
       m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : el('span', { class: 'end', text: 'Slut' }));
   // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
   const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
@@ -216,7 +222,7 @@ function spotCard(m, ids) {
     el('span', { class: 'sp-name' }, ids.has(String(t.id)) ? el('span', { class: 'fstar', 'aria-hidden': 'true', text: '★ ' }) : null, teamName(t, m.leagueId)), miniForm(formOf(t.id, uniq)));
   const mid = m.state === 'pre'
     ? el('div', { class: 'sp-mid' }, el('span', { class: 'sp-time', text: fmtTime.format(d) }), el('span', { class: 'sp-cd', 'data-kickoff': m.date, text: countdown(d - Date.now()) }))
-    : el('div', { class: 'sp-mid' }, el('span', { class: 'sp-score', text: scoreText(m.homeScore, m.awayScore) }),
+    : el('div', { class: 'sp-mid' }, scoreEl(m, 'sp-score'),
       live ? el('span', { class: 'sp-live', text: liveText(m) }) : el('span', { class: 'sp-cd', text: 'Slut' }));
   const card = el('div', { class: 'spot' + (live ? ' is-live' : ''), role: 'button', tabindex: 0, 'aria-label': `${m.home.name} mot ${m.away.name}, öppna matchen`,
     on: { click: () => openMatch(m), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(m); } } } },
