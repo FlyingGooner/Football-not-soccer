@@ -322,8 +322,11 @@ function parseSummaryDetails(data, homeId, awayId) {
   const ke = Array.isArray(data.keyEvents) ? data.keyEvents.filter(isObj) : [];
   out.events = ke.map((d) => {
     const t = (str(isObj(d.type) && d.type.text) || '').toLowerCase();
-    const kind = d.scoringPlay === true || t.includes('goal') ? 'goal' : t.includes('red card') ? 'red' : t.includes('yellow card') ? 'yellow' : t.includes('substitution') ? 'sub' : null;
+    // 2026-12-12: även avspark, halvtid, andra halvlek och slutsignal (avdelare), missade/räddade straffar och VAR.
+    const per = /kick ?off/.test(t) ? 'ko' : /half ?time/.test(t) ? 'ht' : /start 2nd half|second half/.test(t) ? 'sh' : /end regular time|full ?time|match ends|end of match/.test(t) ? 'ft' : null;
+    const kind = per || (/penalty/.test(t) && /miss|save/.test(t) ? 'penmiss' : d.scoringPlay === true || t.includes('goal') ? 'goal' : t.includes('red card') ? 'red' : t.includes('yellow card') ? 'yellow' : t.includes('substitution') ? 'sub' : /^var\b/.test(t) ? 'var' : null);
     if (!kind) return null;
+    if (per) return { kind, min: clip(isObj(d.clock) && d.clock.displayValue, 10) || '', teamId: '', name: '', other: '' };
     const ps = (Array.isArray(d.participants) ? d.participants : []).map((p) => clip(isObj(p) && isObj(p.athlete) && (p.athlete.displayName || p.athlete.shortName), 40)).filter(Boolean);
     return { kind, min: clip(isObj(d.clock) && d.clock.displayValue, 10) || '', teamId: String((isObj(d.team) && d.team.id) ?? ''), name: ps[0] || '?', other: ps[1] || '',
       pen: kind === 'goal' && t.includes('penalty'), og: kind === 'goal' && t.includes('own goal') };

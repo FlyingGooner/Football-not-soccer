@@ -232,6 +232,10 @@ T.test('matchdetaljer: statistik och startelvor ur summary (2026-12-08)', () => 
   T.eq(d.home, { formation: '4-3-3', xi: [{ no: '1', name: '<b>Keeper</b>', pos: 'G' }] });
   T.eq(d.away, null);
   T.eq(parseSummaryDetails(null, '1', '2'), { stats: [], home: null, away: null, events: [], commentary: [] });
+  // 2026-12-12: avspark, halvtid, slutsignal, missad straff och VAR följer med.
+  const ev = parseSummaryDetails({ keyEvents: [{ type: { text: 'Kickoff' }, clock: { displayValue: "0'" } }, { type: { text: 'Penalty - Saved' }, team: { id: '1' }, participants: [{ athlete: { displayName: 'A' } }] },
+    { type: { text: 'Halftime' } }, { type: { text: 'Start 2nd Half' } }, { type: { text: 'Free Kick' } }, { type: { text: 'End Regular Time' } }] }, '1', '2').events.map((e) => e.kind);
+  T.eq(ev, ['ko', 'penmiss', 'ht', 'sh', 'ft']);
   T.eq(parseSummaryDetails({ boxscore: 'x', rosters: {} }, '1', '2').stats, []);
 });
 T.test('matchklocka med sekunder', () => {

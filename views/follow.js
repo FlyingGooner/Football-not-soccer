@@ -1,72 +1,51 @@
 // Football, not soccer – Lag (alla följda lag) och lagväljaren. Vanligt skript (delar globalt scope med app.js).
 'use strict';
 let lagFilter = null;          // a team id shown alone (märkesraden, session only)
-const lagOpen = new Map();     // `${teamId}:next|past` → 1 (5 more) or 2 (all), session only
 
-function liveRow(m) {
-  // Samma matchkort som på Matcher (2026-11-21): ledaren fet + grön sida, den andra röd, resultat i flytande bubbla.
-  const hs = Number(m.homeScore), as = Number(m.awayScore), ok = Number.isFinite(hs) && Number.isFinite(as) && hs !== as;
-  const cls = (a, b) => (!ok ? '' : a > b ? ' win' : ' lose');
-  const draw = Number.isFinite(hs) && Number.isFinite(as) && hs === as;   // lika: neutral blå (2026-11-29)
-  return el('div', { class: 'lm mc' + (ok ? (hs > as ? ' lead lead-h' : ' lead lead-a') : draw ? ' lead-d' : ''), 'data-match': m.id },
-    el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)),
-    el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }), liveEl('live', m), el('span', { class: 'end', text: compShort(m) })),
-    el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
+// Följer (2026-12-12, omgjord – "bara det man behöver"): ett kort per lag med
+//   1) märke, namn och tabellplacering (tryck → lagsidan),
+//   2) nästa match som en ren matchrad – dag och tid i mitten, eller ställning och live-tid under matchen (tryck → matchsidan),
+//   3) en diskret rad med senaste resultatet (tryck → matchsidan).
+// Borttaget: märkesraden med Alla, rutan Pågår nu (matchen syns i lagets kort), formrutorna och listorna som fälldes ut – allt finns på lagsidan.
+// Ordning: pågående först, sedan efter nästa avspark.
+function folNext(m, t) {
+  const { hs, as, cls } = sides(m), d = new Date(m.date), me = (x) => (String(x.id) === String(t.id) ? ' me' : '');
+  const side = (x, c, home) => el('span', { class: 'fn-t' + c + me(x) + (home ? ' h' : '') }, home ? [teamName(x, m.leagueId), logo(x.logo)] : [logo(x.logo), teamName(x, m.leagueId)]);
+  const mid = m.state === 'pre'
+    ? el('span', { class: 'fn-m' }, el('span', { class: 'fn-time', text: fmtTime.format(d) }), el('span', { class: 'fn-day', text: `${dayLabel(d)} · ${compShort(m)}` }))
+    : el('span', { class: 'fn-m' }, scoreEl(m, 'fn-sc'), liveEl('live', m));
+  return tappable(el('div', { class: 'fn' + (m.state === 'in' ? ' is-live' : '') }, side(m.home, cls(hs, as), true), mid, side(m.away, cls(as, hs), false)), m);
 }
-// One line: Kommande (day, time, opponent (H/B)) or Spelad (V/O/F, score, opponent, date).
-function lagLine(kind, t, list) {
-  // One team chosen in the badge row: both lists open at once and fill the screen (half each).
-  const key = `${t.id}:${kind}`, alone = lagFilter === t.id;
-  const state = lagOpen.get(key) || (alone ? 3 : 0), m = list[0], past = kind === 'past';
-  const label = el('span', { class: 'k', text: past ? 'Spelad' : 'Kommande' });
-  if (!m) return el('div', { class: 'lrow' }, label, el('span', { class: 'muted', text: past ? 'Inga spelade matcher' : 'Ingen inplanerad match' }));
-  const d = new Date(m.date), o = opponent(m, t.id), home = isHomeFor(m, t.id), r = resultOf(m, t.id);
-  const what = past
-    ? el('span', { class: 'v' }, r ? el('span', { class: `badge ${r}`, text: RESULT_SHORT[r] }) : null,
-      el('span', { class: 'w', text: scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore) }), logo(o.logo), teamName(o, m.leagueId, 'n'), el('span', { class: 'ha', text: home ? 'H' : 'B' }))
-    : el('span', { class: 'v' }, el('span', { class: 'w muted', text: `${dayLabel(d)} ${fmtTime.format(d)}` }), logo(o.logo), teamName(o, m.leagueId, 'n'), el('span', { class: 'ha', text: home ? 'H' : 'B' }));
-  const toggle = () => { if (state === 3) lagOpen.set(key, 2); else if (state) lagOpen.delete(key); else lagOpen.set(key, 1); renderFollowed(); };
-  const row = el('div', { class: 'lrow tap', role: 'button', tabindex: '0', 'aria-expanded': String(!!state), 'data-lag': key,
-    on: { click: toggle, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } } },
-  label, what, el('span', { class: 'muted small', text: past ? fmtShort.format(d) : compShort(m) }),
-  el('span', { class: 'chev chv', 'aria-hidden': 'true' }));
-  if (!state) return row;
-  // Rows that fit: screen minus header, badge row, card head, two lines and the menu (~330 px), shared by two lists of ~33 px rows.
-  const fit = Math.max(CONFIG.moreStep, Math.floor((innerHeight - 330) / 2 / 33));
-  const rest = list.slice(1), n = state === 2 ? rest.length : state === 3 ? fit : CONFIG.moreStep;
-  return [row, teamMatchList(rest.slice(0, n), past, t.id),
-    state !== 2 && rest.length > n ? el('button', { type: 'button', class: 'btn text more-btn', 'data-more': key, text: `Visa fler (${rest.length - n})`,
-      on: { click: () => { lagOpen.set(key, 2); renderFollowed(); } } }) : null];
+function folLast(m, t) {
+  const o = opponent(m, t.id), home = isHomeFor(m, t.id), r = resultOf(m, t.id);
+  return tappable(el('div', { class: 'fl' },
+    el('span', { class: 'fl-k', text: 'Senast' }),
+    r ? el('span', { class: `fl-r ${r}`, 'aria-label': RESULT_LONG[r], text: RESULT_SHORT[r] }) : null,
+    el('span', { class: 'fl-sc', text: scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore) }),
+    el('span', { class: 'fl-o' }, logo(o.logo), teamName(o, m.leagueId)),
+    el('span', { class: 'fl-d', text: fmtShort.format(new Date(m.date)) })), m);
 }
 function renderFollowed() {
   const has = teams.follow.length > 0;
   $('lag-empty').hidden = has;
   $('lag-body').hidden = !has;
   if (!has) return;
-  if (lagFilter && !isFollowed(lagFilter)) lagFilter = null;
   const now = Date.now();
   const data = teams.follow.map((t) => {
-    const ms = (teamData(t) || {}).matches;
-    const up = (ms || []).filter((m) => m.state === 'pre');
-    return { t, ms, live: (ms || []).filter((m) => m.state === 'in'), up, past: (ms || []).filter((m) => m.state === 'post').reverse(),
-      next: up.length ? new Date(up[0].date) - now : Infinity };
-  });
-  // Efter nästa avspark.
-  data.sort((a, b) => a.next - b.next);
-  const chip = (id, label, kids) => el('button', { type: 'button', class: 'lchip', 'aria-pressed': String(lagFilter === id), 'aria-label': label, 'data-chip': id || 'all',
-    on: { click: () => { lagFilter = id == null || lagFilter === id ? null : id; renderFollowed(); } } }, kids);
-  fill($('lag-chips'), chip(null, 'Alla', 'Alla'), data.map(({ t }) => chip(t.id, t.name, logo(t.logo))),
-    el('button', { type: 'button', class: 'lchip add', 'aria-label': 'Välj lag', text: '+', on: { click: openPicker } }));
-  const shown = data.filter((x) => !lagFilter || x.t.id === lagFilter);
-  const seen = new Set(), live = [];
-  for (const x of shown) for (const m of x.live) if (!seen.has(m.id)) { seen.add(m.id); live.push(m); }
-  $('lag-live').hidden = !live.length;
-  fill($('lag-live-list'), live.map((m) => tappable(liveRow(m), m)));
-  fill($('lag-cards'), shown.map(({ t, ms, up, past }) => el('section', { class: 'card lag', 'data-team': t.id },
-    el('h2', { class: 'lag-h' }, el('button', { type: 'button', class: 'lag-open', 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId) } },
-      logo(t.logo), el('span', { text: t.name })),
-      (() => { const f = formDots(ms, t); return f ? el('span', { class: 'tform lag-form' }, [...f.children].slice(1)) : null; })()),
-    ms ? [lagLine('next', t, up), lagLine('past', t, past)] : el('p', { class: 'muted', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' }))));
+    const ms = (teamData(t) || {}).matches, list = ms || [];
+    const live = list.find((m) => m.state === 'in'), up = list.find((m) => m.state === 'pre'), last = list.filter((m) => m.state === 'post').pop();
+    const next = live || up;
+    return { t, ms, next, last, key: live ? -1 : up ? new Date(up.date) - now : Infinity };
+  }).sort((a, b) => a.key - b.key);
+  // Tabellplacering i lagets liga ("1:a · PL"), om tabellen finns i cachen.
+  const ord = (n) => `${n}:${[1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? 'a' : 'e'}`;
+  const rankOf = (t) => { const r = (L(t.leagueId).table || []).find((x) => String(x.id) === String(t.id)); return r && r.rank ? `${ord(r.rank)} · ${(leagueById(t.leagueId) || {}).short || ''}` : null; };
+  fill($('lag-cards'), data.map(({ t, ms, next, last }) => el('section', { class: 'card lag fol', 'data-team': t.id },
+    el('button', { type: 'button', class: 'lag-open fol-h', 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId) } },
+      logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
+    !ms ? el('p', { class: 'muted small fol-msg', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' })
+      : [next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' }), last ? folLast(last, t) : null])),
+  teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);
 }
 
 // ---------- Lagväljaren: domestic leagues, collapsed; teams from the league's table ----------

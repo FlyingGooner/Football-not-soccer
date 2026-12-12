@@ -188,7 +188,7 @@ T.test('Tabell: tryck visar lagsidan, Följ följer där, egen färg', async () 
 });
 T.test('lagväljaren: liga fälls ut, + följer, högst 8, ingen favoritknapp', async () => {
   tab('team');
-  click('#lag-chips .add');
+  click('#lag-cards .fol-add');
   T.eq(view, 'pick');
   click('[data-pick-league="eng.1"]');
   await T.until(() => T.$('#pick-list [data-team="101"]'), 'lagen i PL');
@@ -251,25 +251,23 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   T.eq(T.$('#match-page .mp-tab.on').dataset.tab, 'com', 'öppnas igen på Kommentarer');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger igen');
 });
-T.test('Lag: märkesrad, filter, pågående match, Kommande/Spelad fälls ut', async () => {
+T.test('Följer (2026-12-12): ett rent kort per lag – rubrik, nästa match, senaste resultat; pågående först', async () => {
   tab('team');
   await settle();
   const cards = () => [...document.querySelectorAll('#lag-cards .card.lag')].map((c) => c.dataset.team);
   T.eq(cards().length, 7);
-  T.eq(document.querySelectorAll('#lag-chips .lchip').length, 9, 'Alla + 7 + [+]');
-  T.ok(!T.$('#lag-live').hidden && T.$('#lag-live-list .lm'), 'pågående match');
-  click('#lag-chips [data-chip="202"]');
-  T.eq(cards(), ['202']);
-  T.ok(['next', 'past'].every((k) => T.$(`[data-lag="202:${k}"]`).getAttribute('aria-expanded') === 'true') && realRows('#lag-cards') >= 5,
-    'ett valt lag: båda listorna utfällda och fyller skärmen: ' + realRows('#lag-cards'));
-  click('#lag-chips [data-chip="202"]');
-  T.eq(cards().length, 7);
-  click('[data-lag="102:past"]');
-  const sel = '#lag-cards [data-team="102"]';
-  const k = realRows(sel);
-  T.ok(k > 0 && k <= 5, 'högst 5: ' + k);
-  click('[data-lag="102:past"]');
-  T.eq(realRows(sel), 0);
+  T.ok(!T.$('#lag-chips') && !T.$('#lag-live'), 'ingen märkesrad, ingen ruta Pågår nu');
+  const first = T.$('#lag-cards .card.lag');
+  T.ok(first.querySelector('.fn.is-live .live'), 'pågående match först, med live-tid');
+  T.ok([...document.querySelectorAll('#lag-cards .card.lag')].every((c) => c.querySelector('.fn, .fol-msg')), 'nästa match eller en rad i varje kort');
+  T.ok(T.$('#lag-cards .fl .fl-r') && T.$('#lag-cards .fl .fl-sc'), 'senaste resultatet');
+  T.eq(T.$('#lag-cards .fn .fn-t.me') ? 1 : 0, 1, 'laget självt i fet stil');
+  click(T.$('#lag-cards .fn'));
+  T.ok(!T.$('#match-page').hidden, 'nästa match → matchsidan');
+  history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd');
+  click(T.$('#lag-cards .fl'));
+  T.ok(!T.$('#match-page').hidden, 'senaste → matchsidan');
+  history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd igen');
   click('#lag-cards [data-team="202"] .lag-open');
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Esp 2', 'lagnamnet öppnar lagets vy');

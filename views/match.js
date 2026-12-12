@@ -125,8 +125,9 @@ function freshMatch(m) {
 
 function mpEvents(m, d) {
   const evs = d && d.events && d.events.length ? d.events : (matchEvents(m) || []);
-  if (!evs.length) return el('p', { class: 'muted small mp-empty', text: m.state === 'pre' ? 'Matchen har inte börjat.' : 'Inga mål eller kort.' });
+  if (!evs.length) return el('p', { class: 'muted small mp-empty', text: m.state === 'pre' ? 'Matchen har inte börjat.' : 'Inga händelser än.' });
   return el('ol', { class: 'mp-evs' }, [...evs].reverse().map((e) => {
+    if (MP_PERIOD[e.kind]) return el('li', { class: `mp-ev mp-per k-${e.kind}` }, el('span', { text: MP_PERIOD[e.kind] }));   // avdelare: Avspark, Halvtid …
     const away = e.teamId === m.away.id;
     const who = el('div', { class: 'mp-who' }, el('span', { 'data-no-tr': '', text: e.name }),
       e.pen ? el('span', { class: 'muted', text: ' (str.)' }) : null, e.og ? el('span', { class: 'muted', text: ' (sj.)' }) : null,
@@ -135,10 +136,11 @@ function mpEvents(m, d) {
       el('span', { class: 'mp-min', text: e.min }), el('span', { class: 'mp-ic', 'aria-hidden': 'true', text: mpIcon(evs, e) }), who);
   }));
 }
+const MP_PERIOD = { ko: 'Avspark', ht: 'Halvtid', sh: 'Andra halvlek', ft: 'Slutsignal' };
 // Ikon per händelse; rött efter ett gult för samma spelare = andra gula (🟨🟥).
 function mpIcon(evs, e) {
   if (e.kind === 'red' && evs.some((x) => x !== e && x.kind === 'yellow' && x.name === e.name && x.teamId === e.teamId && evs.indexOf(x) < evs.indexOf(e))) return '🟨🟥';
-  return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[e.kind] || '';
+  return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁', penmiss: '❌', var: '📺' }[e.kind] || '';
 }
 function mpCommentary(d) {
   if (!d || !d.commentary.length) return el('p', { class: 'muted small mp-empty', text: 'Inga kommentarer än.' });

@@ -22,7 +22,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 ## Följer
 
-- Följer visar alla följda lag: överst märkena (tryck för att bara visa ett lag), pågående matcher och ett kort per lag med kommande och senast spelade match. Tryck på ett lagnamn var som helst i appen (tabell, matcher, lagkort) för att öppna lagsidan. ← i lagraden (eller Bakåt) tar dig tillbaka dit du var. Bakåt går genom flikarna du besökt; appen stängs först där du började. Tryck på Kommande eller Spelad för fler matcher. Under Inställningar → Lag slutar ✕ följa ett lag. Ångra finns direkt efteråt. Går ingen data att hämta finns knappen Försök igen.
+- Följer visar ett kort per lag du följer: lagets namn och tabellplacering (tryck för lagsidan), nästa match – eller ställningen om laget spelar just nu – och senaste resultatet. Tryck på en match för matchsidan. Lag som spelar står först, sedan efter nästa avspark. Tryck på ett lagnamn var som helst i appen (tabell, matcher, lagkort) för att öppna lagsidan. ← i lagraden (eller Bakåt) tar dig tillbaka dit du var. Bakåt går genom flikarna du besökt; appen stängs först där du började. Under Inställningar → Lag slutar ✕ följa ett lag. Ångra finns direkt efteråt. Går ingen data att hämta finns knappen Försök igen.
 
 ## Flytta kort
 

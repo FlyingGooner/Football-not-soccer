@@ -100,6 +100,7 @@ I18N.add({
   [/^Grupp (.+)$/, (g) => `Group ${g[1]}`],
   [/^Omgång (\d+)$/, 'Matchday $1'],
   [/^Uppdaterad (.+)$/, 'Updated $1'],
+  [/^(\d+):[ae] · (.+)$/, '#$1 · $2'],   // Följer: tabellplacering "1:a · PL"
   [/^Senast uppdaterad (.+)$/, 'Last updated $1'],
   [/^Uppdaterades (.+)$/, 'Updated $1'],
   [/^för (\d+) min sedan$/, '$1 min ago'],
@@ -108,7 +109,7 @@ I18N.add({
 I18N.add({ '(den här)': '(this one)' });
 I18N.add({
   '📊 Statistik och laguppställning': '📊 Stats and line-ups', 'Dölj statistik': 'Hide stats', 'Ingen statistik tillgänglig.': 'No stats available.',
-  'Händelser': 'Events', 'Kommentarer': 'Commentary', 'Lagsidan': 'Team page', 'Fler ligor': 'More leagues', 'Välj liga': 'Choose league', 'Enkel': 'Short', 'Hel': 'Full', 'Senaste 5': 'Last 5', 'Tabelläge': 'Table view', 'Live': 'Live', '+/−': '+/−', 'Inga kommentarer än.': 'No commentary yet.', 'Matchsida ›': 'Match page ›', 'Matchsida': 'Match page', 'Matchen har inte börjat.': 'The match has not started.', 'Laguppställningar och statistik visas när matchen har börjat.': 'Line-ups and stats appear once the match has started.', 'Ingen laguppställning tillgänglig.': 'No line-up available.', 'Statistik': 'Stats', 'Dölj': 'Hide', 'Startelvor': 'Starting XIs', 'Bollinnehav %': 'Possession %', 'Skott': 'Shots', 'Skott på mål': 'Shots on target', 'Hörnor': 'Corners',
+  'Händelser': 'Events', 'Kommentarer': 'Commentary', 'Lagsidan': 'Team page', 'Fler ligor': 'More leagues', 'Senast': 'Last', 'Inga händelser än.': 'No events yet.', 'Avspark': 'Kick-off', 'Halvtid': 'Half-time', 'Andra halvlek': 'Second half', 'Slutsignal': 'Full-time', '+ Följ fler lag': '+ Follow more teams', 'Välj liga': 'Choose league', 'Enkel': 'Short', 'Hel': 'Full', 'Senaste 5': 'Last 5', 'Tabelläge': 'Table view', 'Live': 'Live', '+/−': '+/−', 'Inga kommentarer än.': 'No commentary yet.', 'Matchsida ›': 'Match page ›', 'Matchsida': 'Match page', 'Matchen har inte börjat.': 'The match has not started.', 'Laguppställningar och statistik visas när matchen har börjat.': 'Line-ups and stats appear once the match has started.', 'Ingen laguppställning tillgänglig.': 'No line-up available.', 'Statistik': 'Stats', 'Dölj': 'Hide', 'Startelvor': 'Starting XIs', 'Bollinnehav %': 'Possession %', 'Skott': 'Shots', 'Skott på mål': 'Shots on target', 'Hörnor': 'Corners',
   'Regelbrott': 'Fouls', 'Offside': 'Offside', 'Gula kort': 'Yellow cards', 'Röda kort': 'Red cards', 'Räddningar': 'Saves',
 });
 I18N.add({ 'Nästa:': 'Next:', 'Nu:': 'Now:', '(Hemma) ·': '(Home) ·', '(Borta) ·': '(Away) ·' });

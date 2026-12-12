@@ -985,3 +985,39 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .day-bar .dmain { font-size: 1rem !important; }
 .day-bar .dsub { font-size: 1rem !important; }
 .day-bar .dsub::before { content: '· '; }
+
+/* Följer (2026-12-12, omgjord): ett rent kort per lag – rubrik, nästa match som matchrad, senaste resultatet som en liten rad. */
+#lag-cards { gap: 8px !important; }
+#view-team .card.lag.fol { padding: 4px 0 4px !important; overflow: hidden; }
+.fol-h { display: flex !important; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 12px 0 14px !important; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fol-h img, .fol-h .ph { width: 26px !important; height: 26px !important; object-fit: contain; flex: none; }
+.fol-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; font-weight: 600; }
+.fol-rk { flex: none; font-size: .8125rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.fol-h .chv { flex: none; transform: rotate(-45deg); margin-left: 2px; }
+.fol-h:active, .fn:active, .fl:active { background: color-mix(in srgb, var(--on-surface) 6%, transparent); }
+.fn { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); align-items: center; gap: 6px; min-height: 64px; margin: 0 8px; padding: 6px 6px; border-radius: 14px;
+  background: var(--surface-container-high, var(--card)); cursor: pointer; }
+.fn-t { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .9375rem; }
+.fn-t.h { justify-content: flex-end; text-align: right; }
+.fn-t img, .fn-t .ph { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.fn-t .tlink { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-t.me { font-weight: 700; }
+.fn-m { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.fn-time { font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.fn-day { font-size: .6875rem; color: var(--on-surface-variant); white-space: nowrap; }
+.fn-sc { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fl { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; font-size: .8125rem; color: var(--on-surface-variant); cursor: pointer; }
+.fl-k { flex: none; }
+.fl-r { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; color: #fff; font-size: .6875rem; font-weight: 700; }
+.fl-r.W { background: var(--live-bg, #0f7f3c); } .fl-r.D { background: #6b6f76; } .fl-r.L { background: #c62828; }
+.fl-sc { flex: none; color: var(--on-surface); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fl-o { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; color: var(--on-surface); }
+.fl-o img, .fl-o .ph { width: 16px; height: 16px; object-fit: contain; flex: none; }
+.fl-o .tlink { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-d { flex: none; }
+.fol-msg { margin: 4px 14px 10px; }
+.fol-add { justify-self: center; margin-top: 4px; }
+
+/* Händelser (2026-12-12): avspark, halvtid, andra halvlek och slutsignal som tunna avdelare i mitten. */
+.mp-ev.mp-per { display: flex !important; align-items: center; gap: 10px; padding: 6px 4px !important; border-bottom: 0 !important; font-size: .75rem; font-weight: 600; color: var(--on-surface-variant); letter-spacing: .02em; }
+.mp-ev.mp-per::before, .mp-ev.mp-per::after { content: ''; flex: 1; height: 1px; background: var(--outline-variant); }
