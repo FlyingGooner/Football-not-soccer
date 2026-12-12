@@ -71,7 +71,14 @@ function renderTable() {
   const rows = liveTable(L(league).table, L(league).league);   // pågående matcher räknas in (2026-11-29)
   const isLive = Array.isArray(rows) && rows.some((r) => r.live);
   $('table-title').textContent = leagueById(league).name + (isLive ? ' · live' : '');
-  if (!rows || !rows.length) { fill($('table-full'), noTable()); return; }
+  const box = $('table-full'), same = box.__fxLeague === league && !box.__fxLoading;   // samma liga igen (t.ex. live): raderna glider till sina nya platser
+  box.__fxLeague = league;
+  if (!rows || !rows.length) { fill(box, noTable()); fx.loaded(box, true); return; }
+  const draw = () => renderTableRows(rows, isLive);
+  if (same) fx.flip(() => box.querySelectorAll('tr[data-team]'), (r) => r.dataset.team, draw); else draw();
+  fx.loaded(box, false, 'tr, h3, .legend');
+}
+function renderTableRows(rows, isLive) {
   // Group tables (World Cup, Euro …): one table per group with its name, no zones.
   const groups = [...new Set(rows.map((r) => r.group).filter(Boolean))];
   if (groups.length) { fill($('table-full'), groups.map((g) => [el('h3', { class: 'grp', text: g }), fullTable(rows.filter((r) => r.group === g), league)])); return; }

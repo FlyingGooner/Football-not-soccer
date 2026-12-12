@@ -858,3 +858,17 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 #match-list .lm.mc > .s:has(.live) .sc, .spot.is-live .sp-score { color: var(--on-surface); }
 #match-list .lm.mc > .t, #match-list .lm.mc.lead-h > .t, #match-list .lm.mc.lead-a > .t { color: var(--on-surface) !important; opacity: 1 !important; font-weight: 500 !important; }
 #match-list .lm.mc > .t.fol { font-weight: 700 !important; }   /* laget man följer (★) är fortfarande fet */
+/* Rörelser 2026-12-12 (fx.js): matchsidans flikmarkering som glider, mål på matchsidan, staplar från mitten, laddning som skimrar. */
+.mp-tab { position: relative; z-index: 1; }
+.mp-ind { position: absolute; z-index: 0; border-radius: 999px; background: var(--primary); pointer-events: none; }
+.mp-tab.on.fx-ind { background: transparent; }
+.det-half.h .det-bar { transform-origin: 100% 50%; }
+.det-half.a .det-bar { transform-origin: 0 50%; }
+.mp-hero.goal { animation: fns-goal-ring 1.8s ease-out; }
+@keyframes fns-goal-ring { 0%, 30% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.mp-hero.goal .mp-score { display: inline-block; animation: fns-tick 600ms cubic-bezier(.3,1.6,.5,1); }
+.fx-loading { background: linear-gradient(90deg, var(--muted) 35%, var(--text) 50%, var(--muted) 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-shimmer 1.6s linear infinite; }
+.fx-skel { height: 36px; margin: 6px 0; border-radius: 12px; background: linear-gradient(90deg, var(--line) 30%, color-mix(in srgb, var(--line) 40%, transparent) 50%, var(--line) 70%) 0 0 / 300% 100%; animation: fx-shimmer 1.6s linear infinite; }
+.fx-skel.h { width: 40%; height: 14px; margin: 14px 0 10px 8px; border-radius: 7px; }
+@keyframes fx-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .mp-hero.goal, .mp-hero.goal .mp-score, .fx-loading, .fx-skel { animation: none !important; } .fx-loading { color: var(--muted); background: none; } }

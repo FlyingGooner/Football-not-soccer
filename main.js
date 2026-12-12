@@ -62,10 +62,11 @@ addEventListener('popstate', () => {
 // ---------- League, followed teams, favourite ----------
 function setLeague(id) {
   if (!isLeague(id) || id === league) return;
+  const ids = pickerLeagues(layout), dir = ids.indexOf(id) < ids.indexOf(league) ? -1 : 1;   // ligans plats i raden: åt vilket håll tabellen glider
   league = id;
   extra = { next: 0, past: 0 };
   store.set(CONFIG.keys.league, league);
-  render();
+  if (view === 'table') fx.swap($('table-card'), dir, render); else render();   // 2026-12-12: gamla tabellen glider ut, nya in (tryck och svep)
   renderStatus(lastUpdated() ? 'Hämtar ny data…' : '');
   // Debounce: swiping past several leagues only fetches the one you stop on.
   clearTimeout(leagueTimer);

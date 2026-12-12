@@ -57,7 +57,10 @@ function expandable(row, m, tag = 'div') {
     fill(box, eventsView({ ...m, events: evs }, m.state === 'post'),
       el('button', { type: 'button', class: 'link det-btn', text: 'Matchsida ›', on: { click: (e) => { e.stopPropagation(); openMatch(m); } } }));
   };
-  const toggle = () => { if (openMatches.has(m.id)) openMatches.delete(m.id); else openMatches.add(m.id); sync();
+  const toggle = () => {
+    // 2026-12-12: ihopfällning – det utfällda tonar ut och krymper mot raden (bilden ligger kvar medan raderna under glider upp).
+    if (openMatches.has(m.id) && box.firstChild) fx.ghost(box, [{ opacity: 1, scale: '1 1' }, { opacity: 0, scale: '1 .85' }], { ms: 130, origin: 'top center' });
+    if (openMatches.has(m.id)) openMatches.delete(m.id); else openMatches.add(m.id); sync();
     if (openMatches.has(m.id) && !matchMedia('(prefers-reduced-motion: reduce)').matches) { box.classList.remove('lmx-in'); void box.offsetWidth; box.classList.add('lmx-in'); } };   // 2026-12-11: kortet växer fram, bara vid tryck (inte vid omritning)
   row.classList.add('tap'); row.setAttribute('role', 'button'); row.tabIndex = 0;
   row.addEventListener('click', toggle);
@@ -219,10 +222,11 @@ function renderLeagueMatches() {
     if (!ms.length) return null;
     return el('section', { class: 'dleague', 'data-lg': id }, el('h3', { class: 'dl-h', text: leagueById(id).name }), ms.map(matchRow));   // data-lg: ligans färg (styles.css, 2026-12-12)
   })].filter(Boolean);
-  if (secs.length > (fav ? 1 : 0)) { fill($('match-list'), secs); return; }
-  if (fav) { fill($('match-list'), fav, el('p', { class: 'dempty muted', text: loading ? 'Laddar…' : 'Inga matcher den här dagen.' })); return; }
-  if (loading) { fill($('match-list'), el('p', { class: 'muted', text: 'Laddar…' })); return; }
-  fill($('match-list'), el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' }));
+  const box = $('match-list'), done = (l) => fx.loaded(box, l, '.dleague, .dempty');   // 2026-12-12: korten tonar upp när datan kommit
+  if (secs.length > (fav ? 1 : 0)) { fill(box, secs); done(false); return; }
+  if (fav) { fill(box, fav, el('p', { class: 'dempty muted', text: loading ? 'Laddar…' : 'Inga matcher den här dagen.' })); done(loading); return; }
+  if (loading) { fill(box, el('p', { class: 'muted fx-loading', text: 'Laddar…' }), el('div', { 'aria-hidden': 'true' }, [0, 1].map(() => [el('div', { class: 'fx-skel h' }), el('div', { class: 'fx-skel' }), el('div', { class: 'fx-skel' })]))); done(true); return; }   // skelett som skimrar
+  fill(box, el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' })); done(false);
 }
 
 // Mina lag först (2026-12-11): stort kort med lagmärken, nedräkning eller live-ställning och form för följda lag. Tryck = matchsidan.
@@ -261,7 +265,11 @@ function onSwipe(node, fn, ok = () => true) {
 }
 // Whole screen between the top bar and the menu (not on the league buttons, which may scroll sideways).
 // 2026-12-01: svep i Matcher = byt dag, i Tabell = byt liga.
-onSwipe(document, (dir) => { if (view === 'matches') setDay(dayOff + dir); else if (view === 'table') swipeLeague(dir); },
+// 2026-12-12: svep i Matcher trycker på dagpilen, så att dagen glider åt rätt håll precis som med pilarna.
+onSwipe(document, (dir) => {
+  if (view === 'matches') { const b = document.querySelectorAll('#day-bar .dnav')[dir > 0 ? 1 : 0]; if (b && !b.disabled) b.click(); else setDay(dayOff + dir); }
+  else if (view === 'table') swipeLeague(dir);
+},
   (e) => !e.target.closest('header, nav, .league-picker, dialog, input, textarea, select'));
 
 
