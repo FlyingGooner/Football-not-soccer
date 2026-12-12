@@ -1043,8 +1043,8 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .det-in { color: var(--win); font-weight: 600; } .det-out { color: var(--on-surface-variant); }
 .det-sub.out { color: var(--on-surface-variant); font-weight: 500; }
 /* 2026-12-12: Form i Enkel – fem små prickar, äldst till vänster. */
-#table-full .fcell { text-align: right; padding-right: 10px; white-space: nowrap; }
-#table-full th.fcell { padding-right: 10px; }
-.fdots { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
-.fd { width: 7px; height: 7px; border-radius: 50%; background: var(--draw); }
+#table-full .fcell { text-align: right; padding-right: 16px; white-space: nowrap; }
+#table-full th.fcell { padding-right: 16px; }
+.fdots { display: inline-flex; gap: 5px; align-items: center; vertical-align: middle; }
+.fd { width: 6px; height: 6px; border-radius: 50%; background: var(--draw); }
 .fd.W { background: var(--win); } .fd.L { background: var(--loss); }
