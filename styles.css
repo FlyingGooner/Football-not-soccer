@@ -855,10 +855,16 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .lm-sec > summary::after, .lm-sec[open] > summary::after { content: ''; }
 @media (prefers-reduced-motion: reduce) { .chv, .lm-sec > summary::after { transition: none; } }
 
-/* Ställning (2026-12-12): vinnarens/ledarens siffra grön, lika = båda vanliga. Grönt blandas mot textfärgen så att kontrasten räcker i ljust och mörkt. */
-.sn-w { color: color-mix(in srgb, rgb(46 160 67) 78%, var(--on-surface)); }
-.spot.is-live .sp-score .sn-w { color: inherit; }
-/* Pågående: siffrorna följer samma regel (ledaren grön, annars vanlig färg); röd ton och minuten visar att matchen pågår. */
-#match-list .lm.mc > .s:has(.live) .sc .sn { color: var(--on-surface); }
-#match-list .lm.mc > .s:has(.live) .sc .sn-w { color: color-mix(in srgb, rgb(46 160 67) 78%, var(--on-surface)); }
-#match-list .lm.mc > .s:has(.live) .sc { color: var(--on-surface); }
+/* Vem vinner (2026-12-12, som en sportapp): ställningen i neutral färg, förlorarens siffra och namn dämpade, vinnarens namn fet,
+   och en liten grön pil vid ställningen som pekar mot vinnaren/ledaren. Lika = inget av det. Färgen aldrig på siffrorna. */
+:root { --win-mark: color-mix(in srgb, rgb(46 160 67) 82%, var(--on-surface)); }
+.sn-l { opacity: .42; }
+#match-list .lm.mc > .s:has(.live) .sc, .spot.is-live .sp-score { color: var(--on-surface); }
+#match-list .lm.mc > .s, .sp-score { position: relative; overflow: visible; } .sp-score { display: inline-block; }
+#match-list .lm.mc.lead-h > .s::before, #match-list .lm.mc.lead-a > .s::after,
+.sp-main:has(> .sp-side.win:first-child) .sp-score::before, .sp-main:has(> .sp-side.win:last-child) .sp-score::after {
+  content: ''; position: absolute; top: 50%; width: 0; height: 0; border-block: 5px solid transparent; translate: 0 -50%; }   /* ingen animering: raden ritas om vid varje liveuppdatering */
+#match-list .lm.mc.lead-h > .s::before, .sp-main:has(> .sp-side.win:first-child) .sp-score::before { left: -9px; border-right: 6px solid var(--win-mark); }
+#match-list .lm.mc.lead-a > .s::after, .sp-main:has(> .sp-side.win:last-child) .sp-score::after { right: -9px; border-left: 6px solid var(--win-mark); }
+.sp-main:has(> .sp-side.win) .sp-score::before { left: -14px; } .sp-main:has(> .sp-side.win) .sp-score::after { right: -14px; }
+.sp-side.lose .sp-name { opacity: .55; } .sp-side.win .sp-name { font-weight: 700; }
