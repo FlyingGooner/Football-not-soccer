@@ -1021,3 +1021,9 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 /* Händelser (2026-12-12): avspark, halvtid, andra halvlek och slutsignal som tunna avdelare i mitten. */
 .mp-ev.mp-per { display: flex !important; align-items: center; gap: 10px; padding: 6px 4px !important; border-bottom: 0 !important; font-size: .75rem; font-weight: 600; color: var(--on-surface-variant); letter-spacing: .02em; }
 .mp-ev.mp-per::before, .mp-ev.mp-per::after { content: ''; flex: 1; height: 1px; background: var(--outline-variant); }
+
+/* Statistik (2026-12-12): statistiken och händelserna som två kort, fliken Händelser borttagen. */
+.mp-body.multi { padding: 0 !important; background: none !important; }
+.mp-cards { display: grid; gap: 8px; }
+.mp-card { padding: 14px 12px; border-radius: 20px; background: var(--card); }
+.mp-ch { margin: 0 4px 6px; font-size: .875rem; font-weight: 600; color: var(--on-surface); letter-spacing: 0; text-transform: none; }

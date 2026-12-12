@@ -123,8 +123,9 @@ function freshMatch(m) {
   return all.find((x) => x.id === m.id) || m;
 }
 
-function mpEvents(m, d) {
+function mpEvents(m, d, quiet = false) {
   const evs = d && d.events && d.events.length ? d.events : (matchEvents(m) || []);
+  if (!evs.length && quiet) return null;
   if (!evs.length) return el('p', { class: 'muted small mp-empty', text: m.state === 'pre' ? 'Matchen har inte börjat.' : 'Inga händelser än.' });
   return el('ol', { class: 'mp-evs' }, [...evs].reverse().map((e) => {
     if (MP_PERIOD[e.kind]) return el('li', { class: `mp-ev mp-per k-${e.kind}` }, el('span', { text: MP_PERIOD[e.kind] }));   // avdelare: Avspark, Halvtid …
@@ -173,13 +174,18 @@ function renderMatch() {
   const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])
     .filter((e) => e.kind === 'goal' && e.teamId === id).map((e) => el('div', {}, el('span', { 'data-no-tr': '', text: e.name }), ` ${e.min}`)));
   // 2026-12-12: Kommentarer längst till vänster (den flik som oftast öppnas först i en pågående match).
-  // Fast ordning: Kommentarer, Händelser, Statistik, Startelvor (Kommentarer finns alltid när matchen har börjat, även innan något har kommenterats).
-  const tabs = m.state === 'pre' ? [['ev', 'Händelser']] : [['com', 'Kommentarer'], ['ev', 'Händelser'], ['stats', 'Statistik'], ['xi', 'Startelvor']];
+  // Fast ordning: Kommentarer, Statistik, Startelvor. 2026-12-12: fliken Händelser borttagen – händelserna är ett eget kort under statistiken.
+  // Före avspark finns ingen flikrad, bara nedräkningen ('ev' internt).
+  const tabs = m.state === 'pre' ? [['ev', 'Händelser']] : [['com', 'Kommentarer'], ['stats', 'Statistik'], ['xi', 'Startelvor']];
   const autoPicked = false;
-  if (!tabs.some(([id]) => id === mp.tab)) mp.tab = 'ev';
+  if (!tabs.some(([id]) => id === mp.tab)) mp.tab = tabs[0][0];
   let body, waiting = false;
   if (m.state !== 'pre' && (mp.tab !== 'ev' || mp.auto) && (!has || (!d && detailsLoading.has(m.id)))) { body = el('p', { class: 'muted small mp-empty', text: 'Hämtar…' }); waiting = true; }
-  else if (mp.tab === 'stats') body = d ? statsPanel(d) : el('p', { class: 'muted small mp-empty', text: 'Ingen statistik tillgänglig.' });
+  else if (mp.tab === 'stats') {   // två kort: statistiken, sedan händelserna (mål, kort, byten, halvlekar) om det finns några
+    const evs = mpEvents(m, d, true);
+    body = el('div', { class: 'mp-cards' }, el('section', { class: 'mp-card' }, d ? statsPanel(d) : el('p', { class: 'muted small mp-empty', text: 'Ingen statistik tillgänglig.' })),
+      evs ? el('section', { class: 'mp-card' }, el('h3', { class: 'mp-ch', text: 'Händelser' }), evs) : null);
+  }
   else if (mp.tab === 'xi') body = d ? xiPanel(d, m) : el('p', { class: 'muted small mp-empty', text: 'Ingen laguppställning tillgänglig.' });
   else if (mp.tab === 'com') body = mpCommentary(d);
   else body = m.state === 'pre'
@@ -196,7 +202,7 @@ function renderMatch() {
       !goalsOf.length ? null : el('div', { class: 'mp-scs' }, scorers(m.home.id), el('span', { class: 'mp-ball', 'aria-hidden': 'true', text: '⚽' }), scorers(m.away.id))),
     tabs.length < 2 ? null : el('div', { class: 'mp-tabs', role: 'tablist' }, tabs.map(([id, label]) => el('button', { type: 'button', role: 'tab', class: 'mp-tab' + (mp.tab === id ? ' on' : ''),
       'aria-selected': String(mp.tab === id), 'data-tab': id, text: label, on: { click: () => mpTab(id) } }))),
-    el('div', { class: 'mp-body' }, body));
+    el('div', { class: 'mp-body' + (mp.tab === 'stats' && !waiting ? ' multi' : '') }, body));
   if (sl && mpEl.querySelector('.mp-tabs')) mpEl.querySelector('.mp-tabs').scrollLeft = sl;   // flikraden hoppar inte tillbaka till början
   // 2026-12-12: data som kommer efter "Hämtar…" tonar in; ett nytt mål i pågående match lyser i rutan och siffrorna studsar.
   const kind = waiting ? 'wait' : 'data', score = scoreText(m.homeScore, m.awayScore);

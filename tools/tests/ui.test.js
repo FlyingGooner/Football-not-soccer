@@ -217,7 +217,7 @@ T.test('Lagsidan: laget, form, listor; tryck på spelad match → matchsidan med
   const m = T.$('#team-last .hero');
   click(m);   // 2026-12-12: direkt till matchsidan (som FotMob)
   T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'matchsidan öppen, ett steg');
-  await T.until(() => T.$('#match-page .mp-tab[data-tab="ev"]'), 'flikarna'); click('#match-page .mp-tab[data-tab="ev"]');
+  await T.until(() => T.$('#match-page .mp-tab[data-tab="stats"]'), 'flikarna'); click('#match-page .mp-tab[data-tab="stats"]');   // händelserna: kort under statistiken
   await T.until(() => (T.$('#match-page .mp-evs') || {}).textContent?.includes('S. Summary'), 'mål från summary');
   T.ok(__calls.some((c) => /\/eng\.1\/summary\?event=\d+$/.test(c.url)), 'summary-anrop');
   T.eq(Object.keys(JSON.parse(localStorage.getItem('fns.goals.v1'))).length, 1);
@@ -227,14 +227,14 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   const n = __calls.length, tabs = () => document.querySelectorAll('#match-page .mp-tab');
   click('#team-last .hero');
   T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'sidan öppen, ett steg');
-  T.eq([...tabs()].map((t) => t.dataset.tab), ['com', 'ev', 'stats', 'xi'], 'Kommentarer längst till vänster, Händelser bredvid');
+  T.eq([...tabs()].map((t) => t.dataset.tab), ['com', 'stats', 'xi'], 'Kommentarer, Statistik, Startelvor – ingen flik Händelser (2026-12-12)');
   T.eq(T.$('#match-page .mp-tab.on').dataset.tab, 'com', 'alltid Kommentarer först (2026-12-12)');
   tabs()[1].click();
-  T.ok(T.$('#match-page .mp-ev'), 'händelser');
-  tabs()[2].click();
   await T.until(() => T.$('#match-page .det-stats'), 'statistik');
   T.ok(T.$('#match-page .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
-  tabs()[3].click();
+  T.eq(document.querySelectorAll('#match-page .mp-card').length, 2, 'två kort: statistik och händelser');
+  T.ok(T.$('#match-page .mp-card:last-child .mp-ev'), 'händelserna i andra kortet');
+  tabs()[2].click();
   T.eq(document.querySelectorAll('#match-page .det-xi li').length, 22, 'två elvor');
   // Svep (2026-12-12): höger → förra fliken, vänster vid sista fliken stannar, kort drag byter inte.
   const sw = (x0, x1) => { const b = T.$('#match-page .mp-body'), t = (x) => new Touch({ identifier: 1, target: b, clientX: x, clientY: 300 });
@@ -242,7 +242,7 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
     for (let i = 1; i <= 4; i++) b.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [t(x0 + (x1 - x0) * i / 4)] }));
     b.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [t(x1)] }));
     return T.$('#match-page .mp-tab.on').dataset.tab; };
-  T.eq([sw(300, 40), sw(40, 300), sw(200, 230), sw(40, 300)], ['xi', 'stats', 'stats', 'ev'], 'svep byter flik');
+  T.eq([sw(300, 40), sw(40, 300), sw(200, 230), sw(40, 300)], ['xi', 'stats', 'stats', 'com'], 'svep byter flik');
   T.ok(!T.$('#match-page').hidden, 'svep stänger inte sidan');
   T.ok(__calls.length <= n + 1, 'högst ett anrop');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger');
