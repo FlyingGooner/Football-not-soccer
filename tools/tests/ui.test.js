@@ -278,14 +278,11 @@ T.test('Följer (2026-12-12): ett rent kort per lag – rubrik, nästa match, se
   const first = T.$('#lag-cards .card.lag');
   T.ok(first.querySelector('.fn.is-live .live'), 'pågående match först, med live-tid');
   T.ok([...document.querySelectorAll('#lag-cards .card.lag')].every((c) => c.querySelector('.fn, .fol-msg')), 'nästa match eller en rad i varje kort');
-  T.ok(T.$('#lag-cards .fl .fl-r') && T.$('#lag-cards .fl .fl-sc'), 'senaste resultatet');
+  T.ok(!T.$('#lag-cards .fl'), 'ingen Senast-rad (finns i formen)');
   T.eq(T.$('#lag-cards .fn .fn-t.me') ? 1 : 0, 1, 'laget självt i fet stil');
   click(T.$('#lag-cards .fn'));
   T.ok(!T.$('#match-page').hidden, 'nästa match → matchsidan');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd');
-  click(T.$('#lag-cards .fl'));
-  T.ok(!T.$('#match-page').hidden, 'senaste → matchsidan');
-  history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd igen');
   click('#lag-cards [data-team="202"] .lag-open');
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Esp 2', 'lagnamnet öppnar lagets vy');

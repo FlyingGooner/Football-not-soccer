@@ -306,3 +306,4 @@ Tryck på en match (rad i Matcher, Följer, Favorit och Lag) öppnar matchsidan 
 - **Matcher (2026-12-12):** pågående matchs minut står i en egen kolumn till vänster i raden (som FotMob); ställningen står ensam i mitten så att raden är symmetrisk.
 - **Form på lagsidan (2026-12-12):** formen i lagraden är samma prickar som i tabellen (fem senaste ligamatcher); tryck fäller ut matcherna under lagraden (`formList()`/`formBtn()` i views/matches.js, delas med tabellen). Byte av lag fäller ihop.
 - **Form i Följer (2026-12-12):** varje lagkort har formprickarna i rubriken före placeringen; tryck på prickarna fäller ut de fem matcherna i kortet (ett lag i taget), resten av rubriken öppnar lagsidan.
+- **Följer (2026-12-12):** Senast-raden borttagen – senaste matchen är den sista pricken i formen och står först när formen fälls ut.

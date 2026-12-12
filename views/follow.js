@@ -16,15 +16,6 @@ function folNext(m, t) {
     : el('span', { class: 'fn-m' }, scoreEl(m, 'fn-sc'), liveEl('live', m));
   return tappable(el('div', { class: 'fn' + (m.state === 'in' ? ' is-live' : '') }, side(m.home, cls(hs, as), true), mid, side(m.away, cls(as, hs), false)), m);
 }
-function folLast(m, t) {
-  const o = opponent(m, t.id), home = isHomeFor(m, t.id), r = resultOf(m, t.id);
-  return tappable(el('div', { class: 'fl' },
-    el('span', { class: 'fl-k', text: 'Senast' }),
-    r ? el('span', { class: `fl-r ${r}`, 'aria-label': RESULT_LONG[r], text: RESULT_SHORT[r] }) : null,
-    el('span', { class: 'fl-sc', text: scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore) }),
-    el('span', { class: 'fl-o' }, logo(o.logo), teamName(o, m.leagueId)),
-    el('span', { class: 'fl-d', text: fmtShort.format(new Date(m.date)) })), m);
-}
 let folFormOpen = null;   // lag-id vars formmatcher är utfällda (ett i taget)
 function folForm(t, ms) {
   const fm = (ms || []).filter((m) => m.state === 'post' && m.leagueId === t.leagueId && resultOf(m, t.id)).slice(-5), open = folFormOpen === String(t.id) && fm.length > 0;
@@ -39,20 +30,20 @@ function renderFollowed() {
   const now = Date.now();
   const data = teams.follow.map((t) => {
     const ms = (teamData(t) || {}).matches, list = ms || [];
-    const live = list.find((m) => m.state === 'in'), up = list.find((m) => m.state === 'pre'), last = list.filter((m) => m.state === 'post').pop();
+    const live = list.find((m) => m.state === 'in'), up = list.find((m) => m.state === 'pre');
     const next = live || up;
-    return { t, ms, next, last, key: live ? -1 : up ? new Date(up.date) - now : Infinity };
+    return { t, ms, next, key: live ? -1 : up ? new Date(up.date) - now : Infinity };
   }).sort((a, b) => a.key - b.key);
   // Tabellplacering i lagets liga ("1:a · PL"), om tabellen finns i cachen.
   const ord = (n) => `${n}:${[1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? 'a' : 'e'}`;
   const rankOf = (t) => { const r = (L(t.leagueId).table || []).find((x) => String(x.id) === String(t.id)); return r && r.rank ? `${ord(r.rank)} · ${(leagueById(t.leagueId) || {}).short || ''}` : null; };
-  fill($('lag-cards'), data.map(({ t, ms, next, last }) => el('section', { class: 'card lag fol', 'data-team': t.id },
+  fill($('lag-cards'), data.map(({ t, ms, next }) => el('section', { class: 'card lag fol', 'data-team': t.id },
     // 2026-12-12: formen som prickar i rubriken (som tabellen och lagsidan); tryck på prickarna fäller ut matcherna i kortet, resten av raden öppnar lagsidan.
     el('div', { class: 'lag-open fol-h', role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId), keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTeam(t, t.leagueId); } } } },
       logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), folForm(t, ms).btn, rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
     folForm(t, ms).list,
     !ms ? el('p', { class: 'muted small fol-msg', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' })
-      : [next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' }), last ? folLast(last, t) : null])),
+      : [next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' })])),   // 2026-12-12: ingen Senast-rad – senaste matchen står i formen
   teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);
 }
 
