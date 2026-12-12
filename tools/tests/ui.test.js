@@ -46,7 +46,7 @@ T.test('Matcher: svep byter dag, lodrätt svep ignoreras, ‹ › och tryck på 
   T.ok(!T.$('#match-list .live'), 'ingen live i morgon');
   swipe(T.$('#card-matches'), 100, 300); swipe(T.$('#card-matches'), 100, 300);
   T.eq(T.$('#day-bar .dmain').textContent, 'I går');
-  T.ok(T.$('#match-list .end').textContent === 'Slut', 'spelade med Slut');
+  T.ok(!T.$('#match-list .end') && ![...document.querySelectorAll('#match-list .lm')].some((r) => r.textContent.includes('Slut')), 'spelade utan Slut');
   for (let i = 0; i < 20; i++) click('#day-bar .dnav:first-child');
   T.eq(dayOff, -DAY_MAX, 'högst två veckor bakåt');
   T.ok(T.$('#day-bar .dnav:first-child').disabled, '‹ avstängd');

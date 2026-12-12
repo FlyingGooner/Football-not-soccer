@@ -869,6 +869,8 @@ html body::before { content: none; background: none; animation: none; }
 .lm .s:has(.live), .sp-mid, .mp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 #match-list .lm.mc > .s:has(.live) { height: auto !important; min-height: 0 !important; padding: 2px 0 !important; }
 .mp-mid .live { font-size: .9375rem !important; padding: 2px 12px !important; margin-top: 6px !important; }
+/* 2026-12-12: ingen ruta runt ställning eller tid i matchraderna (som FotMob) – en spelad match syns på att tiden är borta. */
+.lm.mc > .s, #match-list .lm.mc > .s, .dleague .lm.mc .s { background: none !important; box-shadow: none !important; }
 /* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #4c8c2b (2026-12-12).
    Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
   :root {

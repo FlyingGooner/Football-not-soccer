@@ -142,7 +142,7 @@ function matchRow(m) {
   const { hs, as, scored, cls } = sides(m);
   const mid = m.state === 'pre' ? el('span', { class: 's', text: fmtTime.format(m.date) })
     : el('span', { class: 's' }, scoreEl(m, 'sc'),
-      m.state === 'in' ? liveEl('live', m) : el('span', { class: 'end', text: 'Slut' }));
+      m.state === 'in' ? liveEl('live', m) : null);   // 2026-12-12: inget "Slut"
   // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
   const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
   const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id },
@@ -213,7 +213,7 @@ function spotCard(m, ids) {
   const mid = m.state === 'pre'
     ? el('div', { class: 'sp-mid' }, el('span', { class: 'sp-time', text: fmtTime.format(d) }), el('span', { class: 'sp-cd', 'data-kickoff': m.date, text: countdown(d - Date.now()) }))
     : el('div', { class: 'sp-mid' }, scoreEl(m, 'sp-score'),
-      live ? liveEl('sp-live', m) : el('span', { class: 'sp-cd', text: 'Slut' }));
+      live ? liveEl('sp-live', m) : null);
   const card = el('div', { class: 'spot' + (live ? ' is-live' : ''), role: 'button', tabindex: 0, 'aria-label': `${m.home.name} mot ${m.away.name}, öppna matchen`,
     on: { click: () => openMatch(m), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(m); } } } },
     el('div', { class: 'sp-top' }, el('span', { text: compShort(m) }), el('span', { text: live ? 'Pågår' : m.state === 'pre' ? '' : fmtDate.format(d) })),
