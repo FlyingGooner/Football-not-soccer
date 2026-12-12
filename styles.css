@@ -973,3 +973,15 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
     --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
   } }
 /* M3-tokens:end */
+
+/* Toppen tät (2026-12-12, minimalistiskt): namn och version små. Statusraden syns bara vid fel
+   eller meddelanden (t.ex. Hämtar…), inte "Uppdaterad 16:52". Dagraden i Matcher på en rad: "Idag · lör 12 dec.". */
+.topbar { padding-top: 6px !important; padding-bottom: 2px !important; }
+#status:not(.error):not(.msg) { display: none; }
+.view { margin-top: 4px !important; }
+.day-bar { margin: 0 0 4px !important; }
+.day-bar .dnav, .day-bar .dtitle { min-height: 36px !important; }
+.day-bar .dtitle { flex-direction: row !important; align-items: baseline !important; gap: 6px !important; }
+.day-bar .dmain { font-size: 1rem !important; }
+.day-bar .dsub { font-size: 1rem !important; }
+.day-bar .dsub::before { content: '· '; }
