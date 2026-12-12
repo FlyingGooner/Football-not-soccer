@@ -1062,3 +1062,7 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .fx-on { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-hb { flex: none; width: 1.2em; font-size: .6875rem; font-weight: 600; color: var(--on-surface-variant); }
 .fx-d { flex: none; font-size: .75rem; color: var(--on-surface-variant); }
+/* 2026-12-12: minuten till vänster i Matcher – ställningen ensam i mitten. */
+#match-list .lm.mc { grid-template-columns: 36px 1fr auto 1fr; }
+#match-list .lm-st { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
+#match-list .lm-st .live { margin: 0 !important; font-size: .6875rem !important; }
