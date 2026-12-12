@@ -591,10 +591,23 @@ welcomeCheck();
 
 // Service worker + update snackbar ("Ny version finns – Ladda om") instead of a silent reload.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
+  // 2026-12-12: telefonen fastnade på en gammal version när appen bara låg i bakgrunden (då letade den aldrig efter en ny).
+  // Nu: leta efter ny version varje gång appen visas igen. Kommer den inom några sekunder efter start, eller medan appen
+  // ligger i bakgrunden, laddas den om direkt (appen har inga inmatade data som kan gå förlorade); annars Ladda om-rutan,
+  // och omladdning nästa gång appen visas.
+  const hadController = !!navigator.serviceWorker.controller, t0 = Date.now();
+  let reg = null, pending = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; }).catch(() => null);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadController) snackbar('Ny version finns', 'Ladda om', () => location.reload(), 0);
+    if (!hadController) return;
+    if (Date.now() - t0 < 4000 || document.hidden) { location.reload(); return; }
+    pending = true;
+    snackbar('Ny version finns', 'Ladda om', () => location.reload(), 0);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (pending) { location.reload(); return; }
+    if (reg) reg.update().catch(() => null);
   });
 }
 

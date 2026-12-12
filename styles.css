@@ -857,6 +857,18 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 @media (prefers-reduced-motion: reduce) { .mp-hero.goal, .mp-hero.goal .mp-score, .fx-loading, .fx-skel { animation: none !important; } }
 /* 2026-12-12 (användarens beslut): inga övertoningar i appen – klara, tydliga färger. Skenet bakom rubriken (polish.css, gemensam fil) stängs av här. */
 html body::before { content: none; background: none; animation: none; }
+/* Pågående match (2026-12-12, som FotMob): ingen röd ruta. Ställningen står i mitten och tiden under i en grön etikett, båda centrerade.
+   Gäller matchrader, Mina lag-kortet och matchsidan. */
+:root { --live-bg: #0f7f3c; --on-live: #ffffff; }
+.lm .s:has(.live), .lm.mc > .s:has(.live), #match-list .lm.mc > .s:has(.live) { background: none !important; }
+.lm .s:has(.live) .sc, #match-list .lm.mc > .s:has(.live) .sc, .spot.is-live .sp-score { color: var(--on-surface) !important; }
+.live, .lm .s .live, .lm.mc > .s .live, #match-list .lm.mc > .s .live, .dleague .lm .s .live, #match-list .dleague .lm .s .live, .sp-live {
+  display: flex !important; width: max-content; margin: 3px auto 0 !important; padding: 1px 8px !important; border-radius: 999px !important;
+  background: var(--live-bg) !important; color: var(--on-live) !important; font-size: .75rem !important; font-weight: 700; line-height: 1.35 !important; letter-spacing: 0; }
+#match-list .lm.mc > .s .live::before, .sp-live::before { content: none !important; }
+.lm .s:has(.live), .sp-mid, .mp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#match-list .lm.mc > .s:has(.live) { height: auto !important; min-height: 0 !important; padding: 2px 0 !important; }
+.mp-mid .live { font-size: .9375rem !important; padding: 2px 12px !important; margin-top: 6px !important; }
 /* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #4c8c2b (2026-12-12).
    Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
   :root {

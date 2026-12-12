@@ -221,10 +221,12 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   click('#team-last .hero');
   T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'sidan öppen, ett steg');
   T.ok(T.$('#match-page .mp-ev'), 'händelser');
-  tabs()[1].click();
+  T.eq([...tabs()].map((t) => t.dataset.tab), ['com', 'ev', 'stats', 'xi'], 'Kommentarer längst till vänster, Händelser bredvid');
+  T.eq(T.$('#match-page .mp-tab.on').dataset.tab, 'ev', 'mål finns: Händelser först');
+  tabs()[2].click();
   await T.until(() => T.$('#match-page .det-stats'), 'statistik');
   T.ok(T.$('#match-page .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
-  tabs()[2].click();
+  tabs()[3].click();
   T.eq(document.querySelectorAll('#match-page .det-xi li').length, 22, 'två elvor');
   // Svep (2026-12-12): höger → förra fliken, vänster vid sista fliken stannar, kort drag byter inte.
   const sw = (x0, x1) => { const b = T.$('#match-page .mp-body'), t = (x) => new Touch({ identifier: 1, target: b, clientX: x, clientY: 300 });

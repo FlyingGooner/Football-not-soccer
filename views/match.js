@@ -133,6 +133,7 @@ function mpIcon(evs, e) {
   return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[e.kind] || '';
 }
 function mpCommentary(d) {
+  if (!d || !d.commentary.length) return el('p', { class: 'muted small mp-empty', text: 'Inga kommentarer än.' });
   // 2026-12-12: mål, kort, straff, byten, VAR och halvlekar får en ikon; mål och röda kort syns extra tydligt.
   return el('ol', { class: 'mp-com' }, d.commentary.map((c) => el('li', { class: c.kind ? `k-${c.kind}` : null },
     c.min || COM_ICON[c.kind] ? el('b', { class: 'mp-min' }, c.min || null, COM_ICON[c.kind] ? el('span', { class: 'mp-cic', 'aria-hidden': 'true', text: COM_ICON[c.kind] }) : null) : null,
@@ -162,11 +163,12 @@ function renderMatch() {
   const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])
     .filter((e) => e.kind === 'goal' && e.teamId === id).map((e) => el('div', {}, el('span', { 'data-no-tr': '', text: e.name }), ` ${e.min}`)));
   // 2026-12-12: Kommentarer längst till vänster (den flik som oftast öppnas först i en pågående match).
-  const tabs = [...(d && d.commentary.length ? [['com', 'Kommentarer']] : []), ['ev', 'Händelser'], ...(m.state === 'pre' ? [] : [['stats', 'Statistik'], ['xi', 'Startelvor']])];
+  // Fast ordning: Kommentarer, Händelser, Statistik, Startelvor (Kommentarer finns alltid när matchen har börjat, även innan något har kommenterats).
+  const tabs = m.state === 'pre' ? [['ev', 'Händelser']] : [['com', 'Kommentarer'], ['ev', 'Händelser'], ['stats', 'Statistik'], ['xi', 'Startelvor']];
   let autoPicked = false;
   if (mp.auto && (m.state === 'pre' || d || !detailsLoading.has(m.id))) {
     const evs = (d && d.events && d.events.length ? d.events : matchEvents(m)) || [];
-    mp.tab = m.state !== 'pre' && !evs.length && tabs.some(([id]) => id === 'com') ? 'com' : 'ev';
+    mp.tab = m.state !== 'pre' && !evs.length && d && d.commentary.length ? 'com' : 'ev';
     mp.auto = false; autoPicked = mp.tab !== 'ev';
   }
   if (!tabs.some(([id]) => id === mp.tab)) mp.tab = 'ev';
