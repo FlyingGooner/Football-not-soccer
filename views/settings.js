@@ -1,7 +1,8 @@
 // Football, not soccer – Inställningar, status och Utseende. Vanligt skript (delar globalt scope med app.js).
 'use strict';
 function renderSettings() {
-  $('hint-team').textContent = team ? team.name : teams.follow.length ? `${teams.follow.length} lag` : 'Inga lag';
+  const nl = pickerLeagues(layout).length;
+  $('hint-team').textContent = (team ? team.name : teams.follow.length ? `${teams.follow.length} lag` : 'Inga lag') + ` · ${nl} ${nl === 1 ? 'liga' : 'ligor'}`;
   $('hint-follow').textContent = `${teams.follow.length} av ${TEAM_MAX}`;
   fill($('follow-list'), teams.follow.length ? teams.follow.map((t) => {
     const fav = teams.favorite === t.id;
@@ -48,24 +49,29 @@ function setLayout(v, l) {
   if (!shown.includes(league)) { setLeague(shown[0]); return; }
   render();
 }
+// Ordningslista (↑ ↓) för en vy i LAYOUT. Ligor: + / ✓ följer (2026-12-12, egen rad under Lag och ligor); kort: ● / ○ visar.
+function layoutList(v, name) {
+  const { order, hidden } = layoutOf(layout, v), label = Object.fromEntries(LAYOUT[v]), lg = v === 'leagues';
+  const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; setLayout(v, { order: o, hidden }); };
+  return [el('ul', { class: 'rows lay-list', 'data-view': v }, order.map((id, i) => {
+      const off = hidden.includes(id);
+      const toggle = () => setLayout(v, { order, hidden: off ? hidden.filter((x) => x !== id) : [...hidden, id] });
+      return el('li', { class: 'row' + (off ? ' l-off' : '') },
+        el('span', { class: 'row-name', text: label[id] }),
+        el('button', { type: 'button', class: 'icon-btn sm', disabled: i === 0, 'aria-label': `Flytta upp ${label[id]}`, text: '↑', on: { click: () => move(i, -1) } }),
+        el('button', { type: 'button', class: 'icon-btn sm', disabled: i === order.length - 1, 'aria-label': `Flytta ner ${label[id]}`, text: '↓', on: { click: () => move(i, 1) } }),
+        lg ? el('button', { type: 'button', class: 'icon-btn sm lay-eye', 'aria-pressed': String(!off), 'aria-label': `${off ? 'Följ' : 'Sluta följa'} ${label[id]}`, text: off ? '+' : '✓', on: { click: toggle } })
+          : el('button', { type: 'button', class: 'icon-btn sm lay-eye', 'aria-pressed': String(!off), 'aria-label': `${off ? 'Visa' : 'Dölj'} ${label[id]}`, text: off ? '○' : '●', on: { click: toggle } }));
+    })),
+    el('button', { type: 'button', class: 'btn text', 'data-reset': v, text: `Återställ ${name}`, on: { click: () => {   // 2026-11-23: Ångra
+      const before = layout[v]; setLayout(v, null);
+      if (before) snackbar(`${name} återställd`, 'Ångra', () => setLayout(v, before));
+    } } })];
+}
 function renderLayout() {
-  $('hint-layout').textContent = Object.keys(layout).length ? 'Egen' : 'Standard';
-  fill($('layout-body'), Object.entries(LAYOUT_VIEWS).map(([v, name]) => {
-    const { order, hidden } = layoutOf(layout, v), label = Object.fromEntries(LAYOUT[v]);
-    const move = (i, d) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d], o[i]]; setLayout(v, { order: o, hidden }); };
-    return [el('h2', { class: 'lay-h', text: name }),
-      el('ul', { class: 'rows lay-list', 'data-view': v }, order.map((id, i) => {
-        const off = hidden.includes(id);
-        return el('li', { class: 'row' + (off ? ' l-off' : '') },
-          el('span', { class: 'row-name', text: label[id] }),
-          el('button', { type: 'button', class: 'icon-btn sm', disabled: i === 0, 'aria-label': `Flytta upp ${label[id]}`, text: '↑', on: { click: () => move(i, -1) } }),
-          el('button', { type: 'button', class: 'icon-btn sm', disabled: i === order.length - 1, 'aria-label': `Flytta ner ${label[id]}`, text: '↓', on: { click: () => move(i, 1) } }),
-          el('button', { type: 'button', class: 'icon-btn sm lay-eye', 'aria-pressed': String(!off), 'aria-label': `${off ? 'Visa' : 'Dölj'} ${label[id]}`, text: off ? '○' : '●',
-            on: { click: () => setLayout(v, { order, hidden: off ? hidden.filter((x) => x !== id) : [...hidden, id] }) } }));
-      })),
-      el('button', { type: 'button', class: 'btn text', 'data-reset': v, text: `Återställ ${name}`, on: { click: () => {   // 2026-11-23: Ångra
-        const before = layout[v]; setLayout(v, null);
-        if (before) snackbar(`${name} återställd`, 'Ångra', () => setLayout(v, before));
-      } } })];
-  }));
+  const shown = pickerLeagues(layout).length, all = LAYOUT.leagues.length;
+  $('hint-leagues').textContent = `${shown} av ${all}`;
+  fill($('leagues-body'), el('p', { class: 'muted small', text: 'Ligorna du följer syns under Matcher och i Tabell, i den här ordningen. + följer, ✓ slutar följa, ↑ ↓ flyttar.' }), layoutList('leagues', 'Ligor'));
+  $('hint-layout').textContent = layout.fav ? 'Egen' : 'Standard';
+  fill($('layout-body'), el('h2', { class: 'lay-h', text: 'Favorit' }), layoutList('fav', 'Favorit'));
 }

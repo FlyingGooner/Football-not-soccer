@@ -187,11 +187,12 @@ function renderLeagueMatches() {
       .filter((m) => m && !seen.has(m.id) && seen.add(m.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
     if (!nxs.length) return null;   // 2026-12-09: alltid överst, även när matchen är samma dag (syns då också under sin liga)
     const today = fmtDayKey.format(dayAt(0)), tomorrow = fmtDayKey.format(dayAt(1));
-    const dayName = (m) => { const k = fmtDayKey.format(m.date); return m.state === 'in' || k === today ? 'Idag' : k === tomorrow ? 'I morgon' : fmtDate.format(new Date(m.date)); };
+    // 2026-12-12: kortet är detsamma på alla dagar – "I morgon" lästes som dagen efter den visade. Datum alltid; Idag/I morgon bara på dagens sida. Pågående: ingen rubrik (kortet och raden säger det själva).
+    const dayName = (m) => { const k = fmtDayKey.format(m.date), dt = fmtDate.format(new Date(m.date)); if (m.state === 'in') return ''; if (dayOff !== 0) return dt; return k === today ? `Idag · ${dt}` : k === tomorrow ? `I morgon · ${dt}` : dt; };
     const mark = (out, m) => { const row = [].concat(out)[0]; [[m.home, 0], [m.away, 1]].forEach(([t, i]) => { if (!ids.has(String(t.id))) return; const side = row.querySelectorAll('.t')[i], nm = side && side.querySelector('.tlink'); if (!nm) return;
       side.classList.add('fol'); side.insertBefore(el('span', { class: 'fstar fol-star', 'aria-label': 'Följer', text: '★' }), nm); }); return out; };
-    let last = null; const kids = [spotCard(nxs[0], ids)];   // 2026-12-11: Mina lag först – närmaste matchen som stort kort, resten som rader
-    nxs.slice(1).forEach((m) => { const d = dayName(m); if (d !== last) { kids.push(el('p', { class: 'dfav-d muted small', text: d })); last = d; } kids.push(mark(matchRow(m), m)); });
+    let last = dayName(nxs[0]); const kids = [last ? el('p', { class: 'dfav-d muted small', text: last }) : null, spotCard(nxs[0], ids)];   // datum även över det stora kortet   // 2026-12-11: Mina lag först – närmaste matchen som stort kort, resten som rader
+    nxs.slice(1).forEach((m) => { const d = dayName(m); if (d && d !== last) { kids.push(el('p', { class: 'dfav-d muted small', text: d })); last = d; } kids.push(mark(matchRow(m), m)); });
     return el('section', { class: 'dleague dfav' },
       el('h3', { class: 'dl-h' }, el('span', { 'aria-hidden': 'true', text: '⭐ ' }), el('span', { text: 'Följer' })), kids);
   })();

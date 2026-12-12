@@ -83,7 +83,7 @@ T.test('ligor: standard fyra i väljaren, VM väljs under Inställningar och vis
   const picker = () => [...T.$('#view-table .league-picker').children].map((b) => b.dataset.league);
   T.eq(picker(), ['eng.1', 'esp.1', 'ita.1', 'uefa.champions']);
   tab('settings');
-  click(T.$('.lay-list[data-view="leagues"] [aria-label="Visa VM"]'));
+  click(T.$('.lay-list[data-view="leagues"] [aria-label="Följ VM"]'));
   T.eq(JSON.parse(localStorage.getItem('fns.layout.v1')).leagues.hidden.includes('fifa.world'), false);
   tab('table');
   await settle();
@@ -261,7 +261,7 @@ T.test('Lag: märkesrad, favoriten först, filter, pågående match, Kommande/Sp
 });
 T.test('Inst.: följda lag, ★ byter favorit, ✕ slutar följa och tar bort cachen', () => {
   tab('settings');
-  T.eq(T.$('#hint-team').textContent, 'Eng 2');
+  T.eq(T.$('#hint-team').textContent, 'Eng 2 · 4 ligor');
   T.eq(T.$('#hint-follow').textContent, '7 av 8');
   click(document.querySelectorAll('#follow-list .rfav')[0]);   // Esp 2
   T.eq(favorite(), '202');
@@ -327,7 +327,7 @@ T.test('import: dialog, ersätt och ångra', async () => {
   T.ok(T.$('#imp-sum').textContent.includes('Favorit: Eng 5'), T.$('#imp-sum').textContent);
   click('#imp-ok');
   T.$('#import-dialog').close();
-  T.eq(T.$('#hint-team').textContent, 'Eng 5');
+  T.eq(T.$('#hint-team').textContent, 'Eng 5 · 4 ligor');
   click('#snack-action');   // Ångra
   T.ok(follows().includes('301') && favorite() === null, 'återställt');
 });
@@ -349,7 +349,7 @@ T.test('radera all data: alla fns.*-nycklar, andra appars nycklar kvar', () => {
   T.$('#confirm-dialog').close();
   T.eq(Object.keys(localStorage).filter((k) => k.startsWith('fns.')), []);
   T.eq(localStorage.getItem('bb.data'), '1');
-  T.eq(T.$('#hint-team').textContent, 'Inga lag');
+  T.eq(T.$('#hint-team').textContent, 'Inga lag · 4 ligor');
 });
 T.test('kortordning: flytta och dölja kort, sparas och återställs', async () => {
   tab('settings');
