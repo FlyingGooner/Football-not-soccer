@@ -94,6 +94,7 @@ function renderTable() {
   const rows = liveTable(L(league).table, L(league).league);   // pågående matcher räknas in (2026-11-29)
   const isLive = Array.isArray(rows) && rows.some((r) => r.live);
   $('table-title').textContent = leagueById(league).name;   // 2026-12-12: "Live" står i tabellens rubrikrad (som FotMob)
+  fill($('tview-slot'), tviewSeg());   // läget på samma rad som ligans namn (2026-12-12, sparar plats)
   const box = $('table-full'), same = box.__fxLeague === league && !box.__fxLoading;   // samma liga igen (t.ex. live): raderna glider till sina nya platser
   box.__fxLeague = league;
   if (!rows || !rows.length) { fill(box, noTable()); fx.loaded(box, true); return; }
@@ -104,6 +105,6 @@ function renderTable() {
 function renderTableRows(rows, isLive) {
   // Group tables (World Cup, Euro …): one table per group with its name, no zones.
   const groups = [...new Set(rows.map((r) => r.group).filter(Boolean))];
-  if (groups.length) { fill($('table-full'), tviewSeg(), groups.map((g) => [el('h3', { class: 'grp', text: g }), fullTable(rows.filter((r) => r.group === g), league, isLive && rows.some((r) => r.group === g && r.live))])); return; }
-  fill($('table-full'), [tviewSeg(), fullTable(rows, league, isLive), tableLegend(league, isLive, rows.some((r) => teams.follow.some((t) => t.id === r.id)))]);
+  if (groups.length) { fill($('table-full'), groups.map((g) => [el('h3', { class: 'grp', text: g }), fullTable(rows.filter((r) => r.group === g), league, isLive && rows.some((r) => r.group === g && r.live))])); return; }
+  fill($('table-full'), [fullTable(rows, league, isLive), tableLegend(league, isLive, rows.some((r) => teams.follow.some((t) => t.id === r.id)))]);
 }

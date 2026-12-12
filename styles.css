@@ -893,7 +893,25 @@ html body::before { content: none; background: none; animation: none; }
 #match-list > .dleague > .dl-h.tap { cursor: pointer; margin-right: 0; padding: 4px 6px 4px 0; border-radius: 8px; }
 #match-list > .dleague > .dl-h .dl-n { flex: 1; }
 #match-list > .dleague > .dl-h .chv { transform: rotate(-45deg); margin-right: 8px; }
-#table-card .league-dots { justify-content: flex-start; margin: -6px 10px 10px; }
+/* Tabell tätare (2026-12-12, "få in mer på höjden"): rubrik och läge på en rad, lägre rader, prickarna för ligabyte längst ner. */
+#table-card { padding: 4px 0 10px !important; }
+#table-card .tbl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 6px 16px; }
+#table-card #table-title { margin: 0 !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.125rem !important; line-height: 1.5rem; font-weight: 500 !important; }
+#table-card .seg.tview { flex: none; margin: 0; padding: 2px; }
+#table-card .seg.tview button { min-height: 28px; padding: 0 11px; font-size: .8125rem; }
+#table-full table.full th { height: 30px !important; font-size: .75rem !important; }
+#table-full table.full th.live-h { font-size: .8125rem !important; }
+#table-full table.full td { height: 36px !important; font-size: .875rem !important; }
+#table-full table.full td.pos { width: 28px !important; }
+#table-full .tname { gap: 8px !important; }
+#table-full .tname img, #table-full .tname .ph { width: 20px !important; height: 20px !important; }
+#table-full .tv-full .tname img, #table-full .tv-full .tname .ph { width: 18px !important; height: 18px !important; }
+#table-full .live-sc { padding: 1px 7px !important; font-size: .75rem !important; }
+#table-full .live-sc.dot { width: 8px; height: 8px; padding: 0 !important; }   /* Hel: rund prick som FotMob */
+.fchip { width: 20px !important; height: 20px !important; border-radius: 5px !important; font-size: .6875rem !important; }
+.fchip.last::after { bottom: -4px !important; }
+#table-full .legend { padding-top: 8px !important; }
+#table-card .league-dots { justify-content: center; margin: 8px 0 0; }
 /* Lagraden (2026-12-12): bara en knapp, Följ (fylld) / Följer (kontur), som FotMob. */
 #teambar-fol { flex-direction: row !important; width: auto !important; height: 36px !important; min-height: 36px; padding: 0 18px !important; border-radius: 999px !important;
   background: var(--primary) !important; color: var(--on-primary) !important; border: 1px solid var(--primary) !important; }
