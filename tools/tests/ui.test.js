@@ -101,8 +101,9 @@ T.test('ligor: följda överst i listan, VM väljs under Inställningar och visa
   T.eq(tv(), 'short');
   swipe(card, 300, 100);
   T.eq([league, tv()], ['fifa.world', 'full'], 'svep vänster → Hel, samma liga');
-  swipe(card, 300, 100); swipe(card, 300, 100);
-  T.eq(tv(), 'form', 'stannar vid Form');
+  swipe(card, 300, 100);
+  T.eq(tv(), 'full', 'stannar vid Hel (Form är prickar i Enkel)');
+  T.eq(document.querySelectorAll('#tview-slot button').length, 2, 'två lägen');
   swipe(card, 100, 300); swipe(card, 100, 300);
   T.eq(tv(), 'short');
   pickLeague('ger.1');   // en liga man inte följer

@@ -43,7 +43,7 @@ function lgMenu(open) {
 $('table-lg').addEventListener('click', (e) => { e.stopPropagation(); lgMenu($('lg-menu').hidden); });
 document.addEventListener('click', (e) => { if (!$('lg-menu').hidden && !e.target.closest('#lg-menu')) lgMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('lg-menu').hidden) lgMenu(false); });
-// Svep i Tabell (2026-12-12): byter läge Enkel ↔ Hel ↔ Form; tabellen glider åt svepets håll.
+// Svep i Tabell (2026-12-12): byter läge Enkel ↔ Hel; tabellen tonar över.
 function swipeTview(dir) {
   const ids = TVIEWS.map(([id]) => id), next = ids[ids.indexOf(tview) + dir];
   if (next) setTview(next);
@@ -53,10 +53,10 @@ document.addEventListener('click', () => { if (leagueMenuOpen) { leagueMenuOpen 
 
 // ---------- Rendering: table ----------
 const fmtGD = (n) => (n == null ? '–' : n > 0 ? `+${n}` : String(n));
-// Tabellen (2026-12-12, efter FotMob): tre lägen – Enkel (M, MS, P), Hel (M V O F +/− MS P) och Form (senaste fem).
+// Tabellen (2026-12-12, efter FotMob): två lägen – Enkel (form som prickar, M, MS, P) och Hel (M V O F +/− MS P).
 // Vita rader utan ton; zonen syns bara som en färgad kant till vänster. Pågående match: ställningen i en bubbla (Kort)
 // eller en prick (Hel), grön = laget leder, grå = oavgjort, röd = laget ligger under. Valt läge sparas i fns.tview.v1.
-const TVIEWS = [['short', 'Enkel'], ['full', 'Hel'], ['form', 'Form']];
+const TVIEWS = [['short', 'Enkel'], ['full', 'Hel']];   // 2026-12-12: Form är prickar i Enkel, ingen egen vy (sparat 'form' → Enkel)
 let tview = (() => { try { const v = localStorage.getItem('fns.tview.v1'); return TVIEWS.some(([id]) => id === v) ? v : 'short'; } catch { return 'short'; } })();
 // 2026-12-12: byte av läge är lugnt – tabellen står kvar och tonar bara över, med en liten knuff åt det håll man går (inget spöke, ingen glidning av hela tabellen).
 function setTview(v) {
@@ -76,21 +76,20 @@ function liveScore(r, lid, dot) {
   return el('span', { class: `live-sc ${liveRes(m, r.id)}${dot ? ' dot' : ''}`, role: 'button', tabindex: 0, 'data-no-tr': '', 'aria-label': `${m.home.name} ${scoreText(m.homeScore, m.awayScore)} ${m.away.name}`,
     text: dot ? '' : scoreText(m.homeScore, m.awayScore), on: { click: open, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); } } });
 }
-const formChips = (rs) => el('span', { class: 'fchips', 'aria-label': 'Form ' + rs.map((x) => RESULT_SHORT[x]).join(' ') },
-  rs.map((x, i) => el('span', { class: `fchip ${x}${i === rs.length - 1 ? ' last' : ''}`, 'aria-hidden': 'true', text: RESULT_SHORT[x] })));
+// Form i Enkel (2026-12-12): de fem senaste ligamatcherna som små prickar, äldst till vänster; grön vinst, grå oavgjort, röd förlust.
+const tblForm = (rs) => el('span', { class: 'fdots', role: 'img', 'aria-label': rs.length ? 'Form ' + rs.map((x) => RESULT_SHORT[x]).join(' ') : 'Ingen form' },
+  rs.map((x) => el('i', { class: 'fd ' + x })));
 function tableRow(r, lid, rows, pickable) {
   const v = (x) => (x == null ? '–' : String(x));
   const z = zoneOf(lid, r.rank, rows);
   const followed = teams.follow.find((t) => t.id === r.id);
   const name = el('span', { class: 'tname' }, logo(r.logo), el('span', { class: 'tn', text: r.name }),
     followed ? el('span', { class: 'fstar', 'aria-label': 'Följer', text: '★' }) : null,
-    tview === 'form' ? null : r.live ? liveScore(r, lid, tview === 'full') : null);
-  const cells = tview === 'form'
-    ? [el('td', { class: 'fcell' }, formChips(formOf(r.id, L(lid).league)))]
-    : tview === 'full'
+    r.live ? liveScore(r, lid, tview === 'full') : null);
+  const cells = tview === 'full'
       ? [el('td', { text: v(r.played) }), el('td', { text: v(r.w) }), el('td', { text: v(r.d) }), el('td', { text: v(r.l) }),
         el('td', { class: 'gfa', text: r.gf == null || r.ga == null ? '–' : `${r.gf}-${r.ga}` }), el('td', { text: fmtGD(r.gd) }), el('td', { class: 'pts', text: v(r.pts) })]
-      : [el('td', { text: v(r.played) }), el('td', { text: fmtGD(r.gd) }), el('td', { class: 'pts', text: v(r.pts) })];
+      : [el('td', { class: 'fcell' }, tblForm(formOf(r.id, L(lid).league))), el('td', { text: v(r.played) }), el('td', { text: fmtGD(r.gd) }), el('td', { class: 'pts', text: v(r.pts) })];
   const tr = el('tr', { class: [z ? z.cls : '', followed ? 'me' : ''].join(' ').trim() || null },
     el('td', { class: 'pos', text: v(r.rank) }), el('td', { class: 'team' }, name), ...cells);
   // The team's own colour (strict #rrggbb) via CSSOM – never a style attribute.
@@ -111,8 +110,7 @@ const tapTeam = (r, lid) => openTeam(r, lid);
 const tableHead = (live) => el('thead', null, el('tr', null,
   live ? el('th', { colspan: 2, class: 'live-h' }, el('span', { class: 'live-h-dot', 'aria-hidden': 'true' }), 'Live')
     : [el('th', { class: 'pos', text: '#' }), el('th', { class: 'team', text: 'Lag' })],
-  tview === 'form' ? el('th', { class: 'fcell', text: 'Senaste 5' })
-    : (tview === 'full' ? ['M', 'V', 'O', 'F', '+/−', 'MS', 'P'] : ['M', 'MS', 'P']).map((t) => el('th', { class: t === '+/−' ? 'gfa' : null, text: t }))));
+  (tview === 'full' ? ['M', 'V', 'O', 'F', '+/−', 'MS', 'P'] : ['Form', 'M', 'MS', 'P']).map((t) => el('th', { class: t === '+/−' ? 'gfa' : t === 'Form' ? 'fcell' : null, text: t }))));
 // Förklaring: bara zonerna (färgad kant) och stjärnan = följer.
 const tableLegend = (lid, live, star) => el('div', { class: 'legend' },
   leagueById(lid).zones.map((z) => el('span', null, el('i', { class: 'lz ' + z.cls }), z.label)),

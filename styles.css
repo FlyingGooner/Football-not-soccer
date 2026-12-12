@@ -882,7 +882,6 @@ html body::before { content: none; background: none; animation: none; }
 #table-full .tv-full .tname img, #table-full .tv-full .tname .ph { width: 20px; height: 20px; }
 @media (max-width: 400px) { #table-full .tv-full .tname img, #table-full .tv-full .tname .ph { display: none; } }
 #table-full .full .wdl { display: table-cell; }
-#table-full td.fcell, #table-full th.fcell { text-align: right; padding-right: 14px; white-space: nowrap; }
 .fchips { display: inline-flex; gap: 6px; }
 .fchip { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: #fff; font-size: .75rem; font-weight: 700; position: relative; }
 .fchip.W { background: var(--live-bg, #0f7f3c); } .fchip.D { background: #6b6f76; } .fchip.L { background: #c62828; }
@@ -1043,3 +1042,9 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .det-sw > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .det-in { color: var(--win); font-weight: 600; } .det-out { color: var(--on-surface-variant); }
 .det-sub.out { color: var(--on-surface-variant); font-weight: 500; }
+/* 2026-12-12: Form i Enkel – fem små prickar, äldst till vänster. */
+#table-full .fcell { text-align: right; padding-right: 10px; white-space: nowrap; }
+#table-full th.fcell { padding-right: 10px; }
+.fdots { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
+.fd { width: 7px; height: 7px; border-radius: 50%; background: var(--draw); }
+.fd.W { background: var(--win); } .fd.L { background: var(--loss); }
