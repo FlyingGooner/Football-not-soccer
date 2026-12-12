@@ -349,17 +349,6 @@ function comKind(text) {
   if (/^(first half|second half|half time|match ends|end of|first half extra|second half extra)/.test(t)) return 'time';
   return null;
 }
-// Kalenderfil (2026-12-08): en match som .ics (RFC 5545), skapad i appen – inget anrop. Två timmar lång.
-const icsText = (v) => String(v).replace(/[\u0000-\u001f]/g, ' ').replace(/([\\;,])/g, '\\$1').slice(0, 200);
-const icsTime = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-function matchIcs(m, now = Date.now(), league = '') {
-  const start = new Date(m.date).getTime();
-  if (!Number.isFinite(start) || !/^\d{1,12}$/.test(String(m.id))) return null;
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Football not soccer//SV', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-    `UID:fns-${m.id}@flyinggooner.github.io`, `DTSTAMP:${icsTime(now)}`, `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(start + 2 * 3600000)}`,
-    `SUMMARY:${icsText(`${m.home.name} – ${m.away.name}`)}`, league ? `DESCRIPTION:${icsText(league)}` : null, 'END:VEVENT', 'END:VCALENDAR']
-    .filter(Boolean).join('\r\n') + '\r\n';
-}
 function parseEvent(ev, compId) {
   if (!isObj(ev) || ev.id == null) return null;
   const c0 = (Array.isArray(ev.competitions) && ev.competitions[0]) || {};

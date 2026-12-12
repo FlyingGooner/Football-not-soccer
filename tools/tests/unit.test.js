@@ -234,15 +234,6 @@ T.test('matchdetaljer: statistik och startelvor ur summary (2026-12-08)', () => 
   T.eq(parseSummaryDetails(null, '1', '2'), { stats: [], home: null, away: null, events: [], commentary: [] });
   T.eq(parseSummaryDetails({ boxscore: 'x', rosters: {} }, '1', '2').stats, []);
 });
-T.test('kalenderfil för en match (2026-12-08)', () => {
-  const t = matchIcs({ id: '123', date: '2026-12-13T15:00Z', home: { name: 'Lag; A' }, away: { name: 'B,\nC' } }, Date.UTC(2026, 11, 8), 'Premier League');
-  T.ok(t.startsWith('BEGIN:VCALENDAR\r\n') && t.endsWith('END:VCALENDAR\r\n'), 'ram');
-  T.ok(t.includes('DTSTART:20261213T150000Z\r\n') && t.includes('DTEND:20261213T170000Z\r\n'), 'tider');
-  T.ok(t.includes('SUMMARY:Lag\\; A – B\\, C\r\n'), 'escape: ' + t);
-  T.ok(t.includes('UID:fns-123@'), 'uid');
-  T.eq(matchIcs({ id: 'x', date: '2026-12-13T15:00Z', home: { name: 'A' }, away: { name: 'B' } }), null);
-  T.eq(matchIcs({ id: '1', date: 'nej', home: { name: 'A' }, away: { name: 'B' } }), null);
-});
 T.test('matchklocka med sekunder', () => {
   const m = { secs: 4523, period: 2, at: 1000, clock: "76'" };
   T.eq(liveClock(m, 1000), '75:23');

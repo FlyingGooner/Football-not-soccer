@@ -111,4 +111,3 @@ I18N.add({
   'Regelbrott': 'Fouls', 'Offside': 'Offside', 'Gula kort': 'Yellow cards', 'Röda kort': 'Red cards', 'Räddningar': 'Saves',
 });
 I18N.add({ 'Nästa:': 'Next:', 'Nu:': 'Now:', '(Hemma) ·': '(Home) ·', '(Borta) ·': '(Away) ·' });
-I18N.add({ '📅 Lägg i kalendern': '📅 Add to calendar' });

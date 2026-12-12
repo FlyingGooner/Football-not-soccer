@@ -4,7 +4,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 ## Matcher och tabell
 
-- Välj Premier League, LaLiga, Serie A eller Champions League med knapparna överst. Under Matcher står först pågående och dagens matcher, sedan Kommande och Spelade som hopfällda rader – tryck för att fälla ut (Visa fler under var och en), under Tabell hela tabellen. Tryck på en match för att öppna matchsidan med händelser, statistik och startelvor (kommande match: nedräkning och Lägg i kalendern). Svep åt sidan för att byta flik. Har matchen inga mål eller kort än öppnas Kommentarer först. Tryck på ett lag på matchsidan för att se lagets sida. Medan matcher spelas är tabellen live: ställningen räknas in direkt, lagen som spelar har en röd prick och rubriken säger · live.
+- Välj Premier League, LaLiga, Serie A eller Champions League med knapparna överst. Under Matcher står först pågående och dagens matcher, sedan Kommande och Spelade som hopfällda rader – tryck för att fälla ut (Visa fler under var och en), under Tabell hela tabellen. Tryck på en match för att öppna matchsidan med händelser, statistik och startelvor (kommande match: nedräkning). Svep åt sidan för att byta flik. Har matchen inga mål eller kort än öppnas Kommentarer först. Tryck på ett lag på matchsidan för att se lagets sida. Medan matcher spelas är tabellen live: ställningen räknas in direkt, lagen som spelar har en röd prick och rubriken säger · live.
 - Listan fyller skärmen. Visa fler visar fler matcher och hämtar en vecka till när det behövs.
 
 ## Varför din data är säker här
@@ -33,7 +33,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 - Tryck på en spelad match för att se målskyttarna, på en pågående även gula och röda kort. Under pågående match uppdateras ställningen var 20:e sekund medan appen är öppen. Övrig data hämtas bara igen när en match har börjat.
 - Under målen hämtar 📊 Statistik och laguppställning bollinnehav, skott, hörnor, kort och startelvorna (när ESPN har dem).
-- Överst i Matcher, under ⭐ Följer, står den närmaste matchen med något av dina lag som ett stort kort: lagmärken, avsparkstid och nedräkning (eller ställning och minut under matchen) och båda lagens form. Tryck på kortet för matchsidan. Dina andra lags nästa matcher står under, i tidsordning under en rubrik per dag (Idag, I morgon, datum). Lagen du följer har ★. Prickarna efter lagnamnet i tabellen är formen i de fem senaste matcherna (grön vinst, grå oavgjort, röd förlust, äldst till vänster). Görs ett mål medan du tittar lyser matchen kort. En match mellan två av dina lag visas en gång. Vid nästa match under Favorit sparar 📅 Lägg i kalendern matchen som en kalenderfil.
+- Överst i Matcher, under ⭐ Följer, står den närmaste matchen med något av dina lag som ett stort kort: lagmärken, avsparkstid och nedräkning (eller ställning och minut under matchen) och båda lagens form. Tryck på kortet för matchsidan. Dina andra lags nästa matcher står under, i tidsordning under en rubrik per dag (Idag, I morgon, datum). Lagen du följer har ★. Prickarna efter lagnamnet i tabellen är formen i de fem senaste matcherna (grön vinst, grå oavgjort, röd förlust, äldst till vänster). Görs ett mål medan du tittar lyser matchen kort. En match mellan två av dina lag visas en gång.
 - Klubbmärkena sparas i telefonen så att de syns även utan nät.
 
 ## Språk

@@ -4,7 +4,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 
 ## Matches and table
 
-- Choose Premier League, LaLiga, Serie A or Champions League with the buttons at the top. Under Matches you first see live and today's matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown and Add to calendar). Swipe sideways to switch tab. If the match has no goals or cards yet, Commentary opens first. Tap a team on the match page to see its page. While matches are being played the table is live: the scores count straight away, the teams playing have a red dot and the heading says · live.
+- Choose Premier League, LaLiga, Serie A or Champions League with the buttons at the top. Under Matches you first see live and today's matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown). Swipe sideways to switch tab. If the match has no goals or cards yet, Commentary opens first. Tap a team on the match page to see its page. While matches are being played the table is live: the scores count straight away, the teams playing have a red dot and the heading says · live.
 - The list fills the screen. Show more shows more matches and fetches another week when needed.
 
 ## Why your data is safe here
@@ -33,7 +33,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 
 - Tap a played match to see the scorers, and a live one to also see yellow and red cards. During a live match the score updates every 20 seconds while the app is open. Other data is only fetched again when a match has started.
 - Below the goals, 📊 Stats and line-ups fetches possession, shots, corners, cards and the starting XIs (when ESPN has them).
-- At the top of Matches, under ⭐ Following, the soonest match involving one of your teams is shown as a large card: crests, kick-off time and countdown (or score and minute during the match) and both teams' form. Tap the card for the match page. Your other teams' next matches are listed below, in time order under a heading per day (Today, Tomorrow, date). The teams you follow have ★. The dots after the team name in the table are the form in the last five matches (green win, grey draw, red loss, oldest on the left). If a goal is scored while you watch, the match lights up briefly. A match between two of your teams is shown once. At the next match under Favourite, 📅 Add to calendar saves the match as a calendar file.
+- At the top of Matches, under ⭐ Following, the soonest match involving one of your teams is shown as a large card: crests, kick-off time and countdown (or score and minute during the match) and both teams' form. Tap the card for the match page. Your other teams' next matches are listed below, in time order under a heading per day (Today, Tomorrow, date). The teams you follow have ★. The dots after the team name in the table are the form in the last five matches (green win, grey draw, red loss, oldest on the left). If a goal is scored while you watch, the match lights up briefly. A match between two of your teams is shown once.
 - Club badges are saved on the phone so they show without a connection too.
 
 ## Language

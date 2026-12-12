@@ -179,8 +179,7 @@ function renderMatch() {
   else if (mp.tab === 'com') body = mpCommentary(d);
   else body = m.state === 'pre'
     ? el('div', { class: 'mp-empty' }, el('p', { class: 'muted small', text: 'Laguppställningar och statistik visas när matchen har börjat.' }),
-      el('p', { class: 'countdown', 'data-kickoff': m.date, text: countdown(d0 - Date.now()) }),
-      el('button', { type: 'button', class: 'link ics-btn', text: '📅 Lägg i kalendern', on: { click: () => saveIcs(m) } }))
+      el('p', { class: 'countdown', 'data-kickoff': m.date, text: countdown(d0 - Date.now()) }))
     : mpEvents(m, d);
   fill(mpEl,
     el('div', { class: 'mp-bar' },
@@ -189,7 +188,7 @@ function renderMatch() {
     el('div', { class: 'mp-hero' },
       el('div', { class: 'mp-main' }, side(m.home, ` h${cls(hs, as)}`), mid, side(m.away, cls(as, hs))),
       !goalsOf.length ? null : el('div', { class: 'mp-scs' }, scorers(m.home.id), el('span', { class: 'mp-ball', 'aria-hidden': 'true', text: '⚽' }), scorers(m.away.id))),
-    el('div', { class: 'mp-tabs', role: 'tablist' }, tabs.map(([id, label]) => el('button', { type: 'button', role: 'tab', class: 'mp-tab' + (mp.tab === id ? ' on' : ''),
+    tabs.length < 2 ? null : el('div', { class: 'mp-tabs', role: 'tablist' }, tabs.map(([id, label]) => el('button', { type: 'button', role: 'tab', class: 'mp-tab' + (mp.tab === id ? ' on' : ''),
       'aria-selected': String(mp.tab === id), 'data-tab': id, text: label, on: { click: () => mpTab(id) } }))),
     el('div', { class: 'mp-body' }, body));
   // 2026-12-12: data som kommer efter "Hämtar…" tonar in; ett nytt mål i pågående match lyser i rutan och siffrorna studsar.

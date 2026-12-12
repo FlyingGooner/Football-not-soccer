@@ -445,14 +445,9 @@ T.test('Lösenordsgenerator: fyller båda fälten, Kopiera bara för genererat l
   T.eq(await done, null);
   T.eq([$id('pw-1').value, $id('pw-preview').children.length], ['', 0], 'fält och förhandsvisning töms');
 });
-T.test('Favorit: 📅 Lägg i kalendern; Matcher: favoritens nästa match överst (2026-12-08)', async () => {
+T.test('Matcher: favoritens nästa match överst (2026-12-08); ingen kalenderknapp (2026-12-12)', async () => {
   tab('fav'); await settle();
-  const b = T.$('#view-fav .ics-btn');   // bara när nästa match inte redan pågår
-  let blob = null; const orig = URL.createObjectURL; URL.createObjectURL = (x) => { blob = x; return 'blob:test'; };
-  if (b) b.click(); else saveIcs({ id: '77', date: new Date(Date.now() + 864e5).toISOString(), home: { name: 'A' }, away: { name: 'B' }, league: 'X' });
-  URL.createObjectURL = orig;
-  T.ok(blob && blob.type === 'text/calendar', 'ics skapad');
-  T.ok((await blob.text()).includes('BEGIN:VEVENT'), 'innehåll');
+  T.ok(!document.querySelector('.ics-btn'), 'ingen Lägg i kalendern');
   tab('matches'); await settle();
   const f = T.$('#match-list .dfav');
   if (f) { T.ok(/Följer|Following/.test(f.textContent), 'rubriken'); T.ok(f.querySelector('.mc'), 'matchkort som de andra'); }

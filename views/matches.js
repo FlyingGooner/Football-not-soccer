@@ -27,7 +27,7 @@ function goalFlash(node, m) {
 }
 
 // ---------- Rendering: matches ----------
-// Tryck på en match öppnar matchsidan direkt (2026-12-12, som FotMob) – även kommande matcher (nedräkning, kalender).
+// Tryck på en match öppnar matchsidan direkt (2026-12-12, som FotMob) – även kommande matcher (nedräkning).
 // Den utfällda vyn med mål och kort under raden är borttagen; allt det finns på matchsidan.
 // Lagnamnen i en rad som öppnar matchen blir vanlig text (inte egna knappar), så att hela raden går till matchsidan.
 function plainNames(row) {
@@ -80,16 +80,7 @@ function matchHero(m, kind) {
   return el('div', { class: 'hero' },
     el('div', { class: 'match-main' }, side(m.home, ` h${cls(hs, as)}`), mid, side(m.away, cls(as, hs))),
     el('div', { class: 'meta' }, `${m.league} · ${isHomeFor(m) ? 'Hemma' : 'Borta'}`, m.state !== 'pre' ? ` · ${fmtDate.format(d)}` : null,
-      m.state === 'pre' && kind === 'next' ? el('span', { class: 'countdown', 'data-kickoff': m.date, text: countdown(d - Date.now()) }) : null),
-    m.state === 'pre' && kind === 'next' ? el('button', { type: 'button', class: 'link ics-btn', text: '📅 Lägg i kalendern', on: { click: (e) => { e.stopPropagation(); saveIcs(m); } } }) : null);
-}
-// Kalenderfil (2026-12-08): matchen som .ics, skapad i appen; telefonen öppnar den i kalendern.
-function saveIcs(m) {
-  const text = matchIcs(m, Date.now(), m.league || '');
-  if (!text) return;
-  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
-  a.href = url; a.download = `match-${m.id}.ics`; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+      m.state === 'pre' && kind === 'next' ? el('span', { class: 'countdown', 'data-kickoff': m.date, text: countdown(d - Date.now()) }) : null));
 }
 const COMP_SHORT = { 'uefa.europa': 'EL', 'uefa.europa.conf': 'ECL' };
 const compShort = (m) => { const c = compById(m.leagueId); return (c && c.short) || COMP_SHORT[m.leagueId] || m.league; };

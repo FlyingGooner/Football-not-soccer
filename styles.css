@@ -698,7 +698,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .det-xi li { display: flex; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .det-no { flex: 0 0 1.5rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Favoritlagets nästa match överst i Matcher (2026-12-08) */
-.ics-btn { display: block; margin: 6px auto 0; }
 
 /* Matchsida (2026-12-09, som FotMob) */
 .mp-open body { overflow: hidden; }
