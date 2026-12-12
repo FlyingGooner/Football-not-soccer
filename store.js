@@ -425,8 +425,15 @@ function liveClock(m, now = Date.now()) {
   const s = Math.floor(m.secs + Math.min(60, Math.max(0, (now - m.at) / 1000)));
   const end = PERIOD_END[m.period] || 0;
   const mmss = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
-  if (/\+/.test(m.clock || '') && !(end && s > end)) return null;   // tillägg utan sekunder: ESPN:s text
-  return end && s > end ? `${end / 60}+${mmss(s - end)}` : mmss(s);
+  // Tilläggstid (2026-12-12): alltid som 90'+4 (som ESPN och listan), aldrig sekunder. ESPN:s räknare står ibland still på 90:00
+  // medan texten säger +4 – då gäller den högsta av de två (förut "90+0:15" på matchsidan och "90'+4" i listan).
+  const told = Number(((m.clock || '').match(/\+\s*(\d+)/) || [])[1]) || 0;
+  if (told || (end && s > end)) {
+    const base = end ? end / 60 : parseInt(m.clock, 10);
+    if (!Number.isFinite(base)) return null;
+    return `${base}'+${Math.max(told, end && s > end ? Math.floor((s - end) / 60) : 0, 1)}`;
+  }
+  return mmss(s);
 }
 function mergeMatches(lists) {
   const byId = new Map();

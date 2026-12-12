@@ -248,8 +248,11 @@ T.test('matchklocka med sekunder', () => {
   T.eq(liveClock(m, 1000), '75:23');
   T.eq(liveClock(m, 11500), '75:33');
   T.eq(liveClock(m, 999999), '76:23');   // högst 60 s utan ny data
-  T.eq(liveClock({ secs: 2835, period: 1, at: 0, clock: "45'+2'" }, 0), '45+2:15');
-  T.eq(liveClock({ secs: 2700, period: 1, at: 0, clock: "45'+2'" }, 0), null);
+  T.eq(liveClock({ secs: 2835, period: 1, at: 0, clock: "45'+2'" }, 0), "45'+2");
+  T.eq(liveClock({ secs: 2700, period: 1, at: 0, clock: "45'+2'" }, 0), "45'+2");
+  T.eq(liveClock({ secs: 5400, period: 2, at: 0, clock: "90'+4'" }, 15000), "90'+4");   // räknaren står still i tillägget: ESPN:s +4 gäller
+  T.eq(liveClock({ secs: 5400, period: 2, at: 0, clock: "90'" }, 15000), "90'+1");      // över 90 utan text: första tilläggsminuten
+  T.eq(liveClock({ secs: 5700, period: 2, at: 0, clock: "90'+3'" }, 0), "90'+5");       // räknaren före texten
   T.eq(liveClock({ clock: "67'" }), null);
   T.eq(liveClock({ secs: -5, period: 1, at: 0 }), null);
   const ms = parseEvents({ events: [{ id: '1', date: '2026-11-07T15:00Z', competitions: [{ status: { type: { state: 'in' }, displayClock: "67'", clock: 4012.6, period: 2 },
