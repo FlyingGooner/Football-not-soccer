@@ -164,7 +164,7 @@ function scheduleLive() {
       liveAt = Date.now();
       const byId = new Map(fresh.map((m) => [m.id, m]));
       // Written to every cached league and team, so Matcher and Lag agree.
-      const upd = (list) => (Array.isArray(list) ? list.map((m) => byId.get(m.id) || m) : list);
+      const upd = (list) => (Array.isArray(list) ? list.map((m) => fresher(m, byId.get(m.id))) : list);   // 2026-12-12: aldrig tillbaka till ett tidigare läge
       for (const e of Object.values(cache.leagues)) e.league = upd(e.league);
       for (const t of Object.values(cache.teams)) t.matches = upd(t.matches);
       saveCache();

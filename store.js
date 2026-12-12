@@ -420,9 +420,20 @@ const STATE_RANK = { pre: 0, in: 1, post: 2 };
 // Matchklocka med sekunder (2026-12-12): ESPN:s status.clock (sekunder spelade) räknas fram från hämtningen,
 // högst 60 s utan ny data. Tillägg som "45+2:15". null = ingen sekunduppgift (då visas ESPN:s minut).
 const PERIOD_END = [0, 2700, 5400, 6300, 7200];
+// Klockan (2026-12-12): räknas fram från senaste data i upp till 5 min (förut 60 s – den stannade på 1:00 när ESPN:s
+// räknare stod still vid avspark) och går aldrig bakåt: ESPN skickar ibland en äldre tid efter en uppdatering eller
+// omstart (90'+12 → 90'+11). Bästa ankaret per match och halvlek sparas och den högsta framräknade tiden gäller.
+const CLOCK_RUN_S = 300;
+const clockMem = new Map();   // match-id → { period, secs, at } (bara i minnet)
 function liveClock(m, now = Date.now()) {
   if (!m || !okSecs(m.secs) || !Number.isFinite(m.at)) return null;
-  const s = Math.floor(m.secs + Math.min(60, Math.max(0, (now - m.at) / 1000)));
+  const run = (a) => a.secs + Math.min(CLOCK_RUN_S, Math.max(0, (now - a.at) / 1000));
+  let a = { period: m.period, secs: m.secs, at: m.at };
+  if (m.id != null) {
+    const old = clockMem.get(m.id);
+    if (old && old.period === m.period && run(old) > run(a)) a = old; else clockMem.set(m.id, a);
+  }
+  const s = Math.floor(run(a));
   const end = PERIOD_END[m.period] || 0;
   const mmss = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
   // Tilläggstid (2026-12-12): alltid som 90'+4 (som ESPN och listan), aldrig sekunder. ESPN:s räknare står ibland still på 90:00
@@ -435,6 +446,8 @@ function liveClock(m, now = Date.now()) {
   }
   return mmss(s);
 }
+// Ny data för samma match ersätter aldrig ett senare läge med ett tidigare (pågående → ej startad, slut → pågående).
+const fresher = (old, nw) => (old && nw && STATE_RANK[nw.state] < STATE_RANK[old.state] ? old : nw || old);
 function mergeMatches(lists) {
   const byId = new Map();
   for (const list of lists) for (const m of list || []) {

@@ -247,12 +247,18 @@ T.test('matchklocka med sekunder', () => {
   const m = { secs: 4523, period: 2, at: 1000, clock: "76'" };
   T.eq(liveClock(m, 1000), '75:23');
   T.eq(liveClock(m, 11500), '75:33');
-  T.eq(liveClock(m, 999999), '76:23');   // högst 60 s utan ny data
+  T.eq(liveClock(m, 999999), '80:23');   // högst 5 min utan ny data
   T.eq(liveClock({ secs: 2835, period: 1, at: 0, clock: "45'+2'" }, 0), "45'+2");
   T.eq(liveClock({ secs: 2700, period: 1, at: 0, clock: "45'+2'" }, 0), "45'+2");
   T.eq(liveClock({ secs: 5400, period: 2, at: 0, clock: "90'+4'" }, 15000), "90'+4");   // räknaren står still i tillägget: ESPN:s +4 gäller
   T.eq(liveClock({ secs: 5400, period: 2, at: 0, clock: "90'" }, 15000), "90'+1");      // över 90 utan text: första tilläggsminuten
   T.eq(liveClock({ secs: 5700, period: 2, at: 0, clock: "90'+3'" }, 0), "90'+5");       // räknaren före texten
+  T.eq(liveClock({ id: 'k', secs: 0, period: 1, at: 0 }, 150000), '2:30');              // står ESPN still vid avspark räknar klockan vidare
+  T.eq(liveClock({ id: 'k', secs: 70, period: 1, at: 140000 }, 150000), '2:30');        // äldre tid efter uppdatering: går inte bakåt
+  T.eq(liveClock({ id: 'k', secs: 200, period: 1, at: 150000 }, 150000), '3:20');       // nyare tid gäller
+  T.eq(liveClock({ id: 'k', secs: 2700, period: 2, at: 160000 }, 160000), '45:00');     // ny halvlek: nytt ankare
+  T.eq(fresher({ state: 'in' }, { state: 'pre' }).state, 'in');
+  T.eq(fresher({ state: 'in' }, { state: 'post' }).state, 'post');
   T.eq(liveClock({ clock: "67'" }), null);
   T.eq(liveClock({ secs: -5, period: 1, at: 0 }), null);
   const ms = parseEvents({ events: [{ id: '1', date: '2026-11-07T15:00Z', competitions: [{ status: { type: { state: 'in' }, displayClock: "67'", clock: 4012.6, period: 2 },
