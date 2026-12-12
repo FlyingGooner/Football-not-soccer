@@ -4,7 +4,7 @@ importScripts('version.js');
 const CACHE_VERSION = 'fns-' + self.APP_VERSION;
 // Klubbmärken offline (2026-12-08): bilder från a.espncdn.com (U6) sparas i en egen cache, högst LOGO_MAX, äldst ut.
 const LOGO_CACHE = 'fns-logos', LOGO_HOST = 'https://a.espncdn.com', LOGO_MAX = 200;
-const ASSETS = ['./', 'apps.js', 'boot-guard.js', 'index.html', 'styles.css', 'motion.css', 'polish.css', 'motion.js', 'app.js', 'views/table.js', 'views/matches.js', 'views/team.js', 'views/follow.js', 'views/settings.js', 'views/match.js', 'main.js', 'store.js', 'backup.js', 'i18n.js', 'install.js', 'i18n-en.js', 'version.js', 'manifest.webmanifest',
+const ASSETS = ['./', 'apps.js', 'boot-guard.js', 'index.html', 'styles.css', 'motion.css', 'polish.css', 'motion.js', 'polish.js', 'app.js', 'views/table.js', 'views/matches.js', 'views/team.js', 'views/follow.js', 'views/settings.js', 'views/match.js', 'main.js', 'store.js', 'backup.js', 'i18n.js', 'install.js', 'i18n-en.js', 'version.js', 'manifest.webmanifest',
   'icons/icon.svg', 'docs/manual/install-android.png', 'docs/manual/install-ios.png', 'docs/manual/install-android-en.png', 'docs/manual/install-ios-en.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

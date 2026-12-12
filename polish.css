@@ -97,3 +97,56 @@ dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px
 /* 2026-12-11 (v3): textfält som sökfälten – mjukt rundade, ingen understrykning, fokusring i nyckelfärgen. */
 .field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select) { border: 0 !important; border-radius: 14px !important; background-color: color-mix(in srgb, currentColor 8%, transparent) !important; transition: box-shadow .2s; }
 .field :is(input, textarea, select):focus { outline: none !important; box-shadow: 0 0 0 2px var(--primary) !important; }
+
+/* ===== Design v4 (2026-12-12, användarens beslut: "som ett miljardbolag") – polish.js ritar ikonerna och den glidande markeringen ===== */
+:root { --pol-spring: cubic-bezier(.34, 1.3, .64, 1); --pol-bounce: cubic-bezier(.34, 1.56, .64, 1); }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --pol-spring: linear(0, 0.07, 0.223, 0.399, 0.565, 0.705, 0.813, 0.893, 0.947, 0.981, 1.001, 1.011, 1.015, 1.015, 1.013, 1.01, 1.008, 1.005, 1.004, 1.002, 1.001, 1.001, 1, 1, 1);
+    --pol-bounce: linear(0, 0.043, 0.15, 0.291, 0.444, 0.593, 0.727, 0.84, 0.929, 0.995, 1.041, 1.068, 1.081, 1.083, 1.078, 1.068, 1.056, 1.043, 1.031, 1.02, 1.011, 1.004, 0.999, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 1); }
+}
+
+/* Menyraden: linjeikoner (emojin finns kvar som dold text), vald flik får tjockare linje och fylld form. */
+.pol-has-ico { font-size: 0 !important; line-height: 0 !important; }
+.pol-ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; overflow: visible;
+  transition: stroke-width 250ms, fill 250ms, scale 450ms var(--pol-spring); }
+html:not([data-theme="chalk"]) .pol-has-ico { color: var(--on-surface-variant) !important; text-shadow: none !important; }
+html:not([data-theme="chalk"]) :is(.tab.on, .tab.active, [aria-current="page"]) .pol-has-ico { color: var(--on-secondary-container, var(--on-surface)) !important; }
+:is(.tab.on, .tab.active, [aria-current="page"]) .pol-ico { stroke-width: 2.1; }
+:is(.tab.on, .tab.active, [aria-current="page"]) .pol-solid { fill: currentColor; }
+:is(.tabbar, #nav) :is(a, button):active .pol-ico { scale: .84; transition-duration: 120ms; }
+/* Glidande markering: en tillfällig bild under flikarna. */
+.pol-ind { position: absolute; z-index: 0; pointer-events: none; will-change: translate, scale; }
+:is(.tabbar, #nav) > :not(.pol-ind) { position: relative; z-index: 1; }
+.pol-ind-hide { background-color: transparent !important; transition: none !important; }
+.pol-ind-snap { transition: none !important; }
+
+/* Djup: kort lyfts med en mjuk, lagrad skugga (syns knappt i mörkt läge); inre kort och genomskinliga ytor utan. */
+.card { box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(0 0 0 / .12); }
+.card .card { box-shadow: none; }
+dialog { box-shadow: 0 1px 3px rgb(0 0 0 / .08), 0 28px 64px -16px rgb(0 0 0 / .38) !important; }
+
+/* Ljus: skenet i bakgrunden får ett andra, svagare ljus från höger och andas långsamt. */
+body::before { height: 520px; background:
+  radial-gradient(120% 90% at 20% -30%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%),
+  radial-gradient(80% 70% at 95% -10%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%);
+  animation: pol-glow-in 1200ms cubic-bezier(.2, 0, 0, 1) both, pol-breathe 18s ease-in-out 1200ms infinite alternate; transform-origin: 50% 0; }
+@keyframes pol-glow-in { from { opacity: 0; } }
+@keyframes pol-breathe { to { scale: 1.12 1.18; translate: 0 -12px; } }
+
+/* Start: märkesrutan i ordmärket fjädrar in. */
+.topbar .brand::before { animation: pol-mark 900ms var(--pol-bounce) 120ms both; }
+@keyframes pol-mark { from { scale: 0; rotate: -90deg; opacity: 0; } 40% { opacity: 1; } }
+
+/* Kontroller i appens färg (kryssrutor, radioknappar, reglage). */
+html { accent-color: var(--primary); }
+/* Rubriker bryts jämnt. */
+h1, h2, h3, .view-title { text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pol-ico { transition: none !important; }
+  :is(.tabbar, #nav) :is(a, button):active .pol-ico { scale: none; }
+  body::before, .topbar .brand::before { animation: none !important; }
+}
+/* Bläddringspilar som tunna vinklar (polish.js). */
+.pol-arrow { display: inline-grid; place-items: center; }
+.pol-arrow > .pol-ico { width: 22px; height: 22px; stroke-width: 2.25; }
