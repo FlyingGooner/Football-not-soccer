@@ -38,6 +38,7 @@
     snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
     snap.kids = shown();
+    snap.boxes = new Map(); Array.from(main.children).forEach((k) => { snap.boxes.set(k, k.getBoundingClientRect()); Array.from(k.children).forEach((c) => snap.boxes.set(c, c.getBoundingClientRect())); });   // för utgående vy (viewOut)
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
   }
@@ -48,7 +49,31 @@
   const navButtons = () => Array.from(document.querySelectorAll('.tabbar button, #nav button, .tabbar a, #nav a'));
   const activeIdx = (bs) => bs.findIndex((b) => b.classList.contains('active') || b.classList.contains('on') || b.getAttribute('aria-current') || b.getAttribute('aria-selected') === 'true');
 
-  function cls(el, c, ms) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); }
+  function cls(el, c, ms) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); el.__m3 = { c, t: performance.now(), ms, d: parseFloat(el.style.animationDelay) || 0 }; setTimeout(() => el.classList.remove(c), ms); }
+  // 2026-12-12: appen ritar om samma vy medan den tonar in (t.ex. Power buddy när priserna kommit): det nya elementet fortsätter
+  // det gamlas animering där den var (negativ fördröjning) i stället för att börja om från osynligt – det var blinket.
+  const carried = new WeakSet();
+  function carry(list) {
+    const rem = [], add = [];
+    list.forEach((m) => { m.removedNodes.forEach((n) => { if (n.nodeType === 1 && !n.classList.contains('m3-ghost')) rem.push(n); }); m.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.isConnected) add.push(n); }); });
+    if (!rem.length || !add.length) return;
+    const now = performance.now(), used = new Set();
+    add.forEach((n) => {
+      const g = rem.find((r) => !used.has(r) && r.tagName === n.tagName && r.className.toString().replace(/\bm3-\S+/g, '').trim() === n.className.toString().replace(/\bm3-\S+/g, '').trim());
+      if (!g) return; used.add(g);
+      const walk = (a, b) => {
+        carried.add(b); if (b.tagName === 'svg' || b.tagName === 'SVG') grown.add(b);
+        const m = a.__m3;
+        if (m && now - m.t < m.ms) { const left = m.ms - (now - m.t); b.classList.add(m.c); b.style.animationDelay = (m.d - (now - m.t)) + 'ms'; b.__m3 = { c: m.c, t: m.t, ms: m.ms, d: m.d };
+          if (a.style.transformOrigin) b.style.transformOrigin = a.style.transformOrigin;
+          setTimeout(() => { b.classList.remove(m.c); b.style.animationDelay = ''; }, left); }
+        else if (b.style && /%$/.test(b.style.height || '')) grown.add(b);   // HTML-stapel som redan vuxit: växer inte om
+        const ak = a.children, bk = b.children;
+        for (let i = 0; i < bk.length; i++) { const x = ak[i], y = bk[i]; if (x && x.tagName === y.tagName) walk(x, y); else { carried.add(y); y.querySelectorAll('*').forEach((z) => carried.add(z)); } }
+      };
+      walk(g, n);
+    });
+  }
 
   // Ny vy: hela vyn glider (shared axis), korten tonar in ett i taget uppifrån (bara de som syns).
   function viewIn(dir, origin) {
@@ -76,6 +101,23 @@
       const pill = b.querySelector('.pill, :scope > span:first-child');
       if (pill) cls(pill, 'm3-pill', 450);
       main.querySelectorAll('.fab, [class*="fab"]').forEach((f) => { if (getComputedStyle(f).position === 'fixed') cls(f, 'm3-pop', 400); });
+    });
+  }
+  // 2026-12-12: utgående vy. Appen byter vyn på en gång, så den gamla försvann en bildruta innan den nya tonat in (tom skärm = blink).
+  // Den gamla vyns delar ligger nu kvar som bilder där de var och tonar ut åt motsatt håll medan den nya kommer in.
+  function viewOut(list, s, dir) {
+    if (!s || !s.boxes || exact()) return;
+    const olds = [];
+    list.forEach((m) => m.removedNodes.forEach((n) => { if (n.nodeType === 1 && s.boxes.has(n) && m.target.isConnected) olds.push([n, s.boxes.get(n), m.target]); }));
+    s.boxes.forEach((r, k) => { if (k.isConnected && k.parentElement === main && k.hidden && s.kids && s.kids.get(k) === false) olds.push([k.cloneNode(true), r, main]); });   // vyer som döljs (Football, Budget buddy)
+    const dx = dir === 'm3-fwd' ? -24 : dir === 'm3-back' ? 24 : 0;
+    olds.filter(([, r]) => r.width && r.height && r.bottom > 0 && r.top < innerHeight).slice(0, 12).forEach(([n, r, par]) => {
+      const g = n; g.hidden = false; g.classList.add('m3-ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+      g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); if (g.id) g.removeAttribute('id');
+      Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', boxSizing: 'border-box', zIndex: '1', pointerEvents: 'none', animation: 'none' });
+      par.appendChild(g);   // samma förälder: appens regler (t.ex. #app .card) gäller fortfarande
+      const a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: dx + 'px 0' }], { duration: 150, easing: 'cubic-bezier(.3, 0, .8, .15)', fill: 'forwards' });
+      a.onfinish = () => g.remove(); setTimeout(() => g.remove(), 400);
     });
   }
   // Vyns delar: barnen till main (eller till dess enda barn, några nivåer ner), med sin text.
@@ -142,9 +184,10 @@
     if (!pending && performance.now() < chartUntil && !reduced()) {
       busy = true;
       try {
+        carry(list || []);
         growCharts(true);
         // Innehåll som kommer strax efter vybytet (t.ex. en tabell från cachen) tonar in i stället för att poppa upp.
-        if (performance.now() < fadeUntil) (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.offsetHeight > 40 && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) cls(n, 'm3-fade', 400); }));
+        if (performance.now() < fadeUntil) (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && !carried.has(n) && n.offsetHeight > 40 && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) cls(n, 'm3-fade', 400); }));
       } finally { obs.takeRecords(); busy = false; }
       return;
     }
@@ -152,7 +195,7 @@
     if (reduced() || !p || performance.now() - p.t > 800) return;
     busy = true;
     try {
-      if (p.kind === 'tab') { viewIn(p.dir); return; }
+      if (p.kind === 'tab') { viewIn(p.dir); viewOut(list || [], s, p.dir); return; }   // viewOut efter: spökena ska inte få vyns animering
       if (p.kind === 'chart') { grown = new WeakSet(); growCharts(); return; }
       if (p.kind === 'page') {   // bara delarna som ändrats glider; rubriker som är kvar står still
         const now = parts(); let n = 0;
@@ -160,16 +203,17 @@
         let from = now.findIndex(([, t]) => !p.parts.some(([, o]) => o === t));
         if (from >= 0) now.slice(from).forEach(([el]) => { const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir === 'm3-fwd' ? 'm3-pg-fwd' : 'm3-pg-back', 450); n++; });
         if (!n) viewIn(p.dir); else growCharts();
+        viewOut(list || [], s, p.dir);   // 2026-12-12: det gamla innehållet glider ut medan det nya glider in (doppet till 55 % syntes som blink)
         return;
       }
       if (!s) return;
-      if (s.kids && swapped(s.kids)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // en annan sektion visas = ny vy
+      if (s.kids && swapped(s.kids)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); viewOut(list || [], s, p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // en annan sektion visas = ny vy
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
       // Saknas en match på text: samma plats och sort (byPos). Den gamla nyckeln räknas då inte som borta.
       rs.forEach((r, i) => { if ((s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])) return; const pk = posKey(r), hit = pk && s.byPos && s.byPos.get(pk); if (hit && !seen.has(hit[0])) { seen.add(hit[0]); s.rows.set(ks[i], hit[1]); } });
       const added = rs.filter((r, i) => !(s.byEl && s.byEl.has(r)) && !s.rows.has(ks[i]));
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
-      if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
+      if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); viewOut(list || [], s, p.origin ? 'm3-fade' : p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
       const done = new Map(), matched = new Set(rs.filter((r, i) => (s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])));
       const left = new Map();   // pågående glidningar avbryts före mätningen; kvarvarande tid sparas
       rs.forEach((r) => r.getAnimations().forEach((a) => { if (a.playState === 'running' && a.effect && a.effect.getKeyframes().some((k) => k.translate)) { left.set(r, Math.max(120, Math.round(300 * (1 - (a.effect.getComputedTiming().progress || 0))))); a.cancel(); } }));
@@ -264,14 +308,14 @@
       if (sg && main.contains(sg) && sg.parentElement) {
         const grp = Array.from(sg.parentElement.children).filter((x) => x.matches('.seg, [role="tab"]')), n = grp.indexOf(sg);
         const a = grp.findIndex((x) => x.classList.contains('on') || x.getAttribute('aria-pressed') === 'true' || x.getAttribute('aria-selected') === 'true');
-        if (grp.length >= 2 && a >= 0 && a !== n) { pending = { t: performance.now(), kind: 'page', dir: n > a ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
+        if (grp.length >= 2 && a >= 0 && a !== n) { take(); pending = { t: performance.now(), kind: 'page', dir: n > a ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
       }
       // Pilknappar (föregående/nästa dag, vecka, månad): sidledsglidning åt rätt håll i stället för rad-animeringar.
       const pg = e.target.closest && e.target.closest('button, a');
       if (pg && main.contains(pg)) {
         const lab = (pg.getAttribute('aria-label') || pg.title || '') + ' ' + pg.textContent.trim();
         const tx = pg.textContent.trim(), back = /föreg|förra|tidigare|dagen före|prev|previous|earlier|day before/i.test(lab) || /^[◀‹←❮<]$/.test(tx), fwd = /nästa|senare|dagen efter|next|later|day after/i.test(lab) || /^[▶›→❯>]$/.test(tx);
-        if (back !== fwd && lab.length < 40) { pending = { t: performance.now(), kind: 'page', dir: fwd ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
+        if (back !== fwd && lab.length < 40) { take(); pending = { t: performance.now(), kind: 'page', dir: fwd ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }   // take: svep klickar knappen utan pointerdown
       }
       const row = e.target.closest && e.target.closest(ROWS + ', .case-row, [class*="-row"]');
       take(); pending = { t: performance.now(), kind: 'flip', origin: row && main.contains(row) ? row.getBoundingClientRect() : null };
