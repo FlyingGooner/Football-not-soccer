@@ -131,3 +131,6 @@ body, .card, .tabbar, #nav, header { transition: background-color 300ms, color 3
   .set-sec > summary::before, .set-group-wrap > summary::before, summary.set-group::before, body, .card, .tabbar, #nav, header, .btn, .btn-filled, .btn-text, .chip, .icon-btn, .tap { transition: none !important; }
   dialog::backdrop { animation: none !important; }
 }
+/* 2026-12-12: knapptexten bryts aldrig mitt i ett ord ("Senast/e"); fyra eller fler delar får mindre sidomarginal. */
+html:not([data-theme="chalk"]) .segs .seg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not([data-theme="chalk"]) .segs .seg:first-child:nth-last-child(n+4), html:not([data-theme="chalk"]) .segs .seg:first-child:nth-last-child(n+4) ~ .seg { padding: 0 6px; }

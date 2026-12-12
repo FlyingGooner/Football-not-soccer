@@ -133,7 +133,8 @@
       if (!kept) { g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); if (g.id) g.removeAttribute('id'); }
       Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', boxSizing: 'border-box', zIndex: '1', pointerEvents: 'none', animation: 'none' });
       par.appendChild(g);   // samma förälder: appens regler (t.ex. #app .card) gäller fortfarande
-      const a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: dx + 'px 0' }], { duration: thr ? 90 : 150, easing: thr ? 'linear' : 'cubic-bezier(.3, 0, .8, .15)', fill: 'forwards' });
+      // 2026-12-12: alltid 90 ms (fade through): gammalt och nytt syns aldrig samtidigt förskjutna (dubbelbild = ryckigt).
+      const a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: (dx / 3) + 'px 0' }], { duration: 90, easing: 'linear', fill: 'forwards' });
       a.onfinish = () => g.remove(); setTimeout(() => g.remove(), 400);
     });
   }
@@ -182,7 +183,8 @@
     par.insertBefore(g, r);
     const now = g.getBoundingClientRect(), nr = r.getBoundingClientRect();
     g.style.translate = (nr.left - now.left) + 'px ' + (nr.top - now.top) + 'px';
-    const a = g.animate([{ clipPath: `inset(0 0 0 0 round ${rad})` }, { clipPath: `inset(0 0 ${d}px 0 round ${rad})` }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
+    // 2026-12-12: det gamla tonar bort snabbt medan det klipps – det nya syns direkt under (förut stod det gamla kvar hela tiden och det nya poppade upp sist: segt).
+    const a = g.animate([{ clipPath: `inset(0 0 0 0 round ${rad})`, opacity: 1 }, { opacity: 0, offset: .55 }, { clipPath: `inset(0 0 ${d}px 0 round ${rad})`, opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
     a.onfinish = () => g.remove(); setTimeout(() => g.remove(), 2000);
   }
   function byPath(p) { let el = main; if (p) for (const i of p.split('.')) { el = el && el.children[+i]; } return el; }
