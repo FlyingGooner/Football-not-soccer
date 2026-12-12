@@ -11,8 +11,8 @@ function openMatch(m) {
   if (!m) return;
   const was = !!mp;
   if (!mp) history.pushState({ fns: 1, match: 1 }, '', '#match');
-  // auto: fliken väljs när datan finns (2026-12-12): Kommentarer om matchen pågår/är slut utan mål eller kort, annars Händelser.
-  mp = mp ? { m, tab: mp.tab } : { m, tab: 'ev', auto: true };
+  // 2026-12-12: alltid Kommentarer när man öppnar en match (Händelser före avspark, då finns bara den), oavsett vad man valde förra gången.
+  mp = { m, tab: m.state === 'pre' ? 'ev' : 'com' };
   mpEl.scrollTo(0, 0);
   renderMatch();
   if (!was) mpOpenFx();
@@ -173,12 +173,7 @@ function renderMatch() {
   // 2026-12-12: Kommentarer längst till vänster (den flik som oftast öppnas först i en pågående match).
   // Fast ordning: Kommentarer, Händelser, Statistik, Startelvor (Kommentarer finns alltid när matchen har börjat, även innan något har kommenterats).
   const tabs = m.state === 'pre' ? [['ev', 'Händelser']] : [['com', 'Kommentarer'], ['ev', 'Händelser'], ['stats', 'Statistik'], ['xi', 'Startelvor']];
-  let autoPicked = false;
-  if (mp.auto && (m.state === 'pre' || d || !detailsLoading.has(m.id))) {
-    const evs = (d && d.events && d.events.length ? d.events : matchEvents(m)) || [];
-    mp.tab = m.state !== 'pre' && !evs.length && d && d.commentary.length ? 'com' : 'ev';
-    mp.auto = false; autoPicked = mp.tab !== 'ev';
-  }
+  const autoPicked = false;
   if (!tabs.some(([id]) => id === mp.tab)) mp.tab = 'ev';
   let body, waiting = false;
   if (m.state !== 'pre' && (mp.tab !== 'ev' || mp.auto) && (!has || (!d && detailsLoading.has(m.id)))) { body = el('p', { class: 'muted small mp-empty', text: 'Hämtar…' }); waiting = true; }

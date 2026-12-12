@@ -208,6 +208,7 @@ T.test('Lagsidan: laget, form, listor; tryck på spelad match → matchsidan med
   const m = T.$('#team-last .hero');
   click(m);   // 2026-12-12: direkt till matchsidan (som FotMob)
   T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'matchsidan öppen, ett steg');
+  await T.until(() => T.$('#match-page .mp-tab[data-tab="ev"]'), 'flikarna'); click('#match-page .mp-tab[data-tab="ev"]');
   await T.until(() => (T.$('#match-page .mp-evs') || {}).textContent?.includes('S. Summary'), 'mål från summary');
   T.ok(__calls.some((c) => /\/eng\.1\/summary\?event=\d+$/.test(c.url)), 'summary-anrop');
   T.eq(Object.keys(JSON.parse(localStorage.getItem('fns.goals.v1'))).length, 1);
@@ -217,9 +218,10 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   const n = __calls.length, tabs = () => document.querySelectorAll('#match-page .mp-tab');
   click('#team-last .hero');
   T.ok(!T.$('#match-page').hidden && location.hash === '#match', 'sidan öppen, ett steg');
-  T.ok(T.$('#match-page .mp-ev'), 'händelser');
   T.eq([...tabs()].map((t) => t.dataset.tab), ['com', 'ev', 'stats', 'xi'], 'Kommentarer längst till vänster, Händelser bredvid');
-  T.eq(T.$('#match-page .mp-tab.on').dataset.tab, 'ev', 'mål finns: Händelser först');
+  T.eq(T.$('#match-page .mp-tab.on').dataset.tab, 'com', 'alltid Kommentarer först (2026-12-12)');
+  tabs()[1].click();
+  T.ok(T.$('#match-page .mp-ev'), 'händelser');
   tabs()[2].click();
   await T.until(() => T.$('#match-page .det-stats'), 'statistik');
   T.ok(T.$('#match-page .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
@@ -236,6 +238,9 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   T.ok(__calls.length <= n + 1, 'högst ett anrop');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger');
   T.eq(view, 'fav', 'kvar på lagsidan');
+  click('#team-last .hero');   // samma match igen: Kommentarer, inte fliken man lämnade (2026-12-12)
+  T.eq(T.$('#match-page .mp-tab.on').dataset.tab, 'com', 'öppnas igen på Kommentarer');
+  history.back(); await T.until(() => T.$('#match-page').hidden, 'Bakåt stänger igen');
 });
 T.test('Lag: märkesrad, filter, pågående match, Kommande/Spelad fälls ut', async () => {
   tab('team');
