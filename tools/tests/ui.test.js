@@ -370,16 +370,19 @@ T.test('kortordning: flytta och dölja kort, sparas och återställs', async () 
   T.eq(localStorage.getItem('fns.layout.v1'), null);
   T.eq([...T.$('#arr-fav').children].map((n) => n.dataset.card), ['next', 'last']);
 });
-T.test('lagnamn i matchrad öppnar lagets vy, inte matchsidan', async () => {
+T.test('lagnamn i matchrad öppnar matchsidan; laget på matchsidan öppnar lagets vy (2026-12-12)', async () => {
   tab('matches');
   await settle();
   const n = T.$('#view-matches .lm .tlink');
-  T.ok(n, 'tryckbart lagnamn i matchrad');
-  const name = n.textContent, row = n.closest('.lm');
+  T.ok(n && n.classList.contains('plain') && !n.getAttribute('role'), 'namnet är text i raden');
+  const name = n.textContent;
   click(n);
-  T.eq(view, 'fav');
+  T.ok(!T.$('#match-page').hidden, 'matchsidan öppnades');
+  const side = [...document.querySelectorAll('#match-page .mp-side')].find((x) => x.textContent.includes(name));
+  T.ok(side && side.getAttribute('role') === 'button', 'laget är tryckbart');
+  click(side);
+  await T.until(() => T.$('#match-page').hidden && view === 'fav', 'lagets vy');
   T.eq(T.$('#teambar-name').textContent, name);
-  T.ok(T.$('#match-page').hidden, 'matchsidan öppnades inte');
   tab('matches');
 });
 T.test('Matcher utan matcher en dag: bara en kort rad', () => {

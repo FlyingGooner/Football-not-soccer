@@ -29,9 +29,15 @@ function goalFlash(node, m) {
 // ---------- Rendering: matches ----------
 // Tryck på en match öppnar matchsidan direkt (2026-12-12, som FotMob) – även kommande matcher (nedräkning, kalender).
 // Den utfällda vyn med mål och kort under raden är borttagen; allt det finns på matchsidan.
+// Lagnamnen i en rad som öppnar matchen blir vanlig text (inte egna knappar), så att hela raden går till matchsidan.
+function plainNames(row) {
+  row.querySelectorAll('.tlink').forEach((n) => { n.classList.add('plain'); n.removeAttribute('role'); n.removeAttribute('tabindex'); n.removeAttribute('aria-label'); });
+  return row;
+}
 function tappable(row, m) {
   const open = () => openMatch(m);
   row.classList.add('tap'); row.setAttribute('role', 'button'); row.tabIndex = 0;
+  plainNames(row);
   row.addEventListener('click', open);
   row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   return row;
@@ -212,7 +218,7 @@ function spotCard(m, ids) {
     on: { click: () => openMatch(m), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(m); } } } },
     el('div', { class: 'sp-top' }, el('span', { text: compShort(m) }), el('span', { text: live ? 'Pågår' : m.state === 'pre' ? '' : fmtDate.format(d) })),
     el('div', { class: 'sp-main' }, side(m.home, cls(hs, as)), mid, side(m.away, cls(as, hs))));
-  goalFlash(card, m);
+  plainNames(card); goalFlash(card, m);
   return card;
 }
 

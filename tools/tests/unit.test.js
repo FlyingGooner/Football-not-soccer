@@ -265,3 +265,21 @@ T.test('matchklocka med sekunder', () => {
     competitors: [{ homeAway: 'home', score: '2', team: { id: '359' } }, { homeAway: 'away', score: '1', team: { id: '363' } }] }] }] }, 'eng.1');
   T.eq([ms[0].secs, ms[0].period, typeof ms[0].at], [4012, 2, 'number']);
 });
+
+T.test('comKind: kommentarens slag ur texten (2026-12-12)', () => {
+  const k = (t) => comKind(t);
+  T.eq(k('Goal! Fulham 0, Brentford 2. Keane Lewis-Potter (Brentford) left footed shot.'), 'goal');
+  T.eq(k('Own Goal by X, Fulham. Fulham 0, Brentford 1.'), 'goal');
+  T.eq(k('Jorge Cuenca (Fulham) is shown the yellow card for a bad foul.'), 'yellow');
+  T.eq(k('Second yellow card to Jorge Cuenca (Fulham) for a bad foul.'), 'red2');
+  T.eq(k('X (Fulham) is shown the red card.'), 'red');
+  T.eq(k('Penalty Brentford. Dango Ouattara draws a foul in the penalty area.'), 'pen');
+  T.eq(k('Penalty conceded by X (Fulham) after a foul in the penalty area.'), 'pen');
+  T.eq(k('Penalty saved! X (Fulham) fails to capitalise on this great opportunity.'), 'penmiss');
+  T.eq(k('Penalty missed! Still Fulham 0, Brentford 2.'), 'penmiss');
+  T.eq(k('Substitution, Fulham. A replaces B.'), 'sub');
+  T.eq(k('VAR Decision: No Goal Fulham 0-2 Brentford.'), 'var');
+  T.eq(k('First Half ends, Fulham 0, Brentford 2.'), 'time');
+  T.eq(k('Attempt missed. César Palacios (Fulham) right footed shot.'), null);
+  T.eq(k('Foul by Dominic Calvert-Lewin (Leeds United).'), null);
+});

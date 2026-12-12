@@ -137,7 +137,8 @@ function openTeam(row, lid) {
 }
 // A team's name anywhere (match rows, lists): tap → openTeam. Stops the tap so the row (e.g. a match that expands) does not react too.
 function teamName(t, lid, cls = null) {
-  const open = (e) => { e.stopPropagation(); e.preventDefault(); openTeam(t, lid); };
+  // 2026-12-12: i en matchrad (tryck = matchsidan) är namnet bara text, raden får trycket; lagets sida nås från matchsidan.
+  const open = (e) => { if (e.currentTarget.classList.contains('plain')) return; e.stopPropagation(); e.preventDefault(); openTeam(t, lid); };
   return el('span', { class: cls ? `tlink ${cls}` : 'tlink', role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`, text: t.name,
     on: { click: open, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); } } });
 }

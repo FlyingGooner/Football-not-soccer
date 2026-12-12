@@ -133,8 +133,10 @@ function mpIcon(evs, e) {
   return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[e.kind] || '';
 }
 function mpCommentary(d) {
-  return el('ol', { class: 'mp-com' }, d.commentary.map((c) => el('li', {},
-    c.min ? el('b', { class: 'mp-min', text: c.min }) : null, el('p', { 'data-no-tr': '', text: c.text }))));
+  // 2026-12-12: mål, kort, straff, byten, VAR och halvlekar får en ikon; mål och röda kort syns extra tydligt.
+  return el('ol', { class: 'mp-com' }, d.commentary.map((c) => el('li', { class: c.kind ? `k-${c.kind}` : null },
+    c.min || COM_ICON[c.kind] ? el('b', { class: 'mp-min' }, c.min || null, COM_ICON[c.kind] ? el('span', { class: 'mp-cic', 'aria-hidden': 'true', text: COM_ICON[c.kind] }) : null) : null,
+    el('p', { 'data-no-tr': '', text: c.text }))));
 }
 
 function renderMatch() {
@@ -151,7 +153,11 @@ function renderMatch() {
     ? el('div', { class: 'mp-mid' }, el('span', { class: 'mp-time', text: fmtTime.format(d0) }), el('span', { class: 'small muted', text: fmtDate.format(d0) }))
     : el('div', { class: 'mp-mid' }, el('span', { class: 'mp-score', text: scoreText(m.homeScore, m.awayScore) }),
       m.state === 'in' ? liveEl('live', m) : el('span', { class: 'small muted', text: 'Slut' }));
-  const side = (t, c) => el('div', { class: `mp-side${c}` }, logo(t.logo), el('span', { class: 'mp-name', 'data-no-tr': '', text: t.name }));
+  // 2026-12-12: tryck på ett lag → lagets sida (matchsidan stängs först, Bakåt därifrån går till vyn under).
+  const toTeam = (t) => { const open = () => openTeam(t, m.leagueId); addEventListener('popstate', () => setTimeout(open, 0), { once: true }); history.back(); };
+  const side = (t, c) => el('div', { class: `mp-side${c} tap`, role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`,
+    on: { click: () => toTeam(t), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toTeam(t); } } } },
+    logo(t.logo), el('span', { class: 'mp-name', 'data-no-tr': '', text: t.name }));
   const goalsOf = ((d && d.events && d.events.length ? d.events : matchEvents(m)) || []).filter((e) => e.kind === 'goal' && (e.teamId === m.home.id || e.teamId === m.away.id));
   const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])
     .filter((e) => e.kind === 'goal' && e.teamId === id).map((e) => el('div', {}, el('span', { 'data-no-tr': '', text: e.name }), ` ${e.min}`)));

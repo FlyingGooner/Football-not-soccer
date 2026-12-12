@@ -328,9 +328,26 @@ function parseSummaryDetails(data, homeId, awayId) {
     return { kind, min: clip(isObj(d.clock) && d.clock.displayValue, 10) || '', teamId: String((isObj(d.team) && d.team.id) ?? ''), name: ps[0] || '?', other: ps[1] || '',
       pen: kind === 'goal' && t.includes('penalty'), og: kind === 'goal' && t.includes('own goal') };
   }).filter(Boolean).slice(0, 80);
-  out.commentary = (Array.isArray(data.commentary) ? data.commentary.filter(isObj) : []).map((c) => ({
-    min: clip(isObj(c.time) && c.time.displayValue, 10) || '', text: clip(c.text, 400) })).filter((c) => c.text).slice(-300).reverse();
+  out.commentary = (Array.isArray(data.commentary) ? data.commentary.filter(isObj) : []).map((c) => {
+    const text = clip(c.text, 400);
+    return { min: clip(isObj(c.time) && c.time.displayValue, 10) || '', text, kind: comKind(text) };
+  }).filter((c) => c.text).slice(-300).reverse();
   return out;
+}
+// Kommentarens slag (2026-12-12) ur källans (engelska) text, för ikon och markering på matchsidan. Bara fasta värden.
+const COM_ICON = { goal: '⚽', yellow: '🟨', red2: '🟨🟥', red: '🟥', pen: '🎯', penmiss: '❌', sub: '🔁', var: '📺', time: '⏱️' };
+function comKind(text) {
+  const t = String(text || '').toLowerCase();
+  if (/^(goal!|own goal)/.test(t)) return 'goal';
+  if (/^penalty (missed|saved)|penalty (is )?(missed|saved)|misses the penalty|penalty .*(hits the (bar|post)|is saved)/.test(t)) return 'penmiss';
+  if (/second yellow card/.test(t)) return 'red2';
+  if (/red card/.test(t)) return 'red';
+  if (/yellow card/.test(t)) return 'yellow';
+  if (/^penalty |penalty conceded|draws a foul in the penalty area/.test(t)) return 'pen';
+  if (/^var |^var:|var decision|var review/.test(t)) return 'var';
+  if (/^substitution/.test(t)) return 'sub';
+  if (/^(first half|second half|half time|match ends|end of|first half extra|second half extra)/.test(t)) return 'time';
+  return null;
 }
 // Kalenderfil (2026-12-08): en match som .ics (RFC 5545), skapad i appen – inget anrop. Två timmar lång.
 const icsText = (v) => String(v).replace(/[\u0000-\u001f]/g, ' ').replace(/([\\;,])/g, '\\$1').slice(0, 200);
