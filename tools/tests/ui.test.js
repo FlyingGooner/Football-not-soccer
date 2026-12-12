@@ -313,6 +313,8 @@ T.test('matchsidan: andra gula visas 🟨🟥, live-tid med tilläggstid och HT'
   T.eq(evs.map((e) => mpIcon(evs, e)), ['🟨', '🟨🟥', '🟥']);
   T.eq(liveText({ clock: "45'+3'", detail: '' }), "45'+3");
   T.eq(liveText({ clock: "45'", detail: 'HT' }), 'HT');
+  const lm = { id: 'lt1', state: 'in', period: 2, secs: 2523, at: Date.now(), clock: "42'" };   // 42:03 spelat
+  T.eq([liveText(lm), liveText(lm, true)], ["43'", '42:03'], 'listorna utan sekunder, matchsidan med (2026-12-12)');
 });
 T.test('export: bara inställningar, ingen matchdata', () => {
   const t = exportText(settings(), '2026-11-11');

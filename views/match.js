@@ -161,7 +161,7 @@ function renderMatch() {
   const mid = m.state === 'pre'
     ? el('div', { class: 'mp-mid' }, el('span', { class: 'mp-time', text: fmtTime.format(d0) }), el('span', { class: 'small muted', text: fmtDate.format(d0) }))
     : el('div', { class: 'mp-mid' }, el('span', { class: 'mp-score', text: scoreText(m.homeScore, m.awayScore) }),
-      m.state === 'in' ? liveEl('live', m) : null);   // 2026-12-12: inget "Slut" – utan tid är det tydligt att matchen är spelad
+      m.state === 'in' ? liveEl('live', m, true) : null);   // sekunder bara här. 2026-12-12: inget "Slut" – utan tid är det tydligt att matchen är spelad
   // 2026-12-12: tryck på ett lag → lagets sida (matchsidan stängs först, Bakåt därifrån går till vyn under).
   const toTeam = (t) => { const open = () => openTeam(t, m.leagueId); addEventListener('popstate', () => setTimeout(open, 0), { once: true }); history.back(); };
   const side = (t, c) => el('div', { class: `mp-side${c} tap`, role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`,

@@ -105,9 +105,11 @@ function dayLabel(date) {
   return fmtDate.format(date);
 }
 // Live time: "45'+3" (added time), "67'", "HT" at half time.
-function liveText(m) {
+// secs: med sekunder ("42:03", bara matchsidan). Annars minuten som påbörjats ("43'"), 2026-12-12: listorna utan sekunder.
+function liveText(m, secs = false) {
   if (/^(HT|half ?time)$/i.test(m.detail || '') || /^HT$/i.test(m.clock || '')) return 'HT';
   const t = liveClock(m);
+  if (t && !secs) { const x = t.match(/^(\d+):\d\d$/); return x ? `${Number(x[1]) + 1}'` : t; }
   if (t) return t;
   const c = (m.clock || '').replace(/'\+(\d+)'?$/, "'+$1");
   return c || 'LIVE';   // 2026-11-21: bara tiden, röd bakgrund visar att det är live
@@ -115,12 +117,12 @@ function liveText(m) {
 // Live-tiden som element som tickar varje sekund (bara texten byts, ingen omritning).
 const liveEls = new Map();
 let liveTick = null;
-function liveEl(cls, m) {
-  const e = el('span', { class: cls, text: liveText(m) });
+function liveEl(cls, m, secs = false) {
+  const e = el('span', { class: cls, text: liveText(m, secs) });
   if (liveClock(m)) {
-    liveEls.set(e, m);
+    liveEls.set(e, [m, secs]);
     if (!liveTick) liveTick = setInterval(() => {
-      for (const [x, mm] of liveEls) { if (!x.isConnected) liveEls.delete(x); else if (!document.hidden) { const t = liveText(mm); if (x.textContent !== t) x.textContent = t; } }
+      for (const [x, [mm, sx]] of liveEls) { if (!x.isConnected) liveEls.delete(x); else if (!document.hidden) { const t = liveText(mm, sx); if (x.textContent !== t) x.textContent = t; } }
       if (!liveEls.size) { clearInterval(liveTick); liveTick = null; }
     }, 1000);
   }
