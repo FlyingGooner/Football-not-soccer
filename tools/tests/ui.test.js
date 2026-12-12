@@ -4,7 +4,7 @@ const click = (s) => { const n = typeof s === 'string' ? T.$(s) : s; T.ok(n, `sa
 const tab = (v) => click(`#tabbar [data-view="${v}"]`);
 const settle = () => T.until(() => !busy && !again && !leagueTimer, 'refresh blev inte klar');
 const tableRows = () => [...document.querySelectorAll('#table-full tbody tr')];
-const pickLeague = (id) => click(`#view-${view} [data-league="${id}"]`);
+const pickLeague = (id) => click(`#view-${view} [data-league="${id}"]`);   // Tabell: prickarna (ingen ligaväljare sedan 2026-12-12)
 const heads = () => [...document.querySelectorAll('#match-list .dl-h')].map((n) => n.textContent);
 // Swipe handled on document (bubbles), only clearly horizontal.
 const swipe = (node, x0, x1, y1 = 100) => {
@@ -80,7 +80,7 @@ T.test('säkerhet: klubbmärken från annan värd visas inte', () => {
   T.ok(document.querySelectorAll('.ph').length > 0, 'platshållare');
 });
 T.test('ligor: standard fyra i väljaren, VM väljs under Inställningar och visar grupper, svep byter liga', async () => {
-  const picker = () => [...T.$('#view-table .league-picker').children].map((b) => b.dataset.league);
+  const picker = () => [...T.$('#view-table .league-dots').children].map((b) => b.dataset.league);
   T.eq(picker(), ['eng.1', 'esp.1', 'ita.1', 'uefa.champions']);
   tab('settings');
   click(T.$('.lay-list[data-view="leagues"] [aria-label="Följ VM"]'));
@@ -118,7 +118,12 @@ T.test('ligaväljare: LaLiga sparas och visas på båda flikarna', async () => {
   await settle();
   T.ok(/^LaLiga( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
   T.eq(localStorage.getItem('fns.league.v1'), '"esp.1"');
-  T.eq([...document.querySelectorAll('[data-league="esp.1"]')].map((b) => b.getAttribute('aria-pressed')), ['true'], 'väljaren bara i Tabell');
+  T.ok(!T.$('.league-picker'), 'ingen ligaväljare');
+  tab('matches'); await settle();
+  click(T.$('#match-list .dleague[data-lg="ita.1"] .dl-h'));
+  await settle();
+  T.eq([view, league], ['table', 'ita.1'], 'ligans rubrik i Matcher öppnar dess tabell');
+  pickLeague('esp.1'); await settle();
   tab('matches');
   await settle();
 });

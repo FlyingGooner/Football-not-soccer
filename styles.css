@@ -618,7 +618,12 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Fokus (State layers / focus indicator). */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 /* Live-tabell (2026-11-29): röd prick efter laget som spelar nu. */
-.live-dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--error, #ba1a1a); vertical-align: middle; flex: none; }
+.live-sc { flex: none; margin-left: auto; padding: 1px 8px; border-radius: 999px; font-size: .8125rem; font-weight: 700; line-height: 1.35;
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff; cursor: pointer; }
+.live-sc.w { background: var(--live-bg, #0f7f3c); } .live-sc.d { background: #6b6f76; } .live-sc.l { background: #c62828; }
+td.team .tname { width: 100%; }
+.live-sc.lg-sc { margin: 0 6px 0 0; font-size: .6875rem; padding: 0 6px; cursor: default; }
+.tname > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Matcher per dag (2026-12-01): dagrad överst, ligornas matcher under en liten rubrik */
 .day-bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; margin: 4px 0 8px; }
@@ -865,6 +870,48 @@ html body::before { content: none; background: none; animation: none; }
 .mp-mid .live { font-size: .9375rem !important; padding: 2px 12px !important; margin-top: 6px !important; }
 /* 2026-12-12: ingen ruta runt ställning eller tid i matchraderna (som FotMob) – en spelad match syns på att tiden är borta. */
 .lm.mc > .s, #match-list .lm.mc > .s, .dleague .lm.mc .s { background: none !important; box-shadow: none !important; }
+/* Tabell (2026-12-12, efter FotMob): ligans namn som rubrik, lägesväljare Enkel/Hel/Form, vita rader utan ton och utan linjer,
+   zonen bara som färgad kant till vänster, "● Live" i rubrikraden, ställningen i en bubbla. */
+#table-card { background: var(--surface-container-lowest, var(--card)) !important; padding: 8px 0 12px !important; overflow: hidden; }
+#table-title { margin: 6px 16px 10px !important; font-size: 1.375rem !important; line-height: 1.75rem; font-weight: 400 !important; color: var(--on-surface); letter-spacing: 0; text-transform: none; }
+.seg.tview { display: inline-flex; gap: 0; margin: 0 16px 8px; padding: 3px; border-radius: 999px; background: var(--surface-container-high); }
+.seg.tview button { min-height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--on-surface-variant); font-weight: 500; font-size: .875rem; }
+.seg.tview button[aria-pressed="true"] { background: var(--surface-container-lowest, #fff); color: var(--on-surface); box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
+#table-full table.full { width: 100%; border-collapse: collapse; table-layout: auto; }
+#table-full table.full tr, #table-full table.full tr td, #table-full table.full tr th { background: none !important; border: 0 !important; }
+#table-full table.full th { height: 40px; padding: 0 4px; font-size: .8125rem; font-weight: 500; color: var(--on-surface-variant); text-transform: none; letter-spacing: 0; text-align: center; border-bottom: 1px solid var(--outline-variant) !important; }
+#table-full table.full th.team, #table-full table.full th.live-h { text-align: left; }
+#table-full table.full th.live-h { padding-left: 16px; color: var(--live-bg, #0f7f3c); font-weight: 700; font-size: .875rem; }
+.live-h-dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+#table-full table.full td { height: 48px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums; font-size: .9375rem; }
+#table-full table.full td.pos { width: 34px; padding-left: 10px; font-weight: 500; box-shadow: inset 4px 0 var(--zc, transparent) !important; }
+#table-full table.full td.team { text-align: left; max-width: 0; width: 100%; }
+#table-full table.full td.pts { font-weight: 700; padding-right: 14px; }
+#table-full table.full th:last-child { padding-right: 14px; }
+#table-full table.full tr.zone-cl td, #table-full table.full tr.zone-eu td, #table-full table.full tr.zone-rel td { background: none !important; }
+#table-full table.full tbody tr:active td { background: color-mix(in srgb, var(--on-surface) 8%, transparent) !important; }
+#table-full .tname { gap: 10px; width: 100%; }
+#table-full .tname img, #table-full .tname .ph { width: 22px; height: 22px; }
+#table-full .tname .tn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#table-full .live-sc { margin-left: auto; margin-right: 4px; padding: 2px 9px; border-radius: 999px; font-size: .8125rem; }
+#table-full .live-sc.dot { width: 9px; height: 9px; padding: 0; margin-right: 2px; }
+#table-full .tv-full td { font-size: .875rem; padding: 0 3px; }
+#table-full .tv-full td.gfa, #table-full .tv-full th.gfa { min-width: 42px; }
+#table-full .tv-full .tname img, #table-full .tv-full .tname .ph { width: 20px; height: 20px; }
+@media (max-width: 400px) { #table-full .tv-full .tname img, #table-full .tv-full .tname .ph { display: none; } }
+#table-full .full .wdl { display: table-cell; }
+#table-full td.fcell, #table-full th.fcell { text-align: right; padding-right: 14px; white-space: nowrap; }
+.fchips { display: inline-flex; gap: 6px; }
+.fchip { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: #fff; font-size: .75rem; font-weight: 700; position: relative; }
+.fchip.W { background: var(--live-bg, #0f7f3c); } .fchip.D { background: #6b6f76; } .fchip.L { background: #c62828; }
+.fchip.last::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: -6px; height: 2px; border-radius: 2px; background: currentColor; }
+.fchip.W.last::after { background: var(--live-bg, #0f7f3c); } .fchip.D.last::after { background: #6b6f76; } .fchip.L.last::after { background: #c62828; }
+#table-full .legend { padding: 12px 16px 0; }
+/* Matcher: ligans rubrik är en knapp till tabellen (2026-12-12) */
+#match-list > .dleague > .dl-h.tap { cursor: pointer; margin-right: 0; padding: 4px 6px 4px 0; border-radius: 8px; }
+#match-list > .dleague > .dl-h .dl-n { flex: 1; }
+#match-list > .dleague > .dl-h .chv { transform: rotate(-45deg); margin-right: 8px; }
+#table-card .league-dots { justify-content: flex-start; margin: -6px 10px 10px; }
 /* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #4c8c2b (2026-12-12).
    Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
   :root {

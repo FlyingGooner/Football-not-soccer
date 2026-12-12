@@ -109,7 +109,7 @@ function cleanRow(r) {
   if (!isObj(r) || !validId(r.id)) return null;
   const n = (v) => (Number.isInteger(v) && Math.abs(v) < 1000 ? v : null);
   return { id: r.id, name: cleanText(r.name) || '?', logo: logoUrl(r.logo), color: color(r.color),
-    rank: n(r.rank), played: n(r.played), w: n(r.w), d: n(r.d), l: n(r.l), gd: n(r.gd), pts: n(r.pts), group: cleanText(r.group) || null };
+    rank: n(r.rank), played: n(r.played), w: n(r.w), d: n(r.d), l: n(r.l), gd: n(r.gd), gf: n(r.gf), ga: n(r.ga), pts: n(r.pts), group: cleanText(r.group) || null };
 }
 // Object without prototype, keys checked (no __proto__ tricks).
 function idMap(obj, fn) {
@@ -387,7 +387,7 @@ function parseStandings(data) {
       for (const st of Array.isArray(e.stats) ? e.stats : []) if (isObj(st)) s[st.name || st.type] = apiNum(st);
       const t = teamOf(e);
       return cleanRow({ id: t.id, name: t.name, logo: t.logo, color: t.color, rank: s.rank, played: s.gamesPlayed, w: s.wins, d: s.ties, l: s.losses,
-        gd: s.pointDifferential ?? ((s.pointsFor ?? 0) - (s.pointsAgainst ?? 0)), pts: s.points, group: many ? str(g.name) : null });
+        gd: s.pointDifferential ?? ((s.pointsFor ?? 0) - (s.pointsAgainst ?? 0)), gf: s.pointsFor, ga: s.pointsAgainst, pts: s.points, group: many ? str(g.name) : null });
     }).filter(Boolean);
     rows.sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     rows.forEach((r, i) => { if (r.rank == null) r.rank = i + 1; });
@@ -409,6 +409,7 @@ function liveTable(rows, matches) {
     any = true;
     const add = (r, gf, ga) => {
       r.live = true; r.played = (r.played ?? 0) + 1; r.gd = (r.gd ?? 0) + gf - ga;
+      if (r.gf != null) r.gf += gf; if (r.ga != null) r.ga += ga;
       if (gf > ga) { r.w = (r.w ?? 0) + 1; r.pts = (r.pts ?? 0) + 3; } else if (gf === ga) { r.d = (r.d ?? 0) + 1; r.pts = (r.pts ?? 0) + 1; } else r.l = (r.l ?? 0) + 1;
     };
     add(h, m.homeScore, m.awayScore); add(a, m.awayScore, m.homeScore);

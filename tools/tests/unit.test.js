@@ -87,9 +87,9 @@ T.test('cache: ogiltiga ligor, matcher och nycklar tas bort', () => {
 });
 T.test('ESPN-tolkning: tabell och matcher med mål, okända fält ignoreras', () => {
   const rows = parseStandings({ children: [{ standings: { entries: [
-    { team: { id: '359', shortDisplayName: 'Arsenal', color: 'ef0107', logos: [{ href: LOGO }] }, stats: [{ name: 'rank', value: 1 }, { name: 'points', value: 26 }, { name: 'pointDifferential', value: 15 }] },
+    { team: { id: '359', shortDisplayName: 'Arsenal', color: 'ef0107', logos: [{ href: LOGO }] }, stats: [{ name: 'rank', value: 1 }, { name: 'points', value: 26 }, { name: 'pointDifferential', value: 15 }, { name: 'pointsFor', value: 30 }, { name: 'pointsAgainst', value: 15 }] },
     { team: { id: '<b>', shortDisplayName: 'X' }, stats: [] }] } }] });
-  T.eq(rows, [{ id: '359', name: 'Arsenal', logo: LOGO, color: '#ef0107', rank: 1, played: null, w: null, d: null, l: null, gd: 15, pts: 26, group: null }]);
+  T.eq(rows, [{ id: '359', name: 'Arsenal', logo: LOGO, color: '#ef0107', rank: 1, played: null, w: null, d: null, l: null, gd: 15, gf: 30, ga: 15, pts: 26, group: null }]);
   const ms = parseEvents({ events: [{ id: '1', date: '2026-11-07T15:00Z', competitions: [{ status: { type: { state: 'in' }, displayClock: "67'" },
     competitors: [{ homeAway: 'home', score: '2', team: { id: '359', shortDisplayName: 'Arsenal' } }, { homeAway: 'away', score: '1', team: { id: '363', shortDisplayName: 'Chelsea' } }],
     details: [{ scoringPlay: true, penaltyKick: true, type: { text: 'Penalty - Scored' }, clock: { displayValue: "40'" }, team: { id: '359' }, athletesInvolved: [{ shortName: 'B. Saka' }] }] }] }, null] }, 'eng.1');

@@ -290,3 +290,9 @@ Inga gradienter någonstans i appen – klara, tydliga färger: ligakorten, Föl
 
 ## Ändrat 2026-12-12: tryck = matchsidan (som FotMob)
 Tryck på en match (rad i Matcher, Följer, Favorit och Lag) öppnar matchsidan direkt, även kommande matcher (nedräkning; Lägg i kalendern borttagen 2026-12-12). Den utfällda vyn med mål och kort under raden är borttagen. Andra gula (🟨🟥) visas på matchsidan.
+
+## Ändrat 2026-12-12: tabellen som FotMob
+- Ingen ligaväljare i Tabell: tryck på ligans rubrik under Matcher öppnar dess tabell; i Tabell byts liga med svep eller prickarna under ligans namn.
+- Lägen Enkel (M, MS, P), Hel (M V O F +/− MS P) och Form (senaste fem som V/O/F-rutor, den senaste understruken); valt läge i `fns.tview.v1`.
+- Vita rader utan ton och linjer, zonen som färgad kant till vänster. Live: "● Live" i rubrikraden och ställningen i en bubbla (Enkel) eller en prick (Hel): grön leder, grå oavgjort, röd under. Tryck på bubblan = matchsidan.
+- Gjorda/insläppta mål (`gf`/`ga`) tolkas ur `pointsFor`/`pointsAgainst` och räknas in live.

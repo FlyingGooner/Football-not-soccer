@@ -4,7 +4,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 ## Matcher och tabell
 
-- Välj Premier League, LaLiga, Serie A eller Champions League med knapparna överst. Under Matcher står först pågående och dagens matcher, sedan Kommande och Spelade som hopfällda rader – tryck för att fälla ut (Visa fler under var och en), under Tabell hela tabellen. Tryck på en match för att öppna matchsidan med händelser, statistik och startelvor (kommande match: nedräkning). Svep åt sidan för att byta flik. Har matchen inga mål eller kort än öppnas Kommentarer först. Tryck på ett lag på matchsidan för att se lagets sida. Medan matcher spelas är tabellen live: ställningen räknas in direkt, lagen som spelar har en röd prick och rubriken säger · live.
+- Tryck på en ligas rubrik under Matcher för att se ligans tabell. Under Matcher står först pågående och dagens matcher, sedan Kommande och Spelade som hopfällda rader – tryck för att fälla ut (Visa fler under var och en), under Tabell hela tabellen. Tryck på en match för att öppna matchsidan med händelser, statistik och startelvor (kommande match: nedräkning). Svep åt sidan för att byta flik. Har matchen inga mål eller kort än öppnas Kommentarer först. Tryck på ett lag på matchsidan för att se lagets sida. Medan matcher spelas är tabellen live: ställningen räknas in direkt, rubriken säger ● Live och lagen som spelar visar ställningen i en bubbla (grön = leder, grå = oavgjort, röd = ligger under; tryck = matchsidan). Välj Enkel, Hel (alla kolumner) eller Form (senaste fem matcherna) överst i tabellen.
 - Listan fyller skärmen. Visa fler visar fler matcher och hämtar en vecka till när det behövs.
 
 ## Varför din data är säker här
@@ -26,8 +26,8 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 ## Flytta kort
 
-- Under Inställningar → Lag och ligor → Följda ligor väljer du vilka ligor och turneringar du följer: + följer, ✓ slutar följa, ↑ ↓ ändrar ordningen. Ligorna du följer syns under Matcher och i ligaväljaren i Tabell. Under Inställningar → Utseende → Kortordning ändrar du ordningen på korten under Favorit (● visar, ○ döljer). Återställ ger standard.
-- Det finns Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, VM, EM, Copa América, Afrikanska mästerskapen och Gold Cup. Matcher visar en dag i taget med matcherna under varje liga du valt; svep i sidled (eller tryck ‹ ›) för att byta dag. Svep i sidled på Tabell för att byta liga.
+- Under Inställningar → Lag och ligor → Följda ligor väljer du vilka ligor och turneringar du följer: + följer, ✓ slutar följa, ↑ ↓ ändrar ordningen. Ligorna du följer syns under Matcher och i Tabell. Under Inställningar → Utseende → Kortordning ändrar du ordningen på korten under Favorit (● visar, ○ döljer). Återställ ger standard.
+- Det finns Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, VM, EM, Copa América, Afrikanska mästerskapen och Gold Cup. Matcher visar en dag i taget med matcherna under varje liga du valt; svep i sidled (eller tryck ‹ ›) för att byta dag. Svep i sidled på Tabell, eller tryck på prickarna under ligans namn, för att byta liga.
 
 ## Matcher och live
 

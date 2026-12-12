@@ -4,7 +4,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 
 ## Matches and table
 
-- Choose Premier League, LaLiga, Serie A or Champions League with the buttons at the top. Under Matches you first see live and today's matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown). Swipe sideways to switch tab. If the match has no goals or cards yet, Commentary opens first. Tap a team on the match page to see its page. While matches are being played the table is live: the scores count straight away, the teams playing have a red dot and the heading says · live.
+- Tap a league's heading under Matches to see its table. Under Matches you first see live and today's matches, then Upcoming and Played as collapsed rows – tap to expand (Show more under each), under Table the whole table. Tap a match to open the match page with events, stats and line-ups (upcoming match: countdown). Swipe sideways to switch tab. If the match has no goals or cards yet, Commentary opens first. Tap a team on the match page to see its page. While matches are being played the table is live: the scores count straight away, the heading says ● Live and the teams playing show the score in a bubble (green = leading, grey = level, red = behind; tap = match page). Choose Short, Full (all columns) or Form (last five matches) at the top of the table.
 - The list fills the screen. Show more shows more matches and fetches another week when needed.
 
 ## Why your data is safe here
@@ -26,8 +26,8 @@ The same text is in the app under **Settings → General → Help and manual** w
 
 ## Move cards
 
-- Under Settings → Teams and leagues → Followed leagues you choose which leagues and competitions you follow: + follows, ✓ stops following, ↑ ↓ changes the order. The leagues you follow show under Matches and in the league picker in Table. Under Settings → Appearance → Card order you change the order of the cards under Favourite (● shows, ○ hides). Reset restores the default.
-- There are Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, World Cup, Euros, Copa América, Africa Cup of Nations and Gold Cup. Matches shows one day at a time with the matches under each league you chose; swipe sideways (or tap ‹ ›) to change day. Swipe sideways on Table to change league.
+- Under Settings → Teams and leagues → Followed leagues you choose which leagues and competitions you follow: + follows, ✓ stops following, ↑ ↓ changes the order. The leagues you follow show under Matches and in Table. Under Settings → Appearance → Card order you change the order of the cards under Favourite (● shows, ○ hides). Reset restores the default.
+- There are Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, Allsvenskan, Champions League, Europa League, Conference League, World Cup, Euros, Copa América, Africa Cup of Nations and Gold Cup. Matches shows one day at a time with the matches under each league you chose; swipe sideways (or tap ‹ ›) to change day. Swipe sideways on Table, or tap the dots under the league name, to change league.
 
 ## Matches and live
 

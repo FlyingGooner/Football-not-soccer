@@ -87,6 +87,7 @@
       cls(k, dir, 450);
     });
     if (origin) return growCharts();
+    if (dir === 'm3-through') { growCharts(); pillIn(); return; }   // en enda rörelse för hela vyn, inga kort som kommer var för sig
     let i = 0;
     main.querySelectorAll('.card, section > h2, .view > *').forEach((c) => {
       if (i >= 8 || c.closest('[hidden]') || kids.includes(c)) return;   // 2026-12-10: ett element som redan glider får ingen andra animering (blinkade och skakade)
@@ -94,8 +95,10 @@
       c.style.animationDelay = (i++ * 30) + 'ms'; cls(c, 'm3-stagger', 400 + i * 30);
       setTimeout(() => { c.style.animationDelay = ''; }, 420 + i * 35);
     });
-    growCharts();
-    // Menyradens markering växer ut från mitten (M3 active indicator).
+    growCharts(); pillIn();
+  }
+  // Menyradens markering växer ut från mitten (M3 active indicator).
+  function pillIn() {
     requestAnimationFrame(() => {
       const bs = navButtons(), b = bs[activeIdx(bs)]; if (!b) return;
       const pill = b.querySelector('.pill, :scope > span:first-child');
@@ -109,14 +112,17 @@
     if (!s || !s.boxes || exact()) return;
     const olds = [];
     list.forEach((m) => m.removedNodes.forEach((n) => { if (n.nodeType === 1 && s.boxes.has(n) && m.target.isConnected) olds.push([n, s.boxes.get(n), m.target]); }));
-    s.boxes.forEach((r, k) => { if (k.isConnected && k.parentElement === main && k.hidden && s.kids && s.kids.get(k) === false) olds.push([k.cloneNode(true), r, main]); });   // vyer som döljs (Football, Budget buddy)
-    const dx = dir === 'm3-fwd' ? -24 : dir === 'm3-back' ? 24 : 0;
-    olds.filter(([, r]) => r.width && r.height && r.bottom > 0 && r.top < innerHeight).slice(0, 12).forEach(([n, r, par]) => {
+    s.boxes.forEach((r, k) => { if (k.isConnected && k.parentElement === main && k.hidden && s.kids && s.kids.get(k) === false) olds.push([k.cloneNode(true), r, main, true]); });   // vyer som döljs (Football, Budget buddy)
+    const dx = dir === 'm3-fwd' ? -24 : dir === 'm3-back' ? 24 : 0, thr = dir === 'm3-through';
+    olds.filter(([, r]) => r.width && r.height && r.bottom > 0 && r.top < innerHeight).slice(0, 12).forEach(([n, r, par, kept]) => {
       const g = n; g.hidden = false; g.classList.add('m3-ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
-      g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); if (g.id) g.removeAttribute('id');
+      // 2026-12-12: en kopia av en vy som bara döljs behåller sina id (en kort stund): appens regler som #lista .rad gäller då även
+      // spöket, som annars tappade sin stil och såg trasigt ut medan det tonade bort. Originalet ligger före i dokumentet,
+      // så getElementById hittar fortfarande det. Borttagna noder (det enda exemplaret) får aldrig behålla sina id.
+      if (!kept) { g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); if (g.id) g.removeAttribute('id'); }
       Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', boxSizing: 'border-box', zIndex: '1', pointerEvents: 'none', animation: 'none' });
       par.appendChild(g);   // samma förälder: appens regler (t.ex. #app .card) gäller fortfarande
-      const a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: dx + 'px 0' }], { duration: 150, easing: 'cubic-bezier(.3, 0, .8, .15)', fill: 'forwards' });
+      const a = g.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: dx + 'px 0' }], { duration: thr ? 90 : 150, easing: thr ? 'linear' : 'cubic-bezier(.3, 0, .8, .15)', fill: 'forwards' });
       a.onfinish = () => g.remove(); setTimeout(() => g.remove(), 400);
     });
   }
@@ -195,7 +201,7 @@
     if (reduced() || !p || performance.now() - p.t > 800) return;
     busy = true;
     try {
-      if (p.kind === 'tab') { viewIn(p.dir); viewOut(list || [], s, p.dir); return; }   // viewOut efter: spökena ska inte få vyns animering
+      if (p.kind === 'tab') { viewIn('m3-through'); viewOut(list || [], s, 'm3-through'); return; }   // 2026-12-12: fade through (M3 för menyraden)   // viewOut efter: spökena ska inte få vyns animering
       if (p.kind === 'chart') { grown = new WeakSet(); growCharts(); return; }
       if (p.kind === 'page') {   // bara delarna som ändrats glider; rubriker som är kvar står still
         const now = parts(); let n = 0;

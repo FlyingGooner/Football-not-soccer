@@ -76,7 +76,12 @@ const fx = (() => {
   function loaded(box, isLoading, kids) {
     const was = box.__fxLoading;
     box.__fxLoading = isLoading;
-    if (was && !isLoading) stagger(kids ? box.querySelectorAll(kids) : box.children, { max: 8 });
+    if (!was || isLoading) return;
+    // 2026-12-12: få delar (ligakort) tonar upp ett i taget; många (tabellens rader) tonar in tillsammans – förut kom de 8 första
+    // var för sig och resten direkt, så det blev tomma glapp mitt i tabellen.
+    const k = Array.from(kids ? box.querySelectorAll(kids) : box.children);
+    if (k.length <= 8) stagger(k, { max: 8 });
+    else anim(box, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: EMPH });
   }
   // motion.js räknar lagnamnen (role=button) som egna rader, men inte raden för en kommande match (den går inte att trycka på):
   // när raderna gled (t.ex. en match fälldes ihop) for namnen iväg ensamma och tid och märken stod kvar. Glidningen flyttas här

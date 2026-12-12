@@ -185,7 +185,11 @@ function renderLeagueMatches() {
   const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));
     if (!ms.length) return null;
-    return el('section', { class: 'dleague', 'data-lg': id }, el('h3', { class: 'dl-h', text: leagueById(id).name }), ms.map(matchRow));   // data-lg: ligans färg (styles.css, 2026-12-12)
+    // 2026-12-12 (som FotMob): tryck på ligans rubrik → ligans tabell (Tabell har ingen egen ligaväljare längre).
+    const toTable = () => { setLeague(id); go('table'); };
+    return el('section', { class: 'dleague', 'data-lg': id }, el('h3', { class: 'dl-h tap', role: 'button', tabindex: 0,
+      on: { click: toTable, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toTable(); } } } },
+      el('span', { class: 'dl-n', text: leagueById(id).name }), el('span', { class: 'chv', 'aria-hidden': 'true' })), ms.map(matchRow));   // data-lg: ligans färg (styles.css, 2026-12-12)
   })].filter(Boolean);
   const box = $('match-list'), done = (l) => fx.loaded(box, l, '.dleague, .dempty');   // 2026-12-12: korten tonar upp när datan kommit
   if (secs.length > (fav ? 1 : 0)) { fill(box, secs); done(false); return; }
