@@ -199,7 +199,7 @@ function renderLeagueMatches() {
   const secs = [fav, ...ids.map((id) => {
     const ms = (L(id).league || []).filter((m) => sameDay(m, key));
     if (!ms.length) return null;
-    return el('section', { class: 'dleague' }, el('h3', { class: 'dl-h', text: leagueById(id).name }), ms.map(matchRow));
+    return el('section', { class: 'dleague', 'data-lg': id }, el('h3', { class: 'dl-h', text: leagueById(id).name }), ms.map(matchRow));   // data-lg: ligans färg (styles.css, 2026-12-12)
   })].filter(Boolean);
   if (secs.length > (fav ? 1 : 0)) { fill($('match-list'), secs); return; }
   if (fav) { fill($('match-list'), fav, el('p', { class: 'dempty muted', text: loading ? 'Laddar…' : 'Inga matcher den här dagen.' })); return; }

@@ -47,6 +47,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 ```
 - **Dagraden** överst: ‹ dag › med "Idag", "I morgon", "I går" (och datum under) eller datumet. Tryck på dagen = tillbaka till idag; tryck på fliken Matcher när den är öppen = idag. Vald dag gäller sessionen.
 - **Svep** åt vänster/höger byter till nästa/föregående dag (tydligt vågräta svep, minst 50 px). Högst 14 dagar bakåt och framåt – det ryms i månaderna som redan hämtas (föregående, nuvarande, nästa).
+- **Utseende (2026-12-12):** varje liga är ett eget kort med ligans färg som accent (märkesruta vid rubriken och en svag ton överst; färgerna i `styles.css`, `.dleague[data-lg]`). Ingen logotyp eller typsnitt från ligorna.
 - **Innehåll:** dagens matcher under varje liga i ligaväljarens urval och ordning (Inställningar → Utseende → Ligor), en liten rubrik per liga, matcherna i avsparksordning. Ligor utan matcher den dagen visas inte. Ingen ligaväljare i Matcher (den finns kvar i Tabell).
 - **Tomt läge:** "Inga matcher den här dagen." och knappen **Nästa matchdag · datum** (annars Föregående matchdag).
 - **Hämtning:** alla ligor i urvalet hämtas per månad som tidigare (leagueJob), parallellt; under pågående match uppdateras alla pågående matcher.
