@@ -305,3 +305,4 @@ Tryck på en match (rad i Matcher, Följer, Favorit och Lag) öppnar matchsidan 
 - **Form i tabellen (2026-12-12):** tryck på prickarna i Enkel fäller ut lagets fem senaste ligamatcher under raden (senaste först: resultat, ställning, H/B, motståndare, datum); tryck på en match = matchsidan. Ett lag i taget; byte av liga stänger.
 - **Matcher (2026-12-12):** pågående matchs minut står i en egen kolumn till vänster i raden (som FotMob); ställningen står ensam i mitten så att raden är symmetrisk.
 - **Form på lagsidan (2026-12-12):** formen i lagraden är samma prickar som i tabellen (fem senaste ligamatcher); tryck fäller ut matcherna under lagraden (`formList()`/`formBtn()` i views/matches.js, delas med tabellen). Byte av lag fäller ihop.
+- **Form i Följer (2026-12-12):** varje lagkort har formprickarna i rubriken före placeringen; tryck på prickarna fäller ut de fem matcherna i kortet (ett lag i taget), resten av rubriken öppnar lagsidan.

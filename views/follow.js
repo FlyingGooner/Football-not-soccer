@@ -25,6 +25,12 @@ function folLast(m, t) {
     el('span', { class: 'fl-o' }, logo(o.logo), teamName(o, m.leagueId)),
     el('span', { class: 'fl-d', text: fmtShort.format(new Date(m.date)) })), m);
 }
+let folFormOpen = null;   // lag-id vars formmatcher är utfällda (ett i taget)
+function folForm(t, ms) {
+  const fm = (ms || []).filter((m) => m.state === 'post' && m.leagueId === t.leagueId && resultOf(m, t.id)).slice(-5), open = folFormOpen === String(t.id) && fm.length > 0;
+  return { btn: fm.length ? formBtn(fm.map((m) => resultOf(m, t.id)), open, () => { folFormOpen = open ? null : String(t.id); renderFollowed(); }) : null,
+    list: open ? el('div', { class: 'fol-fx' }, formList(fm, t.id)) : null };
+}
 function renderFollowed() {
   const has = teams.follow.length > 0;
   $('lag-empty').hidden = has;
@@ -41,8 +47,10 @@ function renderFollowed() {
   const ord = (n) => `${n}:${[1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? 'a' : 'e'}`;
   const rankOf = (t) => { const r = (L(t.leagueId).table || []).find((x) => String(x.id) === String(t.id)); return r && r.rank ? `${ord(r.rank)} · ${(leagueById(t.leagueId) || {}).short || ''}` : null; };
   fill($('lag-cards'), data.map(({ t, ms, next, last }) => el('section', { class: 'card lag fol', 'data-team': t.id },
-    el('button', { type: 'button', class: 'lag-open fol-h', 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId) } },
-      logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
+    // 2026-12-12: formen som prickar i rubriken (som tabellen och lagsidan); tryck på prickarna fäller ut matcherna i kortet, resten av raden öppnar lagsidan.
+    el('div', { class: 'lag-open fol-h', role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId), keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTeam(t, t.leagueId); } } } },
+      logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), folForm(t, ms).btn, rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
+    folForm(t, ms).list,
     !ms ? el('p', { class: 'muted small fol-msg', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' })
       : [next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' }), last ? folLast(last, t) : null])),
   teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);

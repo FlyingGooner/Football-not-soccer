@@ -1070,3 +1070,7 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 #team-form-list { margin: 8px 0 0; }
 #team-form-list .fx-list { background: var(--surface-container-high); }
 #teambar .tform .fbtn { margin: 0; padding: 4px 0; border-radius: 0; background: none !important; align-self: flex-start; }
+/* 2026-12-12: Följer – formen i rubriken, matcherna under. */
+.fol-h { cursor: pointer; }
+.fol-h .fbtn { flex: none; }
+.fol-fx { padding: 0 8px 8px; }

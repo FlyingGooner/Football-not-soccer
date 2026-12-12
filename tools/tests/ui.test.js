@@ -214,6 +214,10 @@ T.test('lagväljaren: liga fälls ut, + följer, högst 8, ingen favoritknapp', 
 T.test('Lagsidan: laget, form, listor; tryck på spelad match → matchsidan med mål via summary', async () => {
   tab('team');
   await settle();
+  const ff = T.$('#lag-cards [data-team="102"] .fol-h .fbtn');
+  T.ok(ff, 'formen i Följer-kortet');
+  ff.click(); T.eq(view, 'team', 'tryck på prickarna öppnar inte lagsidan'); T.eq(document.querySelectorAll('#lag-cards [data-team="102"] .fol-fx .fx').length, 5, 'matcherna fälls ut i kortet');
+  T.$('#lag-cards [data-team="102"] .fol-h .fbtn').click(); T.ok(!T.$('#lag-cards .fol-fx'), 'fälls ihop');
   click('#lag-cards [data-team="102"] .lag-open');
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Eng 2');
