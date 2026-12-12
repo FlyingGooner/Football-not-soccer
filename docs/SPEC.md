@@ -302,3 +302,4 @@ Tryck på en match (rad i Matcher, Följer, Favorit och Lag) öppnar matchsidan 
 - Vita rader utan ton och linjer, zonen som färgad kant till vänster. Live: "● Live" i rubrikraden och ställningen i en bubbla (Enkel) eller en prick (Hel): grön leder, grå oavgjort, röd under. Tryck på bubblan = matchsidan.
 - Gjorda/insläppta mål (`gf`/`ga`) tolkas ur `pointsFor`/`pointsAgainst` och räknas in live.
 - **Byten (2026-12-12):** `parseSummaryDetails()` ger elvans och bänkens spelare flaggorna `out`/`in` (ESPN `subbedOut`/`subbedIn`) och `bench` (högst 23). Startelvor visar per lag elvan (utbytt: 🔄 + minut ur bytes-händelsen), Byten (minut, ↑ in, ↓ ut, sorterat på minut) och Avbytare (inbytta först).
+- **Form i tabellen (2026-12-12):** tryck på prickarna i Enkel fäller ut lagets fem senaste ligamatcher under raden (senaste först: resultat, ställning, H/B, motståndare, datum); tryck på en match = matchsidan. Ett lag i taget; byte av liga stänger.

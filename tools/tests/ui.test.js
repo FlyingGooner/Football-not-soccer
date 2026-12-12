@@ -122,6 +122,11 @@ T.test('Tabell: hela tabellen med zoner', async () => {
   T.ok(/^Premier League( · live)?$/.test(T.$('#table-title').textContent), T.$('#table-title').textContent);
   T.eq(tableRows().length, 20);
   T.ok(tableRows()[0].classList.contains('zone-cl') && tableRows()[19].classList.contains('zone-rel'), 'zoner');
+  const fb = T.$('#table-full .fbtn');
+  T.ok(fb, 'formprickar i Enkel');
+  fb.click(); T.eq(document.querySelectorAll('#table-full tr.fexp').length, 1, 'tryck på formen fäller ut matcherna');
+  T.ok(T.$('#table-full tr.fexp .fx.tap'), 'matcherna går att trycka på');
+  T.$('#table-full .fbtn[aria-expanded="true"]').click(); T.eq(document.querySelectorAll('#table-full tr.fexp').length, 0, 'tryck igen fäller ihop');
 });
 T.test('ligaväljare: LaLiga sparas och visas på båda flikarna', async () => {
   pickLeague('esp.1');

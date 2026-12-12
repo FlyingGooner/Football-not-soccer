@@ -77,8 +77,25 @@ function liveScore(r, lid, dot) {
     text: dot ? '' : scoreText(m.homeScore, m.awayScore), on: { click: open, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); } } });
 }
 // Form i Enkel (2026-12-12): de fem senaste ligamatcherna som små prickar, äldst till vänster; grön vinst, grå oavgjort, röd förlust.
-const tblForm = (rs) => el('span', { class: 'fdots', role: 'img', 'aria-label': rs.length ? 'Form ' + rs.map((x) => RESULT_SHORT[x]).join(' ') : 'Ingen form' },
-  rs.map((x) => el('i', { class: 'fd ' + x })));
+// Tryck på prickarna (2026-12-12): matcherna fälls ut under raden (senaste först); tryck på en match = matchsidan. Ett lag i taget.
+let formOpen = null;
+function tblForm(rs, id) {
+  if (!rs.length) return el('span', { class: 'fdots', role: 'img', 'aria-label': 'Ingen form' });
+  const open = formOpen === String(id), tog = (e) => { e.stopPropagation(); e.preventDefault(); formOpen = open ? null : String(id); renderTable(); };
+  return el('button', { type: 'button', class: 'fdots fbtn', 'aria-expanded': String(open), 'aria-label': 'Form ' + rs.map((x) => RESULT_SHORT[x]).join(' ') + ' – visa matcherna',
+    on: { click: tog, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') tog(e); } } }, rs.map((x) => el('i', { class: 'fd ' + x })));
+}
+function formRows(r, lid, cols) {
+  const ms = formMatches(r.id, L(lid).league).reverse();
+  return el('tr', { class: 'fexp' }, el('td', { colspan: cols }, el('div', { class: 'fx-list' }, ms.map((m) => {
+    const o = opponent(m, r.id), home = isHomeFor(m, r.id), res = resultOf(m, r.id);
+    return tappable(el('div', { class: 'fx' },
+      el('span', { class: `fl-r ${res}`, 'aria-label': RESULT_LONG[res], text: RESULT_SHORT[res] }),
+      el('span', { class: 'fx-sc', text: scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore) }),
+      el('span', { class: 'fx-o' }, el('span', { class: 'fx-hb', text: home ? 'H' : 'B', title: home ? 'Hemma' : 'Borta' }), logo(o.logo), el('span', { class: 'fx-on', 'data-no-tr': '', text: o.name })),
+      el('span', { class: 'fx-d', text: fmtShort.format(new Date(m.date)) })), m);
+  }))));
+}
 function tableRow(r, lid, rows, pickable) {
   const v = (x) => (x == null ? '–' : String(x));
   const z = zoneOf(lid, r.rank, rows);
@@ -89,7 +106,7 @@ function tableRow(r, lid, rows, pickable) {
   const cells = tview === 'full'
       ? [el('td', { text: v(r.played) }), el('td', { text: v(r.w) }), el('td', { text: v(r.d) }), el('td', { text: v(r.l) }),
         el('td', { class: 'gfa', text: r.gf == null || r.ga == null ? '–' : `${r.gf}-${r.ga}` }), el('td', { text: fmtGD(r.gd) }), el('td', { class: 'pts', text: v(r.pts) })]
-      : [el('td', { class: 'fcell' }, tblForm(formOf(r.id, L(lid).league))), el('td', { text: v(r.played) }), el('td', { text: fmtGD(r.gd) }), el('td', { class: 'pts', text: v(r.pts) })];
+      : [el('td', { class: 'fcell' }, tblForm(formOf(r.id, L(lid).league), r.id)), el('td', { text: v(r.played) }), el('td', { text: fmtGD(r.gd) }), el('td', { class: 'pts', text: v(r.pts) })];
   const tr = el('tr', { class: [z ? z.cls : '', followed ? 'me' : ''].join(' ').trim() || null },
     el('td', { class: 'pos', text: v(r.rank) }), el('td', { class: 'team' }, name), ...cells);
   // The team's own colour (strict #rrggbb) via CSSOM – never a style attribute.
@@ -116,7 +133,7 @@ const tableLegend = (lid, live, star) => el('div', { class: 'legend' },
   leagueById(lid).zones.map((z) => el('span', null, el('i', { class: 'lz ' + z.cls }), z.label)),
   star ? el('span', null, el('span', { class: 'fstar lg-star', text: '★' }), 'Följer') : null,
   el('span', { class: 'lg-tap', text: 'Tryck på ett lag för att visa det' }));
-const fullTable = (rows, lid, live) => el('table', { class: `full tv-${tview}` }, tableHead(live), el('tbody', { class: 'pick' }, rows.map((r) => tableRow(r, lid, rows.length, true))));
+const fullTable = (rows, lid, live) => el('table', { class: `full tv-${tview}` }, tableHead(live), el('tbody', { class: 'pick' }, rows.map((r) => [tableRow(r, lid, rows.length, true), tview === 'short' && formOpen === String(r.id) ? formRows(r, lid, 6) : null])));
 const tviewSeg = () => el('div', { class: 'seg tview', role: 'group', 'aria-label': 'Tabelläge', 'data-m3': 'none' },
   TVIEWS.map(([id, label]) => el('button', { type: 'button', 'aria-pressed': String(tview === id), 'data-tview': id, text: label, on: { click: () => setTview(id) } })));
 const noTable = () => el('p', { class: 'muted pad-x', text: 'Ingen tabell tillgänglig.' });
@@ -127,6 +144,7 @@ function renderTable() {
   if (view !== 'table' && !$('lg-menu').hidden) lgMenu(false);   // 2026-12-12: "Live" står i tabellens rubrikrad (som FotMob)
   fill($('tview-slot'), tviewSeg());   // läget på samma rad som ligans namn (2026-12-12, sparar plats)
   const box = $('table-full'), same = box.__fxLeague === league && !box.__fxLoading;   // samma liga igen (t.ex. live): raderna glider till sina nya platser
+  if (box.__fxLeague !== league) formOpen = null;
   box.__fxLeague = league;
   if (!rows || !rows.length) { fill(box, noTable()); fx.loaded(box, true); return; }
   const draw = () => renderTableRows(rows, isLive);

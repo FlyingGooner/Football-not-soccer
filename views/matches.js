@@ -10,10 +10,9 @@ function formDots(matches, t = team) {
 }
 
 // Formkurva (2026-12-11): lagets senaste fem spelade matcher i en lista, äldst först → ['W','D','L'…].
-function formOf(id, matches) {
-  return (matches || []).filter((m) => m.state === 'post' && (String(m.home.id) === String(id) || String(m.away.id) === String(id)))
-    .sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-5).map((m) => resultOf(m, id)).filter(Boolean);
-}
+const formMatches = (id, matches) => (matches || []).filter((m) => m.state === 'post' && (String(m.home.id) === String(id) || String(m.away.id) === String(id)))
+  .sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-5).filter((m) => resultOf(m, id));
+function formOf(id, matches) { return formMatches(id, matches).map((m) => resultOf(m, id)); }
 const miniForm = (rs) => (rs.length ? el('span', { class: 'mform', 'aria-label': 'Form ' + rs.map((r) => RESULT_SHORT[r]).join(' ') }, rs.map((r) => el('i', { class: 'mf ' + r }))) : null);
 // Målanimering (2026-12-11): ställningen per pågående match sedan förra ritningen; ökar den blinkar raden och siffran tickar.
 const goalSeen = new Map();

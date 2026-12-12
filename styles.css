@@ -1048,3 +1048,17 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .fdots { display: inline-flex; gap: 5px; align-items: center; vertical-align: middle; }
 .fd { width: 6px; height: 6px; border-radius: 50%; background: var(--draw); }
 .fd.W { background: var(--win); } .fd.L { background: var(--loss); }
+/* 2026-12-12: tryck på formprickarna – matcherna under raden. */
+.fbtn { border: 0; background: none; padding: 8px 4px; margin: -8px -4px; cursor: pointer; border-radius: 8px; font: inherit; color: inherit; }
+.fbtn:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.fbtn[aria-expanded="true"] { background: var(--surface-container-high, rgba(0,0,0,.06)); }
+#table-full tr.fexp > td { padding: 0 8px 8px !important; height: auto !important; border: 0; }
+.fx-list { display: grid; gap: 2px; padding: 4px; border-radius: 12px; background: var(--surface-container, rgba(0,0,0,.04)); }
+.fx { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; font-size: .8125rem; cursor: pointer; }
+.fx:hover { background: var(--surface-container-high, rgba(0,0,0,.05)); }
+.fx-sc { flex: none; min-width: 2.6em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fx-o { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.fx-o img, .fx-o .ph { width: 16px; height: 16px; object-fit: contain; flex: none; }
+.fx-on { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-hb { flex: none; width: 1.2em; font-size: .6875rem; font-weight: 600; color: var(--on-surface-variant); }
+.fx-d { flex: none; font-size: .75rem; color: var(--on-surface-variant); }
