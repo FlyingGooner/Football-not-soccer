@@ -31,6 +31,16 @@
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
   const toInt = (t) => parseInt(t.match(NUM)[1].replace(/[   ]/g, ''), 10);
 
+  // Ett diagrams avtryck: staplarnas läge och höjd. Samma avtryck före och efter = samma diagram.
+  const chartSig = (s) => Array.from(s.querySelectorAll('rect')).map((r) => (r.getAttribute('x') || '') + ',' + (r.getAttribute('y') || '') + ',' + (r.getAttribute('height') || '')).join(';');
+  const groupSig = (list) => list.map((b) => b.style.height).join(';');
+  function chartSigs() { const set = new Set(); main.querySelectorAll('svg').forEach((s) => set.add(chartSig(s))); htmlGroups().forEach((l) => set.add(groupSig(l))); return set; }
+  function htmlGroups(late) {
+    const hb = Array.from(main.querySelectorAll('[style*="height"]')).filter((b) => /%$/.test(b.style.height) && !b.children.length && !(late && grown.has(b)) && !b.closest('.m3-ghost'));
+    const groups = new Map(); hb.forEach((b) => { const g = b.closest('.strip, [role="img"]') || (b.parentElement && b.parentElement.parentElement); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b); });
+    return Array.from(groups.values());
+  }
+  let keep = null;   // avtryck från före ändringen; null = allt får växa
   function take() {
     if (!main || reduced()) return;
     const rs = rows(), ks = keyed(rs);
@@ -38,6 +48,7 @@
     snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
     snap.kids = shown();
+    snap.charts = chartSigs();   // 2026-12-12: diagram som redan syns växer inte om när något annat ändras (Power buddy: Imorgon fälldes ut och Idag växte igen)
     snap.boxes = new Map(); Array.from(main.children).forEach((k) => { snap.boxes.set(k, k.getBoundingClientRect()); Array.from(k.children).forEach((c) => snap.boxes.set(c, c.getBoundingClientRect())); });   // för utgående vy (viewOut)
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
     snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
@@ -134,7 +145,8 @@
   function growCharts(late) {
     if (!late) chartUntil = performance.now() + 1500;
     main.querySelectorAll('svg').forEach((s) => {
-      const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40 || (late && grown.has(s))) return; grown.add(s);
+      const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40 || (late && grown.has(s)) || s.closest('.m3-ghost')) return; grown.add(s);
+      if (keep && keep.has(chartSig(s))) return;
       // Staplar (helst rect.bar): växer upp från nederkanten i en våg från vänster till höger. Bakgrunder och tryckytor rörs inte.
       const all = Array.from(s.querySelectorAll('rect')), H = s.getBBox ? s.getBBox().height : 0;
       let bars = all.filter((b) => b.classList.contains('bar')); const marked = bars.length > 0;
@@ -144,9 +156,7 @@
       else if (s.querySelector('path, polyline')) cls(s, 'm3-reveal', 700);
     });
     // HTML-staplar (höjd i %, t.ex. Power buddys månad): samma våg uppåt, grupperade per diagram.
-    const hb = Array.from(main.querySelectorAll('[style*="height"]')).filter((b) => /%$/.test(b.style.height) && !b.children.length && !(late && grown.has(b)));
-    const groups = new Map(); hb.forEach((b) => { const g = b.closest('.strip, [role="img"]') || (b.parentElement && b.parentElement.parentElement); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b); });
-    groups.forEach((list) => { if (list.length < 3) return; const n = list.length; list.forEach((b, i) => { grown.add(b); b.style.transformOrigin = '50% 100%'; b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); }); });
+    htmlGroups(late).forEach((list) => { if (list.length < 3) return; if (keep && keep.has(groupSig(list))) { list.forEach((b) => grown.add(b)); return; } const n = list.length; list.forEach((b, i) => { grown.add(b); b.style.transformOrigin = '50% 100%'; b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); }); });
     if (late) return;
     main.querySelectorAll('[style*="width"]').forEach((el) => { if (/%$/.test(el.style.width) && !el.children.length && el.offsetHeight <= 24) cls(el, 'm3-barx', 600); });
     main.querySelectorAll('.fab').forEach((f) => cls(f, 'm3-pop', 400));
@@ -197,7 +207,7 @@
       } finally { obs.takeRecords(); busy = false; }
       return;
     }
-    const p = pending, s = snap; pending = null; snap = null;
+    const p = pending, s = snap; pending = null; snap = null; keep = p && p.kind !== 'chart' && s && s.charts || null;
     if (reduced() || !p || performance.now() - p.t > 800) return;
     busy = true;
     try {
@@ -219,7 +229,7 @@
       rs.forEach((r, i) => { if ((s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])) return; const pk = posKey(r), hit = pk && s.byPos && s.byPos.get(pk); if (hit && !seen.has(hit[0])) { seen.add(hit[0]); s.rows.set(ks[i], hit[1]); } });
       const added = rs.filter((r, i) => !(s.byEl && s.byEl.has(r)) && !s.rows.has(ks[i]));
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
-      if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); viewOut(list || [], s, p.origin ? 'm3-fade' : p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
+      if (!p.toggle && ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2))) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); viewOut(list || [], s, p.origin ? 'm3-fade' : p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
       const done = new Map(), matched = new Set(rs.filter((r, i) => (s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])));
       const left = new Map();   // pågående glidningar avbryts före mätningen; kvarvarande tid sparas
       rs.forEach((r) => r.getAnimations().forEach((a) => { if (a.playState === 'running' && a.effect && a.effect.getKeyframes().some((k) => k.translate)) { left.set(r, Math.max(120, Math.round(300 * (1 - (a.effect.getComputedTiming().progress || 0))))); a.cancel(); } }));
@@ -268,7 +278,7 @@
         const now = nums();   // 2026-12-10: orimligt hopp (tecken eller >3×) = annat tal, ingen uppräkning
         now.forEach((t, k) => { const old = s.nums.get(k); if (old == null || old === t) return; const a = toInt(old), b = toInt(t); if (a === b || Math.abs(b - a) < 2) return; if ((a < 0) !== (b < 0) || Math.max(Math.abs(a), Math.abs(b)) > 3 * Math.max(1, Math.min(Math.abs(a), Math.abs(b)))) return; const el = byPath(k); if (el) countUp(el, a, b, t); });
       }
-    } finally { obs.takeRecords(); busy = false; }
+    } finally { obs.takeRecords(); busy = false; keep = null; }
     if (p.kind === 'flip') follow(p.t);
   }
   // 2026-12-10: appar som ritar om en gång till strax efter trycket (t.ex. avbockad vara som flyttas till Klara):
@@ -324,7 +334,7 @@
         if (back !== fwd && lab.length < 40) { take(); pending = { t: performance.now(), kind: 'page', dir: fwd ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }   // take: svep klickar knappen utan pointerdown
       }
       const row = e.target.closest && e.target.closest(ROWS + ', .case-row, [class*="-row"]');
-      take(); pending = { t: performance.now(), kind: 'flip', origin: row && main.contains(row) ? row.getBoundingClientRect() : null };
+      take(); pending = { t: performance.now(), kind: 'flip', origin: row && main.contains(row) ? row.getBoundingClientRect() : null, toggle: !!(e.target.closest && e.target.closest('[aria-expanded], summary')) };   // 2026-12-12: utfällning är aldrig en ny vy
     }, true);
     addEventListener('change', (e) => {
       take(); pending = { t: performance.now(), kind: 'flip' };
