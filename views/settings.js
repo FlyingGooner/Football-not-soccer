@@ -23,10 +23,10 @@ function lastUpdated() {
 function renderStatus(msg, isError) {
   const s = $('status'), base = view === 'settings' ? null : lastUpdated(), parts = [];
   const t = base && liveAt > base && currentMatches().some((m) => m.state === 'in') ? liveAt : base;   // live-hämtningen räknas (2026-12-09)
-  s.className = isError ? 'error' : msg ? 'msg' : '';   // 2026-12-12: bara fel och meddelanden syns, inte "Uppdaterad"
+  s.className = isError ? 'error' : msg ? 'msg' : '';   // 2026-12-12: står bredvid appnamnet (en rad), hela texten som title
   if (t) parts.push(`Uppdaterad ${new Date(t).toDateString() === new Date().toDateString() ? '' : fmtDate.format(t) + ' '}${fmtTime.format(t)}`);
   if (msg) parts.push(msg);
-  s.textContent = parts.join(' · ');
+  s.textContent = parts.join(' · '); s.title = s.textContent;
 }
 // ---------- Card order (as simple-nutrition): ↑ ↓ moves, ●/○ shows/hides ----------
 function arrange() {

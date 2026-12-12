@@ -976,7 +976,6 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 /* Toppen tät (2026-12-12, minimalistiskt): namn och version små. Statusraden syns bara vid fel
    eller meddelanden (t.ex. Hämtar…), inte "Uppdaterad 16:52". Dagraden i Matcher på en rad: "Idag · lör 12 dec.". */
 .topbar { padding-top: 6px !important; padding-bottom: 2px !important; }
-#status:not(.error):not(.msg) { display: none; }
 .view { margin-top: 4px !important; }
 .day-bar { margin: 0 0 4px !important; }
 .day-bar .dnav, .day-bar .dtitle { min-height: 36px !important; }
@@ -1074,3 +1073,8 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .fol-h { cursor: pointer; }
 .fol-h .fbtn { flex: none; }
 .fol-fx { padding: 0 8px 8px; }
+/* 2026-12-12: "Uppdaterad …" bredvid appnamnet i toppraden. */
+.topbar .brand-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.topbar .brand-wrap .brand { flex: none; }
+#status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar:has(.brand-wrap) { gap: 8px !important; }
