@@ -15,6 +15,7 @@ const CONFIG = {
   monthsMax: 3,                 // Visa fler fetches one month at a time, at most 3 back and 3 ahead of the current month
   minRows: 5,
   livePollMs: 20000,
+  detailsLiveMs: 18000,         // 2026-12-12: matchsidan för en pågående match (kommentarer, VAR) hämtas om var 20:e s (följer live-hämtningen), bara medan den är öppen
   teamCacheMax: TEAM_MAX,       // followed teams (favourite included)
   moreStep: 5,                  // Lag: a tap on Kommande/Spelad shows 5 more
   leagueCacheMax: 6,            // leagues kept in the cache (most recently used)

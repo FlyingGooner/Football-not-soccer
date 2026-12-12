@@ -162,7 +162,7 @@ function renderMatch() {
   if (!mp) { fill(mpEl); return; }
   const m = mp.m = freshMatch(mp.m), d0 = new Date(m.date);
   const has = details.get(m.id);
-  if (m.state !== 'pre' && !detailsLoading.has(m.id) && (!has || (m.state === 'in' && Date.now() - has.ts > CONFIG.sameUrlMs))) fetchDetails(m, () => { if (mp && mp.m.id === m.id) renderMatch(); });
+  if (m.state !== 'pre' && !detailsLoading.has(m.id) && (!has || (m.state === 'in' && Date.now() - has.ts > CONFIG.detailsLiveMs))) fetchDetails(m, () => { if (mp && mp.m.id === m.id) renderMatch(); });
   if (m.state === 'post' && matchEvents(m) === undefined) fetchGoals(m, () => { if (mp) renderMatch(); });
   const d = has && has.d;
   const { hs, as, cls } = sides(m);
