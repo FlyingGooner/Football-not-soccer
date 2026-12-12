@@ -46,7 +46,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('lg-m
 // Svep i Tabell (2026-12-12): byter läge Enkel ↔ Hel ↔ Form; tabellen glider åt svepets håll.
 function swipeTview(dir) {
   const ids = TVIEWS.map(([id]) => id), next = ids[ids.indexOf(tview) + dir];
-  if (next) fx.swap($('table-full'), dir, () => setTview(next));
+  if (next) setTview(next);
 }
 let leagueMenuOpen = false;
 document.addEventListener('click', () => { if (leagueMenuOpen) { leagueMenuOpen = false; renderPickers(); } });
@@ -58,7 +58,15 @@ const fmtGD = (n) => (n == null ? '–' : n > 0 ? `+${n}` : String(n));
 // eller en prick (Hel), grön = laget leder, grå = oavgjort, röd = laget ligger under. Valt läge sparas i fns.tview.v1.
 const TVIEWS = [['short', 'Enkel'], ['full', 'Hel'], ['form', 'Form']];
 let tview = (() => { try { const v = localStorage.getItem('fns.tview.v1'); return TVIEWS.some(([id]) => id === v) ? v : 'short'; } catch { return 'short'; } })();
-function setTview(v) { if (v === tview) return; tview = v; try { localStorage.setItem('fns.tview.v1', v); } catch { /* bara i minnet */ } renderTable(); }
+// 2026-12-12: byte av läge är lugnt – tabellen står kvar och tonar bara över, med en liten knuff åt det håll man går (inget spöke, ingen glidning av hela tabellen).
+function setTview(v) {
+  if (v === tview) return;
+  const ids = TVIEWS.map(([id]) => id), dir = Math.sign(ids.indexOf(v) - ids.indexOf(tview));
+  tview = v; try { localStorage.setItem('fns.tview.v1', v); } catch { /* bara i minnet */ }
+  renderTable();
+  const t = $('table-full');
+  if (t && !fx.off()) fx.anim(t, [{ opacity: .35, translate: `${dir * 8}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 160, easing: fx.STD });
+}
 const liveMatchOf = (r, lid) => (L(lid).league || []).find((x) => x && x.state === 'in' && (String(x.home.id) === String(r.id) || String(x.away.id) === String(r.id)));
 function liveRes(m, id) { const home = String(m.home.id) === String(id), own = home ? m.homeScore : m.awayScore, opp = home ? m.awayScore : m.homeScore; return own > opp ? 'w' : own < opp ? 'l' : 'd'; }
 function liveScore(r, lid, dot) {
@@ -111,7 +119,7 @@ const tableLegend = (lid, live, star) => el('div', { class: 'legend' },
   star ? el('span', null, el('span', { class: 'fstar lg-star', text: '★' }), 'Följer') : null,
   el('span', { class: 'lg-tap', text: 'Tryck på ett lag för att visa det' }));
 const fullTable = (rows, lid, live) => el('table', { class: `full tv-${tview}` }, tableHead(live), el('tbody', { class: 'pick' }, rows.map((r) => tableRow(r, lid, rows.length, true))));
-const tviewSeg = () => el('div', { class: 'seg tview', role: 'group', 'aria-label': 'Tabelläge' },
+const tviewSeg = () => el('div', { class: 'seg tview', role: 'group', 'aria-label': 'Tabelläge', 'data-m3': 'none' },
   TVIEWS.map(([id, label]) => el('button', { type: 'button', 'aria-pressed': String(tview === id), 'data-tview': id, text: label, on: { click: () => setTview(id) } })));
 const noTable = () => el('p', { class: 'muted pad-x', text: 'Ingen tabell tillgänglig.' });
 function renderTable() {

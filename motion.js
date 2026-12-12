@@ -314,6 +314,7 @@
     obs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // open (2026-12-10): utfällning glider samma bildruta (toggle kom en bild för sent och raderna blinkade); hidden: appar som byter flik genom att dölja sektioner (Budget buddy)
     addEventListener('pointerdown', (e) => { lastPt = [e.clientX, e.clientY]; take(); }, true);
     addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('[data-m3="none"]')) { pending = null; snap = null; return; }   // 2026-12-12: appen animerar själv (t.ex. Footballs Enkel/Hel/Form)
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
       if (b && bs.includes(b)) { const a = activeIdx(bs), n = bs.indexOf(b); if (a !== n) { pending = { t: performance.now(), kind: 'tab', dir: a < 0 ? 'm3-fade' : (n > a ? 'm3-fwd' : 'm3-back') }; return; } }
       // Växlare utanför vyn (t.ex. 15m/60m i toppen): diagrammet växer fram på nytt (2026-12-10).
