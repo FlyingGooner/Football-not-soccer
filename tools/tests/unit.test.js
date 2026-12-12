@@ -238,6 +238,15 @@ T.test('matchdetaljer: statistik och startelvor ur summary (2026-12-08)', () => 
   const ev = parseSummaryDetails({ keyEvents: [{ type: { text: 'Kickoff' }, clock: { displayValue: "0'" } }, { type: { text: 'Penalty - Saved' }, team: { id: '1' }, participants: [{ athlete: { displayName: 'A' } }] },
     { type: { text: 'Halftime' } }, { type: { text: 'Start 2nd Half' } }, { type: { text: 'Free Kick' } }, { type: { text: 'End Regular Time' } }] }, '1', '2').events.map((e) => e.kind);
   T.eq(ev, ['ko', 'penmiss', 'ht', 'sh', 'ft']);
+  // 2026-12-12: VAR – utfall och pågående granskning; "VAR - goal disallowed" är inget mål.
+  const vk = parseSummaryDetails({ keyEvents: [{ type: { text: 'VAR - Goal Disallowed' }, team: { id: '1' } }, { type: { text: 'VAR - Checking possible penalty' } }] }, '1', '2').events;
+  T.eq(vk.map((e) => [e.kind, e.vo || null]), [['var', 'nogoal'], ['varp', null]]);
+  const com = (list) => parseSummaryDetails({ commentary: list.map(([m, t]) => ({ time: { displayValue: m }, text: t })) }, '1', '2');
+  const c1 = com([["78'", 'VAR Decision: Goal Manchester City 2-3 Chelsea (Cole Palmer).'], ["84'", 'VAR Decision: No Goal Manchester City 3-3 Chelsea.'], ["85'", 'Possible goal for Manchester City – VAR check in progress.']]);
+  T.eq(c1.commentary.map((c) => [c.kind, c.vo || null]), [['varp', null], ['var', 'nogoal'], ['var', 'goal']]);
+  T.eq(c1.varNow, { min: "85'" }, 'granskning pågår');
+  T.eq(com([["84'", 'Possible goal – VAR check in progress.'], ["85'", 'VAR Decision: Goal Manchester City 3-3 Chelsea.']]).varNow, null, 'beslut efter = klart');
+  T.eq(com([["60'", 'VAR check in progress.'], ["70'", 'Corner, Chelsea.']]).varNow, null, 'gammal granskning räknas inte');
   T.eq(parseSummaryDetails({ boxscore: 'x', rosters: {} }, '1', '2').stats, []);
 });
 T.test('matchklocka med sekunder', () => {

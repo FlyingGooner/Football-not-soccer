@@ -326,21 +326,52 @@ function parseSummaryDetails(data, homeId, awayId) {
     const t = (str(isObj(d.type) && d.type.text) || '').toLowerCase();
     // 2026-12-12: även avspark, halvtid, andra halvlek och slutsignal (avdelare), missade/räddade straffar och VAR.
     const per = /kick ?off/.test(t) ? 'ko' : /half ?time/.test(t) ? 'ht' : /start 2nd half|second half/.test(t) ? 'sh' : /end regular time|full ?time|match ends|end of match/.test(t) ? 'ft' : null;
-    const kind = per || (/penalty/.test(t) && /miss|save/.test(t) ? 'penmiss' : d.scoringPlay === true || t.includes('goal') ? 'goal' : t.includes('red card') ? 'red' : t.includes('yellow card') ? 'yellow' : t.includes('substitution') ? 'sub' : /^var\b/.test(t) ? 'var' : null);
+    // 2026-12-12: VAR först – "VAR - goal disallowed" är inget mål.
+    const kind = per || (/^var\b/.test(t) ? (varPending(t) ? 'varp' : 'var') : /penalty/.test(t) && /miss|save/.test(t) ? 'penmiss' : d.scoringPlay === true || t.includes('goal') ? 'goal' : t.includes('red card') ? 'red' : t.includes('yellow card') ? 'yellow' : t.includes('substitution') ? 'sub' : null);
     if (!kind) return null;
     if (per) return { kind, min: clip(isObj(d.clock) && d.clock.displayValue, 10) || '', teamId: '', name: '', other: '' };
     const ps = (Array.isArray(d.participants) ? d.participants : []).map((p) => clip(isObj(p) && isObj(p.athlete) && (p.athlete.displayName || p.athlete.shortName), 40)).filter(Boolean);
     return { kind, min: clip(isObj(d.clock) && d.clock.displayValue, 10) || '', teamId: String((isObj(d.team) && d.team.id) ?? ''), name: ps[0] || '?', other: ps[1] || '',
-      pen: kind === 'goal' && t.includes('penalty'), og: kind === 'goal' && t.includes('own goal') };
+      pen: kind === 'goal' && t.includes('penalty'), og: kind === 'goal' && t.includes('own goal'), ...(kind === 'var' && varOutcome(t) ? { vo: varOutcome(t) } : {}) };
   }).filter(Boolean).slice(0, 80);
   out.commentary = (Array.isArray(data.commentary) ? data.commentary.filter(isObj) : []).map((c) => {
     const text = clip(c.text, 400);
-    return { min: clip(isObj(c.time) && c.time.displayValue, 10) || '', text, kind: comKind(text) };
+    const kind = comKind(text);
+    return { min: clip(isObj(c.time) && c.time.displayValue, 10) || '', text, kind, ...(kind === 'var' && varOutcome(text) ? { vo: varOutcome(text) } : {}) };
   }).filter((c) => c.text).slice(-300).reverse();
+  out.varNow = varNow(out.commentary, out.events);
   return out;
 }
 // Kommentarens slag (2026-12-12) ur källans (engelska) text, för ikon och markering på matchsidan. Bara fasta värden.
-const COM_ICON = { goal: '⚽', yellow: '🟨', red2: '🟨🟥', red: '🟥', pen: '🎯', penmiss: '❌', sub: '🔁', var: '📺', time: '⏱️' };
+const COM_ICON = { goal: '⚽', yellow: '🟨', red2: '🟨🟥', red: '🟥', pen: '🎯', penmiss: '❌', sub: '🔁', var: '📺', varp: '📺', time: '⏱️' };
+// VAR (2026-12-12): pågående granskning och utfallet ur källans (engelska) text. Bara fasta värden ut.
+const VAR_DONE = /decision|confirmed|overturned|stands|awarded|disallowed|ruled out|cancelled|canceled|rescinded|upheld|no goal|no penalty|no red/;
+function varPending(text) {
+  const t = String(text || '').toLowerCase();
+  return !VAR_DONE.test(t) && /pending|checking|check in progress|under review|being reviewed|review(ing)?|var check|possible (goal|penalty|red card)|delay/.test(t);
+}
+function varOutcome(text) {
+  const t = String(text || '').toLowerCase();
+  if (/no goal|goal (disallowed|cancelled|canceled|ruled out|overturned)|disallowed|ruled out/.test(t)) return 'nogoal';
+  if (/no penalty|penalty (cancelled|canceled|overturned|rescinded)/.test(t)) return 'nopen';
+  if (/no red card|red card (cancelled|canceled|overturned|rescinded)/.test(t)) return 'nored';
+  if (/goal/.test(t)) return 'goal';
+  if (/penalty/.test(t)) return 'pen';
+  if (/red card/.test(t)) return 'red';
+  return null;
+}
+// Pågår en granskning just nu? Den senaste VAR-raden är en granskning utan beslut efter, och ingen "Delay over" efter den.
+// Kommentarerna är senaste först. Gäller bara inom 5 minuter från den senaste kommentaren.
+function varNow(com, evs) {
+  const mins = (s) => { const m = String(s || '').match(/(\d+)(?:'?\s*\+\s*(\d+))?/); return m ? Number(m[1]) + Number(m[2] || 0) : null; };
+  const top = (com || []).find((c) => mins(c.min) != null), now = top ? mins(top.min) : null;
+  for (const c of com || []) {
+    if (/^delay over/i.test(c.text) || c.kind === 'var') return null;
+    if (c.kind === 'varp') return now != null && mins(c.min) != null && now - mins(c.min) > 5 ? null : { min: c.min };
+  }
+  const e = [...(evs || [])].reverse().find((x) => x.kind === 'var' || x.kind === 'varp');
+  return e && e.kind === 'varp' ? { min: e.min } : null;
+}
 function comKind(text) {
   const t = String(text || '').toLowerCase();
   if (/^(goal!|own goal)/.test(t)) return 'goal';
@@ -349,7 +380,7 @@ function comKind(text) {
   if (/red card/.test(t)) return 'red';
   if (/yellow card/.test(t)) return 'yellow';
   if (/^penalty |penalty conceded|draws a foul in the penalty area/.test(t)) return 'pen';
-  if (/^var |^var:|var decision|var review/.test(t)) return 'var';
+  if (/^var\b|var decision|var review|var check|because of a var|pending var/.test(t)) return varPending(t) ? 'varp' : 'var';
   if (/^substitution/.test(t)) return 'sub';
   if (/^(first half|second half|half time|match ends|end of|first half extra|second half extra)/.test(t)) return 'time';
   return null;

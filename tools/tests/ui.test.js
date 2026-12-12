@@ -246,6 +246,8 @@ T.test('Matchsida: tryck på matchen öppnar sidan, flikar, Bakåt stänger (202
   T.ok(T.$('#match-page .det-stats').textContent.includes('Bollinnehav'), 'bollinnehav');
   T.eq(document.querySelectorAll('#match-page .mp-card').length, 2, 'två kort: statistik och händelser');
   T.ok(T.$('#match-page .mp-card:last-child .mp-ev'), 'händelserna i andra kortet');
+  T.ok(!T.$('#match-page .mp-varnow'), 'ingen VAR-banner i en spelad match');
+  T.eq((T.$('#match-page .mp-ev.k-var .mp-vo') || {}).textContent, 'Mål bortdömt', 'VAR-utfallet i händelserna');
   tabs()[2].click();
   T.eq(document.querySelectorAll('#match-page .det-xi > ol:not(.det-bench) li').length, 22, 'två elvor');
   T.eq(document.querySelectorAll('#match-page .det-bench li').length, 4, 'avbytare under varje elva (2026-12-12)');
@@ -282,6 +284,7 @@ T.test('Följer (2026-12-12): ett rent kort per lag – rubrik, nästa match, se
   T.eq(T.$('#lag-cards .fn .fn-t.me') ? 1 : 0, 1, 'laget självt i fet stil');
   click(T.$('#lag-cards .fn'));
   T.ok(!T.$('#match-page').hidden, 'nästa match → matchsidan');
+  await T.until(() => T.$('#match-page .mp-varnow'), 'pågående match: VAR-granskning pågår under ställningen (2026-12-12)');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd');
   click('#lag-cards [data-team="202"] .lag-open');
   T.eq(view, 'fav');

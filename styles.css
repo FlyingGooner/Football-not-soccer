@@ -1078,3 +1078,10 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .topbar .brand-wrap .brand { flex: none; }
 #status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar:has(.brand-wrap) { gap: 8px !important; }
+/* 2026-12-12: VAR – utfallet som etikett, pågående granskning som banner under ställningen. */
+.mp-vo { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.4; background: var(--surface-container-highest, var(--surface-container-high)); color: var(--on-surface); vertical-align: middle; }
+.mp-who .mp-vo { margin-left: 0; }
+.mp-vo.vo-goal, .mp-vo.vo-pen, .mp-vo.vo-red { background: color-mix(in srgb, var(--win) 18%, transparent); color: var(--win); }
+.mp-vo.vo-nogoal, .mp-vo.vo-nopen, .mp-vo.vo-nored { background: color-mix(in srgb, var(--loss) 16%, transparent); color: var(--loss); }
+.mp-vo.vo-p { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+.mp-varnow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px auto 0; padding: 6px 14px; width: max-content; max-width: 100%; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: .875rem; font-weight: 600; }

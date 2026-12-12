@@ -130,7 +130,9 @@ function mpEvents(m, d, quiet = false) {
   return el('ol', { class: 'mp-evs' }, [...evs].reverse().map((e) => {
     if (MP_PERIOD[e.kind]) return el('li', { class: `mp-ev mp-per k-${e.kind}` }, el('span', { text: MP_PERIOD[e.kind] }));   // avdelare: Avspark, Halvtid …
     const away = e.teamId === m.away.id;
-    const who = el('div', { class: 'mp-who' }, el('span', { 'data-no-tr': '', text: e.name }),
+    const varTxt = e.kind === 'var' || e.kind === 'varp' ? (e.kind === 'varp' ? 'VAR-granskning' : VO_LABEL[e.vo] || 'VAR-beslut') : null;   // 2026-12-12: utfallet i stället för ett namn
+    const who = el('div', { class: 'mp-who' }, varTxt ? el('span', { class: 'mp-vo' + (e.vo ? ' vo-' + e.vo : ''), text: varTxt }) : null,
+      varTxt && (!e.name || e.name === '?') ? null : el('span', { 'data-no-tr': '', text: (varTxt ? ' ' : '') + e.name }),
       e.pen ? el('span', { class: 'muted', text: ' (str.)' }) : null, e.og ? el('span', { class: 'muted', text: ' (sj.)' }) : null,
       e.kind === 'sub' && e.other ? el('span', { class: 'muted small mp-out', 'data-no-tr': '', text: '↓ ' + e.other }) : null);
     return el('li', { class: `mp-ev ${away ? 'a' : 'h'} k-${e.kind}` },
@@ -138,16 +140,19 @@ function mpEvents(m, d, quiet = false) {
   }));
 }
 const MP_PERIOD = { ko: 'Avspark', ht: 'Halvtid', sh: 'Andra halvlek', ft: 'Slutsignal' };
+// VAR-utfall (2026-12-12), ur store.js varOutcome().
+const VO_LABEL = { goal: 'Mål godkänt', nogoal: 'Mål bortdömt', pen: 'Straff', nopen: 'Ingen straff', red: 'Rött kort', nored: 'Inget rött kort' };
 // Ikon per händelse; rött efter ett gult för samma spelare = andra gula (🟨🟥).
 function mpIcon(evs, e) {
   if (e.kind === 'red' && evs.some((x) => x !== e && x.kind === 'yellow' && x.name === e.name && x.teamId === e.teamId && evs.indexOf(x) < evs.indexOf(e))) return '🟨🟥';
-  return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁', penmiss: '❌', var: '📺' }[e.kind] || '';
+  return { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁', penmiss: '❌', var: '📺', varp: '📺' }[e.kind] || '';
 }
 function mpCommentary(d) {
   if (!d || !d.commentary.length) return el('p', { class: 'muted small mp-empty', text: 'Inga kommentarer än.' });
   // 2026-12-12: mål, kort, straff, byten, VAR och halvlekar får en ikon; mål och röda kort syns extra tydligt.
   return el('ol', { class: 'mp-com' }, d.commentary.map((c) => el('li', { class: c.kind ? `k-${c.kind}` : null },
-    c.min || COM_ICON[c.kind] ? el('b', { class: 'mp-min' }, c.min || null, COM_ICON[c.kind] ? el('span', { class: 'mp-cic', 'aria-hidden': 'true', text: COM_ICON[c.kind] }) : null) : null,
+    c.min || COM_ICON[c.kind] ? el('b', { class: 'mp-min' }, c.min || null, COM_ICON[c.kind] ? el('span', { class: 'mp-cic', 'aria-hidden': 'true', text: COM_ICON[c.kind] }) : null,
+      c.kind === 'varp' ? el('span', { class: 'mp-vo vo-p', text: 'VAR-granskning' }) : c.kind === 'var' ? el('span', { class: 'mp-vo' + (c.vo ? ' vo-' + c.vo : ''), text: VO_LABEL[c.vo] || 'VAR-beslut' }) : null) : null,
     el('p', { 'data-no-tr': '', text: c.text }))));
 }
 
@@ -199,6 +204,8 @@ function renderMatch() {
       el('span', { class: 'mp-league muted small', 'data-no-tr': '', text: m.league || '' })),
     el('div', { class: 'mp-hero' },
       el('div', { class: 'mp-main' }, side(m.home, ` h${cls(hs, as)}`), mid, side(m.away, cls(as, hs))),
+      // 2026-12-12: pågående VAR-granskning syns under ställningen (bara live).
+      m.state === 'in' && d && d.varNow ? el('div', { class: 'mp-varnow', role: 'status' }, el('span', { 'aria-hidden': 'true', text: '📺' }), el('span', { text: 'VAR-granskning pågår' })) : null,
       !goalsOf.length ? null : el('div', { class: 'mp-scs' }, scorers(m.home.id), el('span', { class: 'mp-ball', 'aria-hidden': 'true', text: '⚽' }), scorers(m.away.id))),
     tabs.length < 2 ? null : el('div', { class: 'mp-tabs', role: 'tablist' }, tabs.map(([id, label]) => el('button', { type: 'button', role: 'tab', class: 'mp-tab' + (mp.tab === id ? ' on' : ''),
       'aria-selected': String(mp.tab === id), 'data-tab': id, text: label, on: { click: () => mpTab(id) } }))),
