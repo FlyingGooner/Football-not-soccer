@@ -10,7 +10,7 @@ function liveRow(m) {
   const draw = Number.isFinite(hs) && Number.isFinite(as) && hs === as;   // lika: neutral blå (2026-11-29)
   return el('div', { class: 'lm mc' + (ok ? (hs > as ? ' lead lead-h' : ' lead lead-a') : draw ? ' lead-d' : ''), 'data-match': m.id },
     el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)),
-    el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }), el('span', { class: 'live', text: liveText(m) }), el('span', { class: 'end', text: compShort(m) })),
+    el('span', { class: 's' }, el('span', { class: 'sc', text: scoreText(m.homeScore, m.awayScore) }), liveEl('live', m), el('span', { class: 'end', text: compShort(m) })),
     el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
 }
 // One line: Kommande (day, time, opponent (H/B)) or Spelad (V/O/F, score, opponent, date).

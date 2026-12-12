@@ -54,7 +54,7 @@ function renderMatch() {
   const mid = m.state === 'pre'
     ? el('div', { class: 'mp-mid' }, el('span', { class: 'mp-time', text: fmtTime.format(d0) }), el('span', { class: 'small muted', text: fmtDate.format(d0) }))
     : el('div', { class: 'mp-mid' }, el('span', { class: 'mp-score', text: scoreText(m.homeScore, m.awayScore) }),
-      m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : el('span', { class: 'small muted', text: 'Slut' }));
+      m.state === 'in' ? liveEl('live', m) : el('span', { class: 'small muted', text: 'Slut' }));
   const side = (t, c) => el('div', { class: `mp-side${c}` }, logo(t.logo), el('span', { class: 'mp-name', 'data-no-tr': '', text: t.name }));
   const goalsOf = ((d && d.events && d.events.length ? d.events : matchEvents(m)) || []).filter((e) => e.kind === 'goal' && (e.teamId === m.home.id || e.teamId === m.away.id));
   const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])

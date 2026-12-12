@@ -243,3 +243,16 @@ T.test('kalenderfil för en match (2026-12-08)', () => {
   T.eq(matchIcs({ id: 'x', date: '2026-12-13T15:00Z', home: { name: 'A' }, away: { name: 'B' } }), null);
   T.eq(matchIcs({ id: '1', date: 'nej', home: { name: 'A' }, away: { name: 'B' } }), null);
 });
+T.test('matchklocka med sekunder', () => {
+  const m = { secs: 4523, period: 2, at: 1000, clock: "76'" };
+  T.eq(liveClock(m, 1000), '75:23');
+  T.eq(liveClock(m, 11500), '75:33');
+  T.eq(liveClock(m, 999999), '76:23');   // högst 60 s utan ny data
+  T.eq(liveClock({ secs: 2835, period: 1, at: 0, clock: "45'+2'" }, 0), '45+2:15');
+  T.eq(liveClock({ secs: 2700, period: 1, at: 0, clock: "45'+2'" }, 0), null);
+  T.eq(liveClock({ clock: "67'" }), null);
+  T.eq(liveClock({ secs: -5, period: 1, at: 0 }), null);
+  const ms = parseEvents({ events: [{ id: '1', date: '2026-11-07T15:00Z', competitions: [{ status: { type: { state: 'in' }, displayClock: "67'", clock: 4012.6, period: 2 },
+    competitors: [{ homeAway: 'home', score: '2', team: { id: '359' } }, { homeAway: 'away', score: '1', team: { id: '363' } }] }] }] }, 'eng.1');
+  T.eq([ms[0].secs, ms[0].period, typeof ms[0].at], [4012, 2, 'number']);
+});

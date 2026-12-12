@@ -90,6 +90,7 @@ function cleanEvent(e) {
   return { kind: e.kind, min: cleanText(e.min, 10), name: cleanText(e.name) || '?', teamId: validId(e.teamId) || '', pen: e.pen === true, og: e.og === true };
 }
 const STATES = ['pre', 'in', 'post'];
+const okSecs = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 4 * 3600;
 function cleanMatch(m) {
   if (!isObj(m) || typeof m.id !== 'string' || !/^\d{1,12}$/.test(m.id) || !okDate(m.date) || !compById(m.leagueId)) return null;
   const home = cleanRef(m.home), away = cleanRef(m.away);
@@ -98,6 +99,7 @@ function cleanMatch(m) {
     id: m.id, league: compById(m.leagueId).name, leagueId: m.leagueId, date: m.date,
     state: STATES.includes(m.state) ? m.state : 'pre',
     detail: cleanText(m.detail, 30), clock: cleanText(m.clock, 12),
+    ...(okSecs(m.secs) ? { secs: Math.floor(m.secs), period: Number.isInteger(m.period) && m.period >= 0 && m.period < 10 ? m.period : null, at: num(m.at) } : {}),
     home, away, homeScore: num(m.homeScore), awayScore: num(m.awayScore),
     events: Array.isArray(m.events) ? m.events.map(cleanEvent).filter(Boolean).slice(0, 40) : null,
   };
@@ -354,6 +356,7 @@ function parseEvent(ev, compId) {
     id: String(ev.id), leagueId: compId, date: ev.date || c0.date,
     state: type.state || (type.completed ? 'post' : 'pre'),
     detail: str(type.shortDetail) || str(type.detail) || '', clock: str(st.displayClock) || '',
+    secs: st.clock, period: st.period, at: Date.now(),
     home: teamOf(home), away: teamOf(away), homeScore: apiNum(home.score), awayScore: apiNum(away.score),
     events: keyEvents(c0.details),
   });
@@ -414,6 +417,17 @@ function liveTable(rows, matches) {
 }
 const STATE_RANK = { pre: 0, in: 1, post: 2 };
 // Same match from several sources: the most advanced state wins, goal details are kept.
+// Matchklocka med sekunder (2026-12-12): ESPN:s status.clock (sekunder spelade) räknas fram från hämtningen,
+// högst 60 s utan ny data. Tillägg som "45+2:15". null = ingen sekunduppgift (då visas ESPN:s minut).
+const PERIOD_END = [0, 2700, 5400, 6300, 7200];
+function liveClock(m, now = Date.now()) {
+  if (!m || !okSecs(m.secs) || !Number.isFinite(m.at)) return null;
+  const s = Math.floor(m.secs + Math.min(60, Math.max(0, (now - m.at) / 1000)));
+  const end = PERIOD_END[m.period] || 0;
+  const mmss = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+  if (/\+/.test(m.clock || '') && !(end && s > end)) return null;   // tillägg utan sekunder: ESPN:s text
+  return end && s > end ? `${end / 60}+${mmss(s - end)}` : mmss(s);
+}
 function mergeMatches(lists) {
   const byId = new Map();
   for (const list of lists) for (const m of list || []) {

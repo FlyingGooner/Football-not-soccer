@@ -96,7 +96,7 @@ function matchHero(m, kind) {
   else {
     const r = resultOf(m);
     mid = el('div', { class: 'mid' }, el('span', { class: 'score', text: scoreText(m.homeScore, m.awayScore) }),
-      m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : (r ? el('span', { class: `badge ${r}`, text: RESULT_LONG[r] }) : null));
+      m.state === 'in' ? liveEl('live', m) : (r ? el('span', { class: `badge ${r}`, text: RESULT_LONG[r] }) : null));
   }
   const { hs, as, cls } = sides(m);
   const side = (t, c) => el('div', { class: `side${c}` }, logo(t.logo), teamName(t, m.leagueId));
@@ -139,8 +139,24 @@ function dayLabel(date) {
 // Live time: "45'+3" (added time), "67'", "HT" at half time.
 function liveText(m) {
   if (/^(HT|half ?time)$/i.test(m.detail || '') || /^HT$/i.test(m.clock || '')) return 'HT';
+  const t = liveClock(m);
+  if (t) return t;
   const c = (m.clock || '').replace(/'\+(\d+)'?$/, "'+$1");
   return c || 'LIVE';   // 2026-11-21: bara tiden, röd bakgrund visar att det är live
+}
+// Live-tiden som element som tickar varje sekund (bara texten byts, ingen omritning).
+const liveEls = new Map();
+let liveTick = null;
+function liveEl(cls, m) {
+  const e = el('span', { class: cls, text: liveText(m) });
+  if (liveClock(m)) {
+    liveEls.set(e, m);
+    if (!liveTick) liveTick = setInterval(() => {
+      for (const [x, mm] of liveEls) { if (!x.isConnected) liveEls.delete(x); else if (!document.hidden) { const t = liveText(mm); if (x.textContent !== t) x.textContent = t; } }
+      if (!liveEls.size) { clearInterval(liveTick); liveTick = null; }
+    }, 1000);
+  }
+  return e;
 }
 // Ställningen som text, utan markering av vem som leder (2026-12-12).
 const scoreEl = (m, cls) => el('span', { class: cls, text: scoreText(m.homeScore, m.awayScore) });
@@ -149,7 +165,7 @@ function matchRow(m) {
   const { hs, as, scored, cls } = sides(m);
   const mid = m.state === 'pre' ? el('span', { class: 's', text: fmtTime.format(m.date) })
     : el('span', { class: 's' }, scoreEl(m, 'sc'),
-      m.state === 'in' ? el('span', { class: 'live', text: liveText(m) }) : el('span', { class: 'end', text: 'Slut' }));
+      m.state === 'in' ? liveEl('live', m) : el('span', { class: 'end', text: 'Slut' }));
   // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
   const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
   const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id },
@@ -219,7 +235,7 @@ function spotCard(m, ids) {
   const mid = m.state === 'pre'
     ? el('div', { class: 'sp-mid' }, el('span', { class: 'sp-time', text: fmtTime.format(d) }), el('span', { class: 'sp-cd', 'data-kickoff': m.date, text: countdown(d - Date.now()) }))
     : el('div', { class: 'sp-mid' }, scoreEl(m, 'sp-score'),
-      live ? el('span', { class: 'sp-live', text: liveText(m) }) : el('span', { class: 'sp-cd', text: 'Slut' }));
+      live ? liveEl('sp-live', m) : el('span', { class: 'sp-cd', text: 'Slut' }));
   const card = el('div', { class: 'spot' + (live ? ' is-live' : ''), role: 'button', tabindex: 0, 'aria-label': `${m.home.name} mot ${m.away.name}, öppna matchen`,
     on: { click: () => openMatch(m), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMatch(m); } } } },
     el('div', { class: 'sp-top' }, el('span', { text: compShort(m) }), el('span', { text: live ? 'Pågår' : m.state === 'pre' ? '' : fmtDate.format(d) })),
