@@ -7,7 +7,7 @@ function renderTeam() {
   const st = document.documentElement.style, th = teamTheme(c, teamData() && teamData().color2);   // strict #rrggbb only
   if (th) { st.setProperty('--sel', color(c)); st.setProperty('--tc-l', th.light); st.setProperty('--tc-l-on', th.lightInk); st.setProperty('--tc-d', th.dark); st.setProperty('--tc-d-on', th.darkInk); for (const [k, x] of [['--tc2-l', th.stripeLight], ['--tc2-d', th.stripeDark]]) x ? st.setProperty(k, x) : st.removeProperty(k); }
   else for (const k of ['--sel', '--tc-l', '--tc-l-on', '--tc-d', '--tc-d-on', '--tc2-l', '--tc2-d']) st.removeProperty(k);
-  if (!team) return;
+  if (!team) { $('team-form-list').hidden = true; return; }
   fill($('teambar-logo'), logo(team.logo));
   $('teambar-name').textContent = team.name;
   $('teambar-back').hidden = !peek;   // ← only for a team opened from somewhere (not the favourite)
@@ -26,11 +26,15 @@ function renderTeam() {
     fill($('team-last-list'), teamList(past.slice(1), true, CONFIG.recentCount));
   }
   // Form in the team bar (no placing, no table here; that is under Tabell).
-  const dots = formDots(td && td.matches);
-  fill($('team-form'), dots ? [...dots.children].slice(1) : null);
+  // 2026-12-12: formen som prickar (som i tabellen); tryck fäller ut matcherna under lagraden.
+  const fm = td ? td.matches.filter((m) => m.state === 'post' && m.leagueId === team.leagueId && resultOf(m, team.id)).slice(-5) : [];
+  if (!fm.length) teamFormOpen = false;
+  fill($('team-form'), fm.length ? formBtn(fm.map((m) => resultOf(m, team.id)), teamFormOpen, () => { teamFormOpen = !teamFormOpen; renderTeam(); }) : null);
+  const fl = $('team-form-list'); fl.hidden = !teamFormOpen; fill(fl, teamFormOpen ? formList(fm, team.id) : null);
 }
 // Compact list under Nästa/Senaste match: first `n` rows, Visa fler expands the rest (session only).
 const teamOpen = { next: false, last: false };
+let teamFormOpen = false;   // formens matcher utfällda under lagraden
 function teamList(list, past, n) {
   const key = past ? 'last' : 'next', open = teamOpen[key];
   if (!list.length) return null;

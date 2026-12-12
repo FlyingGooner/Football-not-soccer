@@ -80,22 +80,10 @@ function liveScore(r, lid, dot) {
 // Tryck på prickarna (2026-12-12): matcherna fälls ut under raden (senaste först); tryck på en match = matchsidan. Ett lag i taget.
 let formOpen = null;
 function tblForm(rs, id) {
-  if (!rs.length) return el('span', { class: 'fdots', role: 'img', 'aria-label': 'Ingen form' });
-  const open = formOpen === String(id), tog = (e) => { e.stopPropagation(); e.preventDefault(); formOpen = open ? null : String(id); renderTable(); };
-  return el('button', { type: 'button', class: 'fdots fbtn', 'aria-expanded': String(open), 'aria-label': 'Form ' + rs.map((x) => RESULT_SHORT[x]).join(' ') + ' – visa matcherna',
-    on: { click: tog, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') tog(e); } } }, rs.map((x) => el('i', { class: 'fd ' + x })));
+  const open = formOpen === String(id);
+  return formBtn(rs, open, () => { formOpen = open ? null : String(id); renderTable(); });
 }
-function formRows(r, lid, cols) {
-  const ms = formMatches(r.id, L(lid).league).reverse();
-  return el('tr', { class: 'fexp' }, el('td', { colspan: cols }, el('div', { class: 'fx-list' }, ms.map((m) => {
-    const o = opponent(m, r.id), home = isHomeFor(m, r.id), res = resultOf(m, r.id);
-    return tappable(el('div', { class: 'fx' },
-      el('span', { class: `fl-r ${res}`, 'aria-label': RESULT_LONG[res], text: RESULT_SHORT[res] }),
-      el('span', { class: 'fx-sc', text: scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore) }),
-      el('span', { class: 'fx-o' }, el('span', { class: 'fx-hb', text: home ? 'H' : 'B', title: home ? 'Hemma' : 'Borta' }), logo(o.logo), el('span', { class: 'fx-on', 'data-no-tr': '', text: o.name })),
-      el('span', { class: 'fx-d', text: fmtShort.format(new Date(m.date)) })), m);
-  }))));
-}
+const formRows = (r, lid, cols) => el('tr', { class: 'fexp' }, el('td', { colspan: cols }, formList(formMatches(r.id, L(lid).league), r.id)));
 function tableRow(r, lid, rows, pickable) {
   const v = (x) => (x == null ? '–' : String(x));
   const z = zoneOf(lid, r.rank, rows);

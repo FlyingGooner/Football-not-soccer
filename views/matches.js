@@ -1,18 +1,25 @@
 // Football, not soccer – Matcher (listor, flikar, Visa fler, svep). Vanligt skript (delar globalt scope med app.js).
 'use strict';
-function formDots(matches, t = team) {
-  const pl = (matches || []).filter((m) => m.state === 'post' && m.leagueId === t.leagueId).slice(-5);
-  if (!pl.length) return null;
-  return el('div', { class: 'form' }, el('span', { class: 'small muted', text: 'Form' }), pl.map((m) => {
-    const r = resultOf(m, t.id);
-    return r ? el('span', { class: `dot ${r}`, title: `${opponent(m, t.id).name} ${scoreText(m.homeScore, m.awayScore)}`, text: RESULT_SHORT[r] }) : null;
-  }));
-}
-
 // Formkurva (2026-12-11): lagets senaste fem spelade matcher i en lista, äldst först → ['W','D','L'…].
 const formMatches = (id, matches) => (matches || []).filter((m) => m.state === 'post' && (String(m.home.id) === String(id) || String(m.away.id) === String(id)))
   .sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-5).filter((m) => resultOf(m, id));
 function formOf(id, matches) { return formMatches(id, matches).map((m) => resultOf(m, id)); }
+// Formens matcher som lista (2026-12-12, tabellen och lagsidan): senaste först – resultat, ställning, H/B, motståndare, datum; tryck = matchsidan.
+const formList = (ms, id) => el('div', { class: 'fx-list' }, ms.slice().reverse().map((m) => {
+  const o = opponent(m, id), home = isHomeFor(m, id), res = resultOf(m, id);
+  return tappable(el('div', { class: 'fx' },
+    el('span', { class: `fl-r ${res}`, 'aria-label': RESULT_LONG[res], text: RESULT_SHORT[res] }),
+    el('span', { class: 'fx-sc', text: scoreText(home ? m.homeScore : m.awayScore, home ? m.awayScore : m.homeScore) }),
+    el('span', { class: 'fx-o' }, el('span', { class: 'fx-hb', text: home ? 'H' : 'B', title: home ? 'Hemma' : 'Borta' }), logo(o.logo), el('span', { class: 'fx-on', 'data-no-tr': '', text: o.name })),
+    el('span', { class: 'fx-d', text: fmtShort.format(new Date(m.date)) })), m);
+}));
+// Prickarna som knapp (tabellen och lagsidan): tryck fäller ut/ihop matcherna.
+function formBtn(rs, open, tog) {
+  if (!rs.length) return el('span', { class: 'fdots', role: 'img', 'aria-label': 'Ingen form' });
+  const t = (e) => { e.stopPropagation(); e.preventDefault(); tog(); };
+  return el('button', { type: 'button', class: 'fdots fbtn', 'aria-expanded': String(open), 'aria-label': 'Form ' + rs.map((x) => RESULT_SHORT[x]).join(' ') + ' – visa matcherna',
+    on: { click: t, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') t(e); } } }, rs.map((x) => el('i', { class: 'fd ' + x })));
+}
 const miniForm = (rs) => (rs.length ? el('span', { class: 'mform', 'aria-label': 'Form ' + rs.map((r) => RESULT_SHORT[r]).join(' ') }, rs.map((r) => el('i', { class: 'mf ' + r }))) : null);
 // Målanimering (2026-12-11): ställningen per pågående match sedan förra ritningen; ökar den blinkar raden och siffran tickar.
 const goalSeen = new Map();

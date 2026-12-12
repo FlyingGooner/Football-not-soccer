@@ -116,6 +116,7 @@ const toggleFollow = (row, lid) => { if (isFollowed(row.id)) unfollow(row.id); e
 
 // Tap a team (e.g. a row in Tabell): open the team page; follow it there with Följ.
 function openTeam(row, lid) {
+  teamFormOpen = false;   // 2026-12-12: nytt lag – formens matcher ihopfällda
   const t = cleanTeam({ ...row, leagueId: lid || row.leagueId });
   if (!t) return;
   if (!peek) { peekFrom = view; if (view === 'fav') history.pushState({ fns: 1 }, '', location.hash); }   // from Favorit itself: go() adds no step, so add one

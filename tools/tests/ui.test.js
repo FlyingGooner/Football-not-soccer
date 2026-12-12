@@ -217,7 +217,9 @@ T.test('Lagsidan: laget, form, listor; tryck på spelad match → matchsidan med
   click('#lag-cards [data-team="102"] .lag-open');
   T.eq(view, 'fav');
   T.eq(T.$('#teambar-name').textContent, 'Eng 2');
-  T.eq(document.querySelectorAll('#team-form .dot').length, 5);
+  T.eq(document.querySelectorAll('#team-form .fd').length, 5, 'formen som prickar');
+  T.$('#team-form .fbtn').click(); T.eq(document.querySelectorAll('#team-form-list .fx.tap').length, 5, 'tryck på prickarna visar matcherna');
+  T.$('#team-form .fbtn').click(); T.ok(T.$('#team-form-list').hidden, 'tryck igen fäller ihop');
   T.eq(realRows('#team-last-list'), 3);
   T.ok(!T.$('#view-fav table') && !T.$('#team-last .evs, #team-last .lmx'), 'ingen tabell, ingen utfälld vy');
   const m = T.$('#team-last .hero');
