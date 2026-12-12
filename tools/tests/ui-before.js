@@ -29,8 +29,11 @@
   function scoreboard(lid) {
     if (!P[lid] && lid !== 'uefa.champions') return { events: [] };
     const ts = teamsOf(lid), n = ts.length, base = (P[lid] || 400) * 1000, out = [];
-    out.push(ev(lid, base + 1, ts[0], ts[1], now - 3600e3, 'in', 2, 1));
-    for (let i = 0; i < 10; i++) out.push(ev(lid, base + 10 + i, ts[(2 + i) % n], ts[(3 + i) % n], now + (i < 2 ? 2 * 3600e3 : (i + 1) * day), 'pre'));
+    // 2026-12-12: pågående och kommande match alltid i dag (förut hamnade "om 2 h" i morgon efter kl. 22 och testerna föll).
+    const d0 = new Date(now); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime(), t1 = t0 + day;
+    const live = Math.max(now - 3600e3, t0 + 60e3), soon = Math.max(now + 30e3, Math.min(now + 2 * 3600e3, t1 - 120e3));
+    out.push(ev(lid, base + 1, ts[0], ts[1], live, 'in', 2, 1));
+    for (let i = 0; i < 10; i++) out.push(ev(lid, base + 10 + i, ts[(2 + i) % n], ts[(3 + i) % n], i < 2 ? soon : now + (i + 1) * day, 'pre'));
     for (let i = 0; i < 10; i++) out.push(ev(lid, base + 30 + i, ts[(4 + i) % n], ts[(5 + i) % n], now - (i + 1) * day, 'post', i % 3, 1));
     return { events: out };
   }
