@@ -904,7 +904,7 @@ html body::before { content: none; background: none; animation: none; }
 #table-full table.full td.pos { width: 28px !important; }
 #table-full .tname { gap: 8px !important; }
 #table-full .tname img, #table-full .tname .ph { width: 20px !important; height: 20px !important; }
-#table-full .tv-full .tname img, #table-full .tv-full .tname .ph { width: 18px !important; height: 18px !important; }
+/* 2026-12-13: samma märkesstorlek i Enkel och Hel – placering, märke och namn står still vid bytet */
 #table-full .live-sc { padding: 1px 7px !important; font-size: .75rem !important; }
 #table-full .live-sc.dot { width: 8px; height: 8px; padding: 0 !important; }   /* Hel: rund prick som FotMob */
 .fchip { width: 20px !important; height: 20px !important; border-radius: 5px !important; font-size: .6875rem !important; }

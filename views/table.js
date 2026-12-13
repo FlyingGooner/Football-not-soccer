@@ -64,8 +64,17 @@ function setTview(v) {
   const ids = TVIEWS.map(([id]) => id), dir = Math.sign(ids.indexOf(v) - ids.indexOf(tview));
   tview = v; try { localStorage.setItem('fns.tview.v1', v); } catch { /* bara i minnet */ }
   renderTable();
+  // 2026-12-13: bara statistiken byts – den nya glider in från sidan (Hel från höger, Enkel från vänster) och tonar in,
+  // kolumn för kolumn; placering, märke och namn står still. Tabellen klipps under tiden så att inget sticker ut över kortet.
   const t = $('table-full');
-  if (t && !fx.off()) fx.anim(t, [{ opacity: .35, translate: `${dir * 8}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 160, easing: fx.STD });
+  if (!t || fx.off()) return;
+  const cells = [], heads = t.querySelectorAll('thead th:not(.pos):not(.team):not(.live-h)');
+  t.querySelectorAll('tbody tr:not(.fexp)').forEach((tr) => Array.from(tr.children).slice(2).forEach((c, i) => cells.push([c, i])));
+  heads.forEach((c, i) => cells.push([c, i]));
+  t.querySelectorAll('.live-sc').forEach((c) => cells.push([c, 0]));
+  t.style.overflowX = 'clip';
+  cells.forEach(([c, i]) => fx.anim(c, [{ opacity: 0, translate: `${dir * 28}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: (dir > 0 ? i : 6 - i) * 14, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
+  setTimeout(() => { t.style.overflowX = ''; }, 400);
 }
 const liveMatchOf = (r, lid) => (L(lid).league || []).find((x) => x && x.state === 'in' && (String(x.home.id) === String(r.id) || String(x.away.id) === String(r.id)));
 function liveRes(m, id) { const home = String(m.home.id) === String(id), own = home ? m.homeScore : m.awayScore, opp = home ? m.awayScore : m.homeScore; return own > opp ? 'w' : own < opp ? 'l' : 'd'; }
