@@ -273,6 +273,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - **2026-12-12: Följer omgjord** – ett kort per lag: rubrik (märke, namn, tabellplacering → lagsidan), nästa match som matchrad (live: ställning och tid), senaste resultatet som en liten rad. Märkesraden, Pågår nu, formrutorna och utfällbara listor borttagna. **Händelser** (ingen egen flik längre, utan ett kort under statistiken på fliken Statistik) visar även avspark, halvtid, andra halvlek, slutsignal (avdelare), missade straffar och VAR.
 - **2026-12-12: Tabell** – ligans namn är en knapp som öppnar en lista med alla ligor (följda överst, sedan Fler ligor; även en liga man inte följer kan visas). Svep i Tabell byter läge Enkel/Hel/Form (förut liga); prickarna för ligabyte är borttagna. Matchsidan öppnas alltid på Kommentarer (före avspark Händelser).
 - **2026-12-12: Ligamenyn** enligt M3: 48 dp rader, rubrikerna i linje med texten, avdelare med luft, vald liga med ton och ✓, ingen synlig rullningslist.
+- **2026-12-13: Hel** visar alltid klubbmärkena (förut dolda på skärmar ≤ 400 px); långa namn kortas med …
 - **2026-12-12 (senare): rutan Följer i Matcher är borttagen.** Lagens nästa match finns redan under fliken Följer. I Matcher står lagen man följer i fet stil i ligornas rader.
 
 ## Ändrat 2026-12-11: matchlistan Design v3
