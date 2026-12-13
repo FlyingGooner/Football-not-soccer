@@ -149,13 +149,13 @@ const scoreEl = (m, cls) => el('span', { class: cls, text: scoreText(m.homeScore
 // One match as a card row (Matcher): time or score in the middle, the leader's side tinted.
 function matchRow(m) {
   const { hs, as, scored, cls } = sides(m);
+  // 2026-12-13: minuten under ställningen i mitten (förut egen kolumn till vänster – tilläggstid tog plats från namnen).
+  // Alla rader har samma höjd, med eller utan minut (styles.css).
   const mid = m.state === 'pre' ? el('span', { class: 's', text: fmtTime.format(m.date) })
-    : el('span', { class: 's' }, scoreEl(m, 'sc'));   // 2026-12-12: inget "Slut"
-  // 2026-12-12: minuten i en egen kolumn till vänster (som FotMob) – ställningen står ensam i mitten och raden är symmetrisk.
-  const st = el('span', { class: 'lm-st' }, m.state === 'in' ? liveEl('live', m) : null);
+    : el('span', { class: 's' }, scoreEl(m, 'sc'), m.state === 'in' ? liveEl('live', m) : null);   // 2026-12-12: inget "Slut"
   // Eget kort per match (2026-11-21): grått tills någon leder, då grön ton och grön kant på ledarens sida.
   const lead = !scored ? '' : hs !== as ? (hs > as ? ' lead lead-h' : ' lead lead-a') : ' lead-d';   // lika: neutral blå (2026-11-29)
-  const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id }, st,
+  const row = el('div', { class: 'lm mc' + lead, 'data-match': m.id },
     el('span', { class: `t h${cls(hs, as)}` }, teamName(m.home, m.leagueId), logo(m.home.logo)), mid,
     el('span', { class: `t${cls(as, hs)}` }, logo(m.away.logo), teamName(m.away, m.leagueId)));
   goalFlash(row, m);
