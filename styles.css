@@ -1094,3 +1094,12 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 #lg-menu .lg-it { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 8px); margin: 0 4px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 1rem; font-weight: 400; color: var(--on-surface); }
 #lg-menu .lg-it[aria-selected="true"] { background: var(--secondary-container, color-mix(in srgb, var(--primary) 18%, transparent)); color: var(--on-secondary-container, var(--on-surface)); font-weight: 500; }
 #lg-menu .lg-it[aria-selected="true"]::after { content: '✓'; font-size: 1rem; }
+/* 2026-12-13: målskyttarna under ställningen – en rad per spelare, hemma högerställt mot bollen, borta vänsterställt. */
+.mp-scs { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 10px; align-items: start; margin-top: 14px; font-size: .8125rem; line-height: 1.25rem; color: var(--on-surface-variant); }
+.mp-scs .mp-sc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mp-scs .mp-sr { display: flex; gap: 4px; min-width: 0; }
+.mp-scs > .mp-sc:first-child .mp-sr { justify-content: flex-end; }
+.mp-scs .mp-sn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-scs .mp-sm { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--on-surface); font-weight: 500; }
+.mp-scs .mp-sx { font-weight: 400; color: var(--on-surface-variant); }
+.mp-scs .mp-ball { font-size: .75rem; line-height: 1.25rem; opacity: .6; }

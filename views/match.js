@@ -176,8 +176,16 @@ function renderMatch() {
     on: { click: () => toTeam(t), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toTeam(t); } } } },
     logo(t.logo), el('span', { class: 'mp-name', 'data-no-tr': '', text: t.name }));
   const goalsOf = ((d && d.events && d.events.length ? d.events : matchEvents(m)) || []).filter((e) => e.kind === 'goal' && (e.teamId === m.home.id || e.teamId === m.away.id));
-  const scorers = (id) => el('div', { class: 'mp-sc' }, ((d && d.events && d.events.length ? d.events : matchEvents(m)) || [])
-    .filter((e) => e.kind === 'goal' && e.teamId === id).map((e) => el('div', {}, el('span', { 'data-no-tr': '', text: e.name }), ` ${e.min}`)));
+  // 2026-12-13: en rad per målskytt med alla minuter ("Mateta 35', 59'"), straff (str) och självmål (sm); namnet kortas med …, minuterna aldrig.
+  // Efternamnet (som FotMob): allt utom första ordet – "Jean-Philippe Mateta" → Mateta, "Virgil van Dijk" → van Dijk. Hela namnet under Händelser.
+  const surname = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? w.slice(1).join(' ') : String(n); };   // "A. Skytt" → Skytt
+  const scorers = (id) => {
+    const by = new Map();
+    ((d && d.events && d.events.length ? d.events : matchEvents(m)) || []).filter((e) => e.kind === 'goal' && e.teamId === id)
+      .forEach((e) => { if (!by.has(e.name)) by.set(e.name, []); by.get(e.name).push(e); });
+    return el('div', { class: 'mp-sc' }, [...by].map(([name, gs]) => el('div', { class: 'mp-sr' }, el('span', { class: 'mp-sn', 'data-no-tr': '', title: name, text: surname(name) }),
+      el('span', { class: 'mp-sm' }, gs.map((e, i) => [i ? ', ' : '', e.min, e.pen ? el('span', { class: 'mp-sx', text: ' (str)' }) : null, e.og ? el('span', { class: 'mp-sx', text: ' (sm)' }) : null])))));
+  };
   // 2026-12-12: Kommentarer längst till vänster (den flik som oftast öppnas först i en pågående match).
   // Fast ordning: Kommentarer, Statistik, Startelvor. 2026-12-12: fliken Händelser borttagen – händelserna är ett eget kort under statistiken.
   // Före avspark finns ingen flikrad, bara nedräkningen ('ev' internt).
