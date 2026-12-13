@@ -1,14 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#c9eeb3"/>
-  <circle cx="256" cy="264" r="170" fill="#000" opacity=".12"/>
-  <circle cx="256" cy="256" r="170" fill="#4c8c2b"/>
-  <g transform="translate(256 256) scale(.74) translate(-256 -256)">
-    <circle cx="256" cy="256" r="150" fill="#fff"/>
-    <path d="M256 106 A150 150 0 0 1 406 256 A150 150 0 0 1 256 406 Z" fill="#e8eaed"/>
-    <g fill="#263238" stroke="#263238" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
-      <polygon points="256,206 304,241 285,297 227,297 208,241"/>
-      <path d="M256 206 V110 M304 241 L395 211 M285 297 L341 374 M227 297 L171 374 M208 241 L117 211" fill="none"/>
-    </g>
-  </g>
-  <circle cx="374" cy="374" r="34" fill="#ffca28" stroke="#c9eeb3" stroke-width="12"/>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fa83a"/><stop offset="1" stop-color="#2c6a1c"/></linearGradient>
+<radialGradient id="ball" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4ef"/><stop offset="1" stop-color="#cfd8cb"/></radialGradient>
+<radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0b2a07" stop-opacity=".45"/><stop offset="1" stop-color="#0b2a07" stop-opacity="0"/></radialGradient>
+<clipPath id="bc"><circle cx="256" cy="256" r="132"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="10">
+<circle cx="256" cy="256" r="196"/><path d="M0 256H512"/>
+</g>
+<ellipse cx="256" cy="402" rx="106" ry="22" fill="url(#sh)"/>
+<circle cx="256" cy="256" r="132" fill="url(#ball)"/>
+<g clip-path="url(#bc)" fill="#17241a" stroke="#17241a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="256.0,216.0 294.0,243.6 279.5,288.4 232.5,288.4 218.0,243.6"/>
+<polygon points="256.0,150.4 217.2,134.9 232.0,109.8 280.0,109.8 294.8,134.9"/><polygon points="356.4,223.4 359.2,181.7 387.6,188.0 402.4,233.6 383.2,255.5"/><polygon points="318.1,341.4 358.6,331.2 361.3,360.2 322.5,388.4 295.8,376.8"/><polygon points="193.9,341.4 216.2,376.8 189.5,388.4 150.7,360.2 153.4,331.2"/><polygon points="155.6,223.4 128.8,255.5 109.6,233.6 124.4,188.0 152.8,181.7"/>
+<path fill="none" d="M256.0 216.0L256.0 150.4 M294.0 243.6L356.4 223.4 M279.5 288.4L318.1 341.4 M232.5 288.4L193.9 341.4 M218.0 243.6L155.6 223.4 M294.8 134.9L359.2 181.7 M383.2 255.5L358.6 331.2 M295.8 376.8L216.2 376.8 M153.4 331.2L128.8 255.5 M152.8 181.7L217.2 134.9"/>
+</g>
+<circle cx="256" cy="256" r="132" fill="none" stroke="#0b2a07" stroke-opacity=".18" stroke-width="3"/>
 </svg>

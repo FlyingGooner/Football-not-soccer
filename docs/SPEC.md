@@ -278,6 +278,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - **2026-12-13: Minutkolumnen** i Matcher är 44 px (lika bred tom kolumn till höger) och bubblan kompakt, så att tilläggstid som 90'+4 ryms utan att täcka lagnamnet.
 - **2026-12-13 (ersätter minutkolumnen):** minuten står under ställningen i mitten; alla matchrader är 56 px höga med eller utan minut, och namnen får hela bredden.
 - **2026-12-13: Målskyttarna** under ställningen: en rad per spelare med efternamn och alla minuter ("Mateta 35', 59'"), straff (str) och självmål (sm); hemma högerställt mot bollen, borta vänsterställt. Hela namnet under Händelser.
+- **2026-12-13: Ny ikon** – helfylld grön toning (#5fa83a → #2c6a1c), svaga planlinjer (mittlinje, mittcirkel) och en ren fotboll med skugga, inom den säkra zonen för maskade ikoner. PNG (180/192/512) helfyllda; `icon.svg` med rundade hörn som flikikon.
 - **2026-12-12 (senare): rutan Följer i Matcher är borttagen.** Lagens nästa match finns redan under fliken Följer. I Matcher står lagen man följer i fet stil i ligornas rader.
 
 ## Ändrat 2026-12-11: matchlistan Design v3
