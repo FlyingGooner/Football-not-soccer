@@ -282,7 +282,8 @@ T.test('Följer (2026-12-12): ett rent kort per lag – rubrik, nästa match, se
   T.ok([...document.querySelectorAll('#lag-cards .card.lag')].every((c) => c.querySelector('.fn, .fol-msg')), 'nästa match eller en rad i varje kort');
   T.ok(!T.$('#lag-cards .fl'), 'ingen Senast-rad (finns i formen)');
   T.eq(T.$('#lag-cards .fn .fn-t.me') ? 1 : 0, 1, 'laget självt i fet stil');
-  click(T.$('#lag-cards .fn'));
+  T.ok(T.$('#lag-cards .fn-cap') && [...document.querySelectorAll('#lag-cards .fn-cap')].some((c) => c.textContent === 'Senast'), 'senast spelade match med rubrik (2026-12-14)');
+  click(T.$('#lag-cards .fn.is-live'));
   T.ok(!T.$('#match-page').hidden, 'nästa match → matchsidan');
   await T.until(() => T.$('#match-page .mp-varnow'), 'pågående match: VAR-granskning pågår under ställningen (2026-12-12)');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd');

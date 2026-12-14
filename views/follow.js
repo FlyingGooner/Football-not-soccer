@@ -13,6 +13,7 @@ function folNext(m, t) {
   const side = (x, c, home) => el('span', { class: 'fn-t' + c + me(x) + (home ? ' h' : '') }, home ? [teamName(x, m.leagueId), logo(x.logo)] : [logo(x.logo), teamName(x, m.leagueId)]);
   const mid = m.state === 'pre'
     ? el('span', { class: 'fn-m' }, el('span', { class: 'fn-time', text: fmtTime.format(d) }), el('span', { class: 'fn-day', text: `${dayLabel(d)} · ${compShort(m)}` }))
+    : m.state === 'post' ? el('span', { class: 'fn-m' }, el('span', { class: `fn-sc res-${resultOf(m, t.id) || 'D'}`, text: scoreText(m.homeScore, m.awayScore) }), el('span', { class: 'fn-day', text: `${dayLabel(d)} · ${compShort(m)}` }))
     : el('span', { class: 'fn-m' }, scoreEl(m, 'fn-sc'), liveEl('live', m));
   return tappable(el('div', { class: 'fn' + (m.state === 'in' ? ' is-live' : '') }, side(m.home, cls(hs, as), true), mid, side(m.away, cls(as, hs), false)), m);
 }
@@ -32,18 +33,22 @@ function renderFollowed() {
     const ms = (teamData(t) || {}).matches, list = ms || [];
     const live = list.find((m) => m.state === 'in'), up = list.find((m) => m.state === 'pre');
     const next = live || up;
-    return { t, ms, next, key: live ? -1 : up ? new Date(up.date) - now : Infinity };
+    const last = list.filter((m) => m.state === 'post').sort((a, b) => new Date(a.date) - new Date(b.date)).pop() || null;   // 2026-12-14: senast spelade
+    return { t, ms, next, last, key: live ? -1 : up ? new Date(up.date) - now : Infinity };
   }).sort((a, b) => a.key - b.key);
   // Tabellplacering i lagets liga ("1:a · PL"), om tabellen finns i cachen.
   const ord = (n) => `${n}:${[1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? 'a' : 'e'}`;
   const rankOf = (t) => { const r = (L(t.leagueId).table || []).find((x) => String(x.id) === String(t.id)); return r && r.rank ? `${ord(r.rank)} · ${(leagueById(t.leagueId) || {}).short || ''}` : null; };
-  fill($('lag-cards'), data.map(({ t, ms, next }) => el('section', { class: 'card lag fol', 'data-team': t.id },
+  fill($('lag-cards'), data.map(({ t, ms, next, last }) => el('section', { class: 'card lag fol', 'data-team': t.id },
     // 2026-12-12: formen som prickar i rubriken (som tabellen och lagsidan); tryck på prickarna fäller ut matcherna i kortet, resten av raden öppnar lagsidan.
     el('div', { class: 'lag-open fol-h', role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId), keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTeam(t, t.leagueId); } } } },
       logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), folForm(t, ms).btn, rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
     folForm(t, ms).list,
     !ms ? el('p', { class: 'muted small fol-msg', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' })
-      : [next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' })])),   // 2026-12-12: ingen Senast-rad – senaste matchen står i formen
+      // 2026-12-14: senast spelade och nästa (eller pågående) match, var sin ruta med en liten rubrik.
+      : [last ? [el('p', { class: 'fn-cap', text: 'Senast' }), folNext(last, t)] : null,
+        el('p', { class: 'fn-cap', text: next && next.state === 'in' ? 'Pågår' : 'Nästa' }),
+        next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' })])),
   teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);
 }
 

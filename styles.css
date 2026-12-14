@@ -1103,3 +1103,13 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .mp-scs .mp-sm { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--on-surface); font-weight: 500; }
 .mp-scs .mp-sx { font-weight: 400; color: var(--on-surface-variant); }
 .mp-scs .mp-ball { font-size: .75rem; line-height: 1.25rem; opacity: .6; }
+/* 2026-12-14: varje match i en egen ruta inuti ligakortet (förut bara ett stort kort, raderna flöt ihop) – ljusare yta, rundade hörn, luft emellan i stället för linjer. */
+#match-list .dleague .lm.mc, #match-list .dleague .lm.mc.lead-h, #match-list .dleague .lm.mc.lead-a, #match-list .dleague .lm.mc.lead-d { background: var(--surface-container-high) !important; border-radius: 16px !important; margin: 0 !important; height: 56px; }
+#match-list .dleague .lm.mc + .lm.mc { box-shadow: none !important; margin-top: 6px !important; }
+#match-list .dleague .lm.mc.tap:active { background: color-mix(in srgb, var(--on-surface) 10%, var(--surface-container-high)) !important; }
+#match-list .dleague .dl-h { margin-bottom: 8px; }
+/* 2026-12-14: Följer – senast spelade och nästa match, var sin ruta med en liten rubrik; resultatet i lagets färg för vinst/förlust. */
+.fol .fn-cap { margin: 10px 16px 4px; font-size: .75rem; font-weight: 500; letter-spacing: .02em; color: var(--on-surface-variant); }
+.fol .fn + .fn-cap { margin-top: 8px; }
+.fol .fn-sc.res-W { color: var(--win, #2e9a4f); } .fol .fn-sc.res-L { color: var(--loss, #d33c3c); }
+.fol .fn-sc { font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
