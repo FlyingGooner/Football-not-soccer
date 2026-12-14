@@ -4,18 +4,21 @@ let lagFilter = null;          // a team id shown alone (märkesraden, session o
 
 // Följer (2026-12-12, omgjord – "bara det man behöver"): ett kort per lag med
 //   1) märke, namn och tabellplacering (tryck → lagsidan),
-//   2) nästa match som en ren matchrad – dag och tid i mitten, eller ställning och live-tid under matchen (tryck → matchsidan),
-//   3) en diskret rad med senaste resultatet (tryck → matchsidan).
+//   2) Senast och Nästa (eller Pågår) sida vid sida, 2026-12-14 (tryck → matchsidan).
 // Borttaget: märkesraden med Alla, rutan Pågår nu (matchen syns i lagets kort), formrutorna och listorna som fälldes ut – allt finns på lagsidan.
 // Ordning: pågående först, sedan efter nästa avspark.
-function folNext(m, t) {
-  const { hs, as, cls } = sides(m), d = new Date(m.date), me = (x) => (String(x.id) === String(t.id) ? ' me' : '');
-  const side = (x, c, home) => el('span', { class: 'fn-t' + c + me(x) + (home ? ' h' : '') }, home ? [teamName(x, m.leagueId), logo(x.logo)] : [logo(x.logo), teamName(x, m.leagueId)]);
-  const mid = m.state === 'pre'
-    ? el('span', { class: 'fn-m' }, el('span', { class: 'fn-time', text: fmtTime.format(d) }), el('span', { class: 'fn-day', text: `${dayLabel(d)} · ${compShort(m)}` }))
-    : m.state === 'post' ? el('span', { class: 'fn-m' }, el('span', { class: `fn-sc res-${resultOf(m, t.id) || 'D'}`, text: scoreText(m.homeScore, m.awayScore) }), el('span', { class: 'fn-day', text: `${dayLabel(d)} · ${compShort(m)}` }))
-    : el('span', { class: 'fn-m' }, scoreEl(m, 'fn-sc'), liveEl('live', m));
-  return tappable(el('div', { class: 'fn' + (m.state === 'in' ? ' is-live' : '') }, side(m.home, cls(hs, as), true), mid, side(m.away, cls(as, hs), false)), m);
+// 2026-12-14 ("använd ytan bättre"): Senast och Nästa sida vid sida – bara motståndaren (laget står i rubriken), H/B,
+// resultatet ur lagets perspektiv (grönt/rött) eller tiden stort, dag och tävling under. Hela rutan → matchsidan.
+function folMini(m, t, cap) {
+  const d = new Date(m.date), home = isHomeFor(m, t.id), opp = home ? m.away : m.home;
+  const us = home ? m.homeScore : m.awayScore, them = home ? m.awayScore : m.homeScore;
+  const big = m.state === 'pre' ? el('span', { class: 'fm-big', text: fmtTime.format(d) })
+    : el('span', { class: `fm-big res-${m.state === 'post' ? resultOf(m, t.id) || 'D' : 'live'}`, text: scoreText(us, them) });
+  const sub = m.state === 'in' ? liveEl('live', m) : el('span', { class: 'fm-sub', text: `${dayLabel(d)} · ${compShort(m)}` });
+  return tappable(el('div', { class: 'fm' + (m.state === 'in' ? ' is-live' : '') },
+    el('span', { class: 'fm-cap', text: cap }),
+    el('span', { class: 'fm-opp' }, logo(opp.logo), teamName(opp, m.leagueId), el('span', { class: 'fm-hb', text: home ? 'H' : 'B' })),
+    big, sub), m);
 }
 let folFormOpen = null;   // lag-id vars formmatcher är utfällda (ett i taget)
 function folForm(t, ms) {
@@ -45,10 +48,8 @@ function renderFollowed() {
       logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), folForm(t, ms).btn, rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
     folForm(t, ms).list,
     !ms ? el('p', { class: 'muted small fol-msg', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' })
-      // 2026-12-14: senast spelade och nästa (eller pågående) match, var sin ruta med en liten rubrik.
-      : [last ? [el('p', { class: 'fn-cap', text: 'Senast' }), folNext(last, t)] : null,
-        el('p', { class: 'fn-cap', text: next && next.state === 'in' ? 'Pågår' : 'Nästa' }),
-        next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' })])),
+      : el('div', { class: 'fm-row' }, last ? folMini(last, t, 'Senast') : el('div', { class: 'fm fm-none' }, el('span', { class: 'fm-cap', text: 'Senast' }), el('span', { class: 'fm-sub', text: 'Ingen spelad match' })),
+        next ? folMini(next, t, next.state === 'in' ? 'Pågår' : 'Nästa') : el('div', { class: 'fm fm-none' }, el('span', { class: 'fm-cap', text: 'Nästa' }), el('span', { class: 'fm-sub', text: 'Ingen inplanerad match' }))))),
   teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);
 }
 
