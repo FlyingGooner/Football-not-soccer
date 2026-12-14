@@ -134,3 +134,5 @@ body, .card, .tabbar, #nav, header { transition: background-color 300ms, color 3
 /* 2026-12-12: knapptexten bryts aldrig mitt i ett ord ("Senast/e"); fyra eller fler delar får mindre sidomarginal. */
 html:not([data-theme="chalk"]) .segs .seg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html:not([data-theme="chalk"]) .segs .seg:first-child:nth-last-child(n+4), html:not([data-theme="chalk"]) .segs .seg:first-child:nth-last-child(n+4) ~ .seg { padding: 0 6px; }
+/* 2026-12-14: luft runt toppraden i alla appar (appnamnets bubbla låg nästan mot innehållet under): 10 px ovanför, 14 px under. */
+html:not([data-theme="chalk"]) .topbar { padding-top: 10px !important; padding-bottom: 14px !important; }
