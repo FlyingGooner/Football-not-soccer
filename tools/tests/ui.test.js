@@ -278,12 +278,12 @@ T.test('Följer (2026-12-12): ett rent kort per lag – rubrik, nästa match, se
   T.eq(cards().length, 7);
   T.ok(!T.$('#lag-chips') && !T.$('#lag-live'), 'ingen märkesrad, ingen ruta Pågår nu');
   const first = T.$('#lag-cards .card.lag');
-  T.ok(first.querySelector('.fm.is-live .live'), 'pågående match först, med live-tid');
-  T.ok([...document.querySelectorAll('#lag-cards .card.lag')].every((c) => c.querySelector('.fm-row, .fol-msg')), 'nästa match eller en rad i varje kort');
+  T.ok(first.querySelector('.fn.is-live .live'), 'pågående match först, med live-tid');
+  T.ok([...document.querySelectorAll('#lag-cards .card.lag')].every((c) => c.querySelector('.fn-list, .fol-msg')), 'nästa match eller en rad i varje kort');
   T.ok(!T.$('#lag-cards .fl'), 'ingen Senast-rad (finns i formen)');
-  T.ok([...document.querySelectorAll('#lag-cards .fm-row')].every((r) => r.children.length === 2), 'Senast och Nästa sida vid sida (2026-12-14)');
-  T.ok(T.$('#lag-cards .fm-cap') && [...document.querySelectorAll('#lag-cards .fm-cap')].some((c) => c.textContent === 'Senast'), 'senast spelade match med rubrik (2026-12-14)');
-  click(T.$('#lag-cards .fm.is-live'));
+  T.ok([...first.querySelectorAll('.fn-list > .fn')].length === 2 && first.querySelector('.fn-list .fn-sc[class*="res-"]'), 'senast spelade och nästa match under varandra (2026-12-14)');
+  T.ok(!T.$('#lag-cards .fn-cap, #lag-cards .fm-cap'), 'inga rubriker ovanför matcherna');
+  click(T.$('#lag-cards .fn.is-live'));
   T.ok(!T.$('#match-page').hidden, 'nästa match → matchsidan');
   await T.until(() => T.$('#match-page .mp-varnow'), 'pågående match: VAR-granskning pågår under ställningen (2026-12-12)');
   history.back(); await T.until(() => T.$('#match-page').hidden, 'stängd');
