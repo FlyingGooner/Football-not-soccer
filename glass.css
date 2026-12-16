@@ -79,6 +79,9 @@ html:not([data-theme="chalk"]) .topbar { position: sticky; top: 0; z-index: 40; 
 html.g-scrolled:not([data-theme="chalk"]) .topbar { background: var(--g-fill-strong); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: 0 .5px 0 var(--outline-variant); }
 html:not([data-theme="chalk"]) .topbar .brand { display: inline-flex; align-items: center; padding: 0; background: none; color: var(--on-surface);
   font-size: 1.5rem !important; line-height: 1.75rem !important; font-weight: 700 !important; letter-spacing: -.035em !important; white-space: nowrap; border-radius: 0; }
+/* Runda 5: appnamnet krymper lite när innehållet rullar under toppraden. */
+html:not([data-theme="chalk"]) .topbar .brand { transform-origin: left center; transition: transform .3s var(--g-ease); }
+html.g-scrolled:not([data-theme="chalk"]) .topbar .brand { transform: scale(.82); }
 html:not([data-theme="chalk"]) .topbar .brand::before, html:not([data-theme="chalk"]) .topbar .brand::after { content: none !important; }
 html:not([data-theme="chalk"]) :is(.topbar .version, .topbar #version) { display: none !important; }
 html:not([data-theme="chalk"]) body { padding-top: 0; }
@@ -87,6 +90,12 @@ html:not([data-theme="chalk"]) body { padding-top: 0; }
 html:not([data-theme="chalk"]) .view-title { font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -.03em; margin: 4px 0 12px; }
 html:not([data-theme="chalk"]) main h2, html:not([data-theme="chalk"]) .sub-h { text-transform: none; letter-spacing: -.01em; font-size: 1.0625rem; line-height: 1.375rem; font-weight: 600; color: var(--on-surface); }
 html:not([data-theme="chalk"]) .muted { color: var(--on-surface-variant); }
+
+/* Runda 6: vyrubriken tonar ut och glider upp under toppraden när man rullar (där webbläsaren har scroll-driven animering). */
+@supports (animation-timeline: scroll()) {
+  html:not([data-theme="chalk"]) .view-title { animation: g-title-out linear both; animation-timeline: scroll(root); animation-range: 0 64px; }
+  @keyframes g-title-out { to { opacity: 0; transform: translateY(-8px) scale(.96); } }
+}
 
 /* ---------- Kort: ogenomskinliga, 16 px hörn, inget glas ---------- */
 html:not([data-theme="chalk"]) .card { background: var(--surface-container); border: 0; border-radius: 16px; box-shadow: none; outline: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -104,6 +113,10 @@ html:not([data-theme="chalk"]) .chip { border-radius: 999px; border: 0; backgrou
 html:not([data-theme="chalk"]) .chip.on, html:not([data-theme="chalk"]) .chip[aria-pressed="true"] { background: var(--on-surface); color: var(--surface); }
 html:not([data-theme="chalk"]) :is(button, .tab, .chip, .card[data-act], summary):active { transition: transform .12s var(--g-ease); }
 html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn-text, .chip, .icon, .zone-tile, .prog-row):active { transform: scale(.96); }
+/* Runda 14: fyllda knappar mörknar lite vid tryck. Runda 19: kort och rader man kan trycka på ger efter. */
+html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn.filled, .weigh-save) { transition: transform .15s var(--g-ease), filter .15s; }
+html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn.filled, .weigh-save):active { filter: brightness(.9); }
+html:not([data-theme="chalk"]) :is(.card[role="button"], button.card, .list-row, .case-row, .lag-open, .fn, .lm):active { transform: scale(.985); transition: transform .12s var(--g-ease); }
 
 /* ---------- Segment (iOS segmented control): glidande vit platta på grå botten ---------- */
 html:not([data-theme="chalk"]) :is(.res-tog, .seg-group, .segmented) { display: inline-flex; padding: 2px; gap: 0; border: 0 !important; border-radius: 999px; background: var(--surface-container-high); overflow: visible; }
@@ -112,6 +125,15 @@ html:not([data-theme="chalk"]) :is(.res-tog, .seg-group, .segmented) > button:is
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="chalk"]) :is(.res-tog, .seg-group, .segmented) > button:is(.on, [aria-pressed="true"]) { background: #636366; } }
 :root[data-theme="dark"] :is(.res-tog, .seg-group, .segmented) > button:is(.on, [aria-pressed="true"]) { background: #636366; }
 
+/* Runda 12: glidande platta i segmentväljaren (glass.js lägger in .g-seg-plate när det finns ett valt segment). */
+html:not([data-theme="chalk"]) :is(.res-tog, .seg-group, .segmented):has(> .g-seg-plate) { position: relative; isolation: isolate; }
+html:not([data-theme="chalk"]) :is(.res-tog, .seg-group, .segmented):has(> .g-seg-plate) > button:is(.on, [aria-pressed="true"]) { background: transparent; box-shadow: none; }
+.g-seg-plate { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 2px 6px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .04);
+  transition: transform .45s var(--g-spring), width .45s var(--g-spring); pointer-events: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .g-seg-plate { background: #636366; } }
+:root[data-theme="dark"] .g-seg-plate { background: #636366; }
+html.g-lens-still .g-seg-plate { transition: none; }
+
 /* ---------- Brytare (iOS switch) ---------- */
 html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switch) { -webkit-appearance: none; appearance: none; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 999px;
   background: var(--surface-container-highest); position: relative; cursor: pointer; transition: background-color .25s var(--g-ease); }
@@ -119,6 +141,10 @@ html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switc
   background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .15), 0 1px 1px rgb(0 0 0 / .16); transition: transform .3s var(--g-spring); }
 html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switch):checked { background: #34c759; }
 html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switch):checked::after { transform: translateX(20px); }
+/* Runda 13: tummen töjs när man håller på brytaren (som iOS). */
+html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switch)::after { transition: transform .3s var(--g-spring), width .2s var(--g-ease); }
+html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switch):active::after { width: 33px; }
+html:not([data-theme="chalk"]) input[type="checkbox"]:is([role="switch"], .switch):checked:active::after { transform: translateX(14px); }
 
 /* ---------- Fält ---------- */
 html:not([data-theme="chalk"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { border: 0 !important; border-radius: 12px !important; background: var(--surface-container-high); color: var(--on-surface); min-height: 44px; font-size: 1.0625rem; }
@@ -130,6 +156,9 @@ html:not([data-theme="chalk"]) .set-group-wrap { margin: 0 0 10px !important; bo
 html:not([data-theme="chalk"]) .set-group-wrap > summary { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 52px; margin: 0 !important; padding: 0 16px !important;
   list-style: none; background: var(--surface-container); color: var(--on-surface); font-size: 1.0625rem !important; font-weight: 400 !important; border-radius: 0; }
 html:not([data-theme="chalk"]) .set-group-wrap > summary::-webkit-details-marker { display: none; }
+/* Runda 16: raden markeras vid tryck (iOS-tabell). */
+html:not([data-theme="chalk"]) .set-group-wrap > summary { transition: background-color .2s; }
+html:not([data-theme="chalk"]) .set-group-wrap > summary:active { background: var(--surface-container-high); transition: none; }
 html:not([data-theme="chalk"]) .set-group-wrap > summary::before { content: none !important; }
 html:not([data-theme="chalk"]) .set-group-wrap > summary::after { content: ''; flex: none; margin-left: auto; width: 8px; height: 8px; border: solid var(--outline); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .3s var(--g-spring); }
 html:not([data-theme="chalk"]) .set-group-wrap[open] > summary::after { transform: rotate(135deg); }
@@ -155,10 +184,24 @@ html:not([data-theme="chalk"]) :is(.tabbar, #nav):not(:has(.g-lens)) > :is(.on, 
 html:not([data-theme="chalk"]) .g-lens { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px; pointer-events: none;
   background: var(--g-lens); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35); transition: transform .5s var(--g-spring), width .5s var(--g-spring); }
 html.g-lens-still .g-lens { transition: none; }
+/* Runda 2: linsen töjs ut som vätska när den glider (scale separat från transform). */
+.g-lens.g-stretch { animation: g-stretch .5s var(--g-ease); }
+@keyframes g-stretch { 0% { scale: 1 1; } 35% { scale: 1.18 .86; } 70% { scale: .97 1.03; } 100% { scale: 1 1; } }
+/* Runda 1: ikonen på vald flik studsar till. */
+.g-ico.g-pop { animation: g-pop .45s var(--g-spring); }
+@keyframes g-pop { 0% { scale: .7; } 60% { scale: 1.12; } 100% { scale: 1; } }
 /* Krympt vid skroll nedåt (iOS 26): bara ikonerna, smalare kapsel. Tryck eller skroll uppåt → full igen. */
 html.g-min:not([data-theme="chalk"]) :is(.tabbar, #nav) { max-width: 248px; padding: 3px !important; }
 html.g-min:not([data-theme="chalk"]) :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { min-height: 44px !important; font-size: 0 !important; line-height: 0 !important; gap: 0 !important; }
 html.g-min .g-lens { top: 3px; bottom: 3px; }
+
+/* Runda 11: skarp ljuskant överst på kapseln (spekulär kant), svagare i mörkt läge. */
+html:not([data-theme="chalk"]) :is(.tabbar, #nav)::after { content: '' !important; position: absolute; z-index: -1; left: 18%; right: 18%; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .9), transparent); opacity: .8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.tabbar, #nav)::after { opacity: .35; } }
+:root[data-theme="dark"] :is(.tabbar, #nav)::after { opacity: .35; }
+/* Runda 18: menyraden glider undan medan tangentbordet är uppe (fält i fokus). */
+html.g-kbd:not([data-theme="chalk"]) :is(.tabbar, #nav) { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); pointer-events: none; }
 
 /* ---------- Ikoner (glass.js, egna linjeikoner 24 × 24) ---------- */
 .g-ico { width: 26px; height: 26px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -176,9 +219,18 @@ html:not([data-theme="chalk"]) dialog:not(.g-center) { position: fixed; inset: a
   background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
   color: var(--on-surface); box-shadow: var(--g-hi), 0 -8px 40px rgb(0 0 0 / .18) !important; overscroll-behavior: contain; }
 html:not([data-theme="chalk"]) dialog:not(.g-center)::before { content: ''; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--outline); opacity: .55; }
-html:not([data-theme="chalk"]) dialog[open]:not(.g-center) { animation: g-sheet-up .42s var(--g-spring) both !important; }
+html:not([data-theme="chalk"]) dialog[open]:not(.g-center):not(.m3-ghost) { animation: g-sheet-up .42s var(--g-spring) both !important; }
+/* Runda 9: sheeten glider ut nedåt när den stängs (motion.js spöke), scrimen tonar. */
+html:not([data-theme="chalk"]) dialog.m3-ghost-dlg:not(.g-center) { animation: g-sheet-down .26s cubic-bezier(.4, 0, 1, 1) both !important; }
+@keyframes g-sheet-down { to { transform: translateY(100%); } }
+html.g-out-done .m3-scrim { animation-duration: .26s; }
 html:not([data-theme="chalk"]) dialog.g-drag { animation: none !important; transition: none !important; }
+/* Runda 7: bakgrunden ljusnar medan sheeten dras ned (::backdrop ärver --g-drag från dialogen). */
+html:not([data-theme="chalk"]) dialog::backdrop { opacity: calc(1 - var(--g-drag, 0)); }
 html:not([data-theme="chalk"]) dialog.g-snap { transition: transform .35s var(--g-spring) !important; }
+/* Runda 20: handtaget breddas och blir tydligare medan sheeten dras. */
+html:not([data-theme="chalk"]) dialog:not(.g-center)::before { transition: width .2s var(--g-ease), margin .2s var(--g-ease), opacity .2s; }
+html:not([data-theme="chalk"]) dialog.g-drag:not(.g-center)::before { width: 48px; margin-left: -24px; opacity: .9; }
 @keyframes g-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 html:not([data-theme="chalk"]) dialog::backdrop { background: rgb(0 0 0 / .28); -webkit-backdrop-filter: none; backdrop-filter: none; animation: g-fade .3s ease both; }
 @keyframes g-fade { from { opacity: 0; } }
@@ -195,7 +247,11 @@ html:not([data-theme="chalk"]) #snackbar { top: calc(60px + env(safe-area-inset-
   padding: 4px 6px 4px 18px !important; border-radius: 999px !important; border: 1px solid var(--g-edge);
   background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
   color: var(--on-surface) !important; box-shadow: var(--g-hi), var(--g-shadow) !important; font-size: .9375rem; font-weight: 500; }
-html:not([data-theme="chalk"]) #snackbar:not([hidden]) { animation: g-toast .45s var(--g-spring) both; }
+html:not([data-theme="chalk"]) #snackbar:not([hidden]):not(.m3-ghost) { animation: g-toast .45s var(--g-spring) both; }
+/* Runda 10: toasten försvinner uppåt (spöke) och kan svepas bort uppåt. */
+html:not([data-theme="chalk"]) .m3-ghost-snack { animation: g-toast-out .22s cubic-bezier(.4, 0, 1, 1) both !important; }
+@keyframes g-toast-out { to { transform: translate(0, -40px) scale(.92); opacity: 0; } }
+html:not([data-theme="chalk"]) #snackbar.g-drag { animation: none; transition: none; }
 @keyframes g-toast { from { transform: translate(-50%, -24px) scale(.9); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 html:not([data-theme="chalk"]) #snackbar #snack-action, html:not([data-theme="chalk"]) #snackbar button { border-radius: 999px !important; min-height: 38px; padding: 0 14px; background: var(--surface-container-high) !important; color: var(--on-surface) !important; font-weight: 600; }
 
@@ -211,7 +267,15 @@ html:not([data-theme="chalk"]) #snackbar #snack-action, html:not([data-theme="ch
 .g-story-in small { display: block; font-size: .625rem; font-weight: 500; color: var(--on-surface-variant); letter-spacing: 0; }
 .g-story-lbl { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-story.g-me .g-story-lbl { font-weight: 600; }
-.g-story:active .g-story-ring { transform: scale(.94); transition: transform .12s; }
+.g-story .g-story-ring { transition: transform .3s var(--g-spring), filter .2s; }
+.g-story:active .g-story-ring { transform: scale(.92); filter: brightness(1.15) saturate(1.2); transition: transform .1s, filter .1s; }   /* runda 15 */
+
+/* Runda 3: cirklarna tonar in en i taget när raden ritas första gången. */
+.g-stories.g-in > .g-story { animation: g-story-in .5s var(--g-spring) both; }
+.g-stories.g-in > .g-story:nth-child(2) { animation-delay: 40ms; } .g-stories.g-in > .g-story:nth-child(3) { animation-delay: 80ms; }
+.g-stories.g-in > .g-story:nth-child(4) { animation-delay: 120ms; } .g-stories.g-in > .g-story:nth-child(5) { animation-delay: 160ms; }
+.g-stories.g-in > .g-story:nth-child(n+6) { animation-delay: 200ms; }
+@keyframes g-story-in { from { opacity: 0; transform: scale(.6); } }
 
 /* Profilhuvud (B35): siffror i tre kolumner överst i Inställningar. */
 .g-profile { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin: 4px 0 18px; }
@@ -247,6 +311,10 @@ html:not([data-theme="chalk"]) #snackbar #snack-action, html:not([data-theme="ch
   background: var(--g-fill-strong); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-hi), var(--g-shadow); opacity: 0; transform: translateY(-20px) scale(.6); pointer-events: none; }
 .g-ptr::after { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--on-surface-variant); border-top-color: transparent; transform: rotate(var(--g-rot, 0deg)); }
 .g-ptr.g-spin::after { animation: g-rot .7s linear infinite; }
+/* Runda 17: tydlig signal när gränsen nås (släpp = uppdatera). */
+.g-ptr.g-ready { animation: g-bump .3s var(--g-spring); }
+.g-ptr.g-ready::after { border-color: var(--primary); border-top-color: transparent; }
+@keyframes g-bump { 50% { scale: 1.2; } }
 @keyframes g-rot { to { transform: rotate(360deg); } }
 
 /* Hjärta som poppar vid dubbeltryck (B30). */
@@ -269,6 +337,8 @@ html[data-glass="off"]:not([data-theme="chalk"]) { --g-fill: var(--surface-conta
 /* ---------- Minska rörelse ---------- */
 @media (prefers-reduced-motion: reduce) {
   .g-lens, :is(.tabbar, #nav), .topbar, input[type="checkbox"]::after { transition: none !important; }
-  dialog[open], #snackbar:not([hidden]), .g-heart, .g-skel::after, .g-ptr.g-spin::after { animation: none !important; }
+  dialog[open], #snackbar:not([hidden]), .g-heart, .g-skel::after, .g-ptr.g-spin::after, .g-lens.g-stretch, .g-ico.g-pop, .g-stories.g-in > .g-story, .view-title, dialog.m3-ghost-dlg, .m3-ghost-snack { animation: none !important; }
+  .topbar .brand, .g-seg-plate, .g-story .g-story-ring { transition: none !important; }
+  .g-ptr.g-ready { animation: none !important; }
   :is(button, .tab, .chip):active { transform: none !important; }
 }

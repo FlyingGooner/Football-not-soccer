@@ -98,8 +98,30 @@
     if (!on || on.hidden) { l.style.opacity = '0'; return; }
     const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect();   // läs först, skriv sedan
     if (instant || still()) root.classList.add('g-lens-still');
-    l.style.opacity = '1'; l.style.width = r.width + 'px'; l.style.transform = `translateX(${r.left - nr.left - nav.clientLeft}px)`;
+    const x = r.left - nr.left - nav.clientLeft, moved = l.__x != null && Math.abs(x - l.__x) > 2;
+    l.style.opacity = '1'; l.style.width = r.width + 'px'; l.style.transform = `translateX(${x}px)`;
+    if (moved && !instant && !still()) {   // runda 1–2: linsen töjs, ikonen studsar
+      l.classList.remove('g-stretch'); requestAnimationFrame(() => l.classList.add('g-stretch'));
+      const ico = on.querySelector('.g-ico'); if (ico) { ico.classList.remove('g-pop'); requestAnimationFrame(() => ico.classList.add('g-pop')); }
+    }
+    l.__x = x;
     if (instant || still()) { cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('g-lens-still'))); }
+  }
+
+  // Runda 12: glidande platta i segmentväljare (.res-tog, .seg-group, .segmented).
+  const SEG = '.res-tog, .seg-group, .segmented';
+  function segs(instant) {
+    document.querySelectorAll(SEG).forEach((g) => {
+      if (g.hidden || !g.offsetParent) return;
+      const on = g.querySelector(':scope > button.on, :scope > button[aria-pressed="true"]');
+      let pl = g.querySelector(':scope > .g-seg-plate');
+      if (!on) { if (pl) pl.remove(); return; }
+      if (!pl) { pl = document.createElement('span'); pl.className = 'g-seg-plate'; pl.setAttribute('aria-hidden', 'true'); g.prepend(pl); instant = true; }
+      const gr = g.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if (instant || still()) root.classList.add('g-lens-still');
+      pl.style.width = r.width + 'px'; pl.style.transform = `translateX(${r.left - gr.left - g.clientLeft}px)`;
+      if (instant || still()) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('g-lens-still')));
+    });
   }
 
   // Skroll: glas på toppraden, menyraden krymper nedåt och växer uppåt.
@@ -131,20 +153,38 @@
       d = dlg; y0 = e.clientY; dy = 0; t0 = performance.now();
     }, { passive: true });
     document.addEventListener('pointermove', (e) => {
-      if (!d) return; dy = Math.max(0, e.clientY - y0);
-      if (dy > 4) { d.classList.add('g-drag'); d.style.transform = `translateY(${dy}px)`; }
+      if (!d) return; const raw = e.clientY - y0; dy = Math.max(0, raw);
+      const up = raw < 0 ? -Math.sqrt(-raw) * 1.5 : 0;   // runda 8: motstånd uppåt
+      if (dy > 4 || up < -1) { d.classList.add('g-drag'); d.style.transform = `translateY(${dy || up}px)`; d.style.setProperty('--g-drag', String(Math.min(1, dy / Math.max(200, d.offsetHeight)))); }
     }, { passive: true });
     const end = () => {
       if (!d) return; const dlg = d, v = dy / Math.max(1, performance.now() - t0); d = null;
-      dlg.classList.remove('g-drag');
-      if (dy > 110 || (dy > 40 && v > .6)) {
-        dlg.style.transform = '';
+      dlg.classList.remove('g-drag'); dlg.style.removeProperty('--g-drag');
+      if (dy > 110 || (dy > 40 && v > .6)) {   // spöket (motion.js) kopierar läget och glider vidare nedåt därifrån
         const ev = new Event('cancel', { cancelable: true });
         if (dlg.dispatchEvent(ev)) dlg.close();
-      } else if (dy > 4) { dlg.classList.add('g-snap'); dlg.style.transform = ''; setTimeout(() => dlg.classList.remove('g-snap'), 400); }
+        requestAnimationFrame(() => { dlg.style.transform = ''; });
+      } else { dlg.classList.add('g-snap'); dlg.style.transform = ''; setTimeout(() => dlg.classList.remove('g-snap'), 400); }
     };
     document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   }
+
+  // Runda 10: toasten kan svepas bort uppåt (döljs som appens egen timer gör: hidden).
+  function toastSwipe() {
+    let t = null, y0 = 0, dy = 0;
+    document.addEventListener('pointerdown', (e) => { const sb = e.target.closest && e.target.closest('#snackbar'); if (!sb || e.target.closest('button')) return; t = sb; y0 = e.clientY; dy = 0; }, { passive: true });
+    document.addEventListener('pointermove', (e) => { if (!t) return; dy = Math.min(0, e.clientY - y0); if (dy < -3) { t.classList.add('g-drag'); t.style.translate = `0 ${dy}px`; t.style.opacity = String(Math.max(0, 1 + dy / 80)); } }, { passive: true });
+    const end = () => { if (!t) return; const sb = t; t = null; sb.classList.remove('g-drag'); sb.style.translate = ''; sb.style.opacity = ''; if (dy < -30) sb.hidden = true; };
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  }
+  // Runda 3: cirkelrader som dyker upp första gången tonar in en i taget.
+  const seenStories = new WeakSet();
+  function storiesIn() {
+    if (still()) return;
+    document.querySelectorAll('.g-stories').forEach((r) => { if (seenStories.has(r)) return; seenStories.add(r); if (r.offsetParent !== null && !sessionStorageSeen(r)) r.classList.add('g-in'); });
+  }
+  const shownRows = new Set();
+  function sessionStorageSeen(r) { const k = r.id || r.className; if (shownRows.has(k)) return true; shownRows.add(k); return false; }   // bara första gången per rad och start (ingen lagring)
 
   // Dra nedåt för att uppdatera (bara appar med html[data-ptr]).
   function pullToRefresh() {
@@ -157,6 +197,7 @@
       if (!ind) { ind = document.createElement('div'); ind.className = 'g-ptr'; ind.setAttribute('aria-hidden', 'true'); document.body.appendChild(ind); }
       const p = Math.min(1, pull / 90);
       ind.style.opacity = String(p); ind.style.transform = `translateY(${p * 24 - 20}px) scale(${.6 + p * .4})`; ind.style.setProperty('--g-rot', p * 300 + 'deg');
+      ind.classList.toggle('g-ready', pull >= 90);   // runda 17
     }, { passive: true });
     document.addEventListener('touchend', () => {
       if (y0 == null || !ind) { y0 = null; return; }
@@ -185,16 +226,25 @@
 
   function start() {
     icons(); arrows(); lens(true);
-    new MutationObserver(arrows).observe(document.body, { childList: true, subtree: true });   // direkt (före nästa bild), så att tecknet aldrig blinkar fram
+    new MutationObserver(() => { arrows(); storiesIn(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver((list) => { if (list.some((m) => m.target.closest && m.target.closest(SEG))) segs(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden'] });
+    segs(true);
+    // Runda 18: menyraden glider undan när ett fält får fokus (tangentbordet), tillbaka när fokus lämnar.
+    const KB = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]';
+    document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches(KB) && !e.target.closest('dialog')) root.classList.add('g-kbd'); });
+    document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.matches && a.matches(KB))) root.classList.remove('g-kbd'); }, 60));   // direkt (före nästa bild), så att tecknet aldrig blinkar fram
     const nav = document.querySelector(NAV);
     if (nav) {
       new MutationObserver(() => { icons(); lens(); }).observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-current', 'hidden'] });
-      nav.addEventListener('click', () => setMin(false));
+      // Runda 4: tryck på vald flik igen rullar mjukt till toppen (som iOS).
+      let wasOn = false;
+      nav.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('a, button'); wasOn = !!t && (t.classList.contains('on') || t.classList.contains('active') || t.getAttribute('aria-current') === 'page'); }, { passive: true });
+      nav.addEventListener('click', () => { const was = wasOn; wasOn = false; if (root.classList.contains('g-min')) { setMin(false); return; } if (was && scrollY > 0) scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); });
     }
-    addEventListener('resize', () => lens(true));
+    addEventListener('resize', () => { lens(true); segs(true); });
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('storage', (e) => { if (e.key === GKEY) applyGlass(); });
-    onScroll(); sheetDrag(); pullToRefresh(); doubleTap();
+    onScroll(); sheetDrag(); pullToRefresh(); doubleTap(); toastSwipe(); storiesIn();
   }
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
 })();
