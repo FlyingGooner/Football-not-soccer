@@ -224,11 +224,11 @@ html:not([data-theme="chalk"]) dialog:not(.g-center) { position: fixed; inset: a
   background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
   color: var(--on-surface); box-shadow: var(--g-hi), 0 -8px 40px rgb(0 0 0 / .18) !important; overscroll-behavior: contain; }
 html:not([data-theme="chalk"]) dialog:not(.g-center)::before { content: ''; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--outline); opacity: .55; }
-html:not([data-theme="chalk"]) dialog[open]:not(.g-center):not(.m3-ghost) { animation: g-sheet-up .42s var(--g-spring) both !important; }
+html:not([data-theme="chalk"]) dialog[open]:not(.g-center):not(.m3-ghost) { animation: g-sheet-up .34s var(--g-spring) both !important; }   /* 2026-12-16: lika lång tid in och ut */
 /* Runda 9: sheeten glider ut nedåt när den stängs (motion.js spöke), scrimen tonar. */
-html:not([data-theme="chalk"]) dialog.m3-ghost-dlg:not(.g-center) { animation: g-sheet-down .26s cubic-bezier(.4, 0, 1, 1) both !important; }
+html:not([data-theme="chalk"]) dialog.m3-ghost-dlg:not(.g-center) { animation: g-sheet-down .34s cubic-bezier(.4, 0, 1, 1) both !important; }
 @keyframes g-sheet-down { to { transform: translateY(100%); } }
-html.g-out-done .m3-scrim { animation-duration: .26s; }
+html:not([data-theme="chalk"]) .m3-scrim:has(+ dialog.m3-ghost-dlg:not(.g-center)) { animation-duration: .34s; }
 html:not([data-theme="chalk"]) dialog.g-drag { animation: none !important; transition: none !important; }
 /* Runda 7: bakgrunden ljusnar medan sheeten dras ned (::backdrop ärver --g-drag från dialogen). */
 html:not([data-theme="chalk"]) dialog::backdrop { opacity: calc(1 - var(--g-drag, 0)); }
@@ -237,7 +237,7 @@ html:not([data-theme="chalk"]) dialog.g-snap { transition: transform .35s var(--
 html:not([data-theme="chalk"]) dialog:not(.g-center)::before { transition: width .2s var(--g-ease), margin .2s var(--g-ease), opacity .2s; }
 html:not([data-theme="chalk"]) dialog.g-drag:not(.g-center)::before { width: 48px; margin-left: -24px; opacity: .9; }
 @keyframes g-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
-html:not([data-theme="chalk"]) dialog::backdrop { background: rgb(0 0 0 / .28); -webkit-backdrop-filter: none; backdrop-filter: none; animation: g-fade .3s ease both; }
+html:not([data-theme="chalk"]) dialog::backdrop { background: rgb(0 0 0 / .28); -webkit-backdrop-filter: none; backdrop-filter: none; animation: g-fade .34s ease both; }
 @keyframes g-fade { from { opacity: 0; } }
 html:not([data-theme="chalk"]) dialog h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; letter-spacing: -.02em; text-transform: none; text-align: center; margin: 0 0 8px; color: var(--on-surface); }
 html:not([data-theme="chalk"]) dialog p { color: var(--on-surface-variant); font-size: .9375rem; line-height: 1.3rem; }

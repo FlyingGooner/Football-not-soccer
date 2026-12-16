@@ -323,7 +323,7 @@
     Object.assign(g.style, { position: 'fixed', left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', maxHeight: 'none', right: 'auto', bottom: 'auto', margin: '0', display: 'block' });
     const sc = document.createElement('div'); sc.className = 'm3-scrim'; sc.setAttribute('aria-hidden', 'true');
     document.body.append(sc, g); g.setAttribute('open', '');
-    setTimeout(() => { g.remove(); sc.remove(); }, 230);
+    setTimeout(() => { g.remove(); sc.remove(); }, 360);   // 2026-12-16: efter utglidningen (340 ms)
   }
   function snackGhost(sb) {
     if (reduced() || exact()) return;
