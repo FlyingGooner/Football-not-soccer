@@ -97,15 +97,16 @@
     const on = tabs().find((t) => t.classList.contains('on') || t.classList.contains('active') || t.getAttribute('aria-current') === 'page');
     if (!on || on.hidden) { l.style.opacity = '0'; return; }
     const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect();   // läs först, skriv sedan
-    if (instant || still()) root.classList.add('g-lens-still');
+    const fol = instant === 'follow'; if (fol) l.style.transition = 'none'; else if (instant || still()) root.classList.add('g-lens-still');
     const x = r.left - nr.left - nav.clientLeft, moved = l.__x != null && Math.abs(x - l.__x) > 2;
     l.style.opacity = '1'; l.style.width = r.width + 'px'; l.style.transform = `translateX(${x}px)`;
+    l.style.top = (r.top - nr.top - nav.clientTop) + 'px'; l.style.height = r.height + 'px'; l.style.bottom = 'auto';   // höjden följer fliken (krympt läge)
     if (moved && !instant && !still()) {   // runda 1–2: linsen töjs, ikonen studsar
       l.classList.remove('g-stretch'); requestAnimationFrame(() => l.classList.add('g-stretch'));
       const ico = on.querySelector('.g-ico'); if (ico) { ico.classList.remove('g-pop'); requestAnimationFrame(() => ico.classList.add('g-pop')); }
     }
     l.__x = x;
-    if (instant || still()) { cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('g-lens-still'))); }
+    if (!fol && (instant || still())) { cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('g-lens-still'))); }
   }
 
   // Runda 12: glidande platta i segmentväljare (.res-tog, .seg-group, .segmented).
@@ -139,7 +140,15 @@
       lastY = y;
     });
   }
-  function setMin(v) { if (root.classList.contains('g-min') === v) return; root.classList.toggle('g-min', v); setTimeout(() => lens(true), 0); setTimeout(() => lens(true), 460); }
+  function setMin(v) { if (root.classList.contains('g-min') === v) return; root.classList.toggle('g-min', v); follow(560); }
+  // 2026-12-16: under storleksbytet följer linsen fliken varje bildruta (inga hopp), sedan vanlig fjäder igen.
+  let followRaf = 0;
+  function follow(ms) {
+    cancelAnimationFrame(followRaf); const end = performance.now() + ms;
+    const nav = document.querySelector(NAV), l = nav && nav.querySelector(':scope > .g-lens');
+    const step = (t) => { lens('follow'); if (t < end) followRaf = requestAnimationFrame(step); else if (l) requestAnimationFrame(() => { l.style.transition = ''; }); };
+    followRaf = requestAnimationFrame(step);
+  }
 
   // Sheets: dra nedåt i övre delen (eller när innehållet är högst upp) stänger.
   function sheetDrag() {
@@ -181,10 +190,10 @@
   const seenStories = new WeakSet();
   function storiesIn() {
     if (still()) return;
-    document.querySelectorAll('.g-stories').forEach((r) => { if (seenStories.has(r)) return; seenStories.add(r); if (r.offsetParent !== null && !sessionStorageSeen(r)) r.classList.add('g-in'); });
+    document.querySelectorAll('.g-stories').forEach((r) => { if (seenStories.has(r)) return; seenStories.add(r); if (r.offsetParent !== null && !seenThisStart(r)) r.classList.add('g-in'); });
   }
   const shownRows = new Set();
-  function sessionStorageSeen(r) { const k = r.id || r.className; if (shownRows.has(k)) return true; shownRows.add(k); return false; }   // bara första gången per rad och start (ingen lagring)
+  function seenThisStart(r) { const k = r.id || r.className; if (shownRows.has(k)) return true; shownRows.add(k); return false; }   // bara första gången per rad och start (ingen lagring)
 
   // Dra nedåt för att uppdatera (bara appar med html[data-ptr]).
   function pullToRefresh() {

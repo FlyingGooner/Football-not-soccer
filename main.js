@@ -7,7 +7,7 @@ function render() {
     t.classList.toggle('on', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   }
-  arrange(); renderPickers(); renderLeagueMatches(); renderStories(); renderTable(); renderTeam(); renderFollowed(); renderTeamPicker(); renderSettings(); renderLayout(); renderPwd();
+  arrange(); renderPickers(); renderLeagueMatches(); renderTable(); renderTeam(); renderFollowed(); renderTeamPicker(); renderSettings(); renderLayout(); renderPwd();
   if (mp) renderMatch();
 }
 

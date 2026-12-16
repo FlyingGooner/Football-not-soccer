@@ -49,20 +49,6 @@ function renderFollowed() {
   teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);
 }
 
-// Cirkelrad överst på Matcher (Design v6, mönster från Instagram): följda lag, röd ring = live, grön ring = match idag. Tryck → lagsidan.
-function renderStories() {
-  const box = $('fol-stories'); if (!box) return;
-  const show = view === 'matches' && teams.follow.length > 0;
-  box.hidden = !show; if (!show) return;
-  const key = fmtDayKey.format(new Date());
-  fill(box, teams.follow.map((t) => {
-    const ms = (teamData(t) || {}).matches || [], live = ms.some((m) => m.state === 'in'), td = !live && ms.some((m) => m.state === 'pre' && sameDay(m, key));
-    return el('button', { type: 'button', class: 'g-story' + (live ? ' g-live' : td ? ' g-new' : ''), role: 'listitem', 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId) } },
-      el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in' }, logo(t.logo))),
-      el('span', { class: 'g-story-lbl', 'data-no-tr': '', text: t.name }));
-  }), teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'g-story g-add', role: 'listitem', 'aria-label': 'Följ fler lag', on: { click: openPicker } },
-    el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in', text: '+' })), el('span', { class: 'g-story-lbl', text: 'Följ fler' })) : null);
-}
 
 // ---------- Lagväljaren: domestic leagues, collapsed; teams from the league's table ----------
 const pickOpen = new Set(), pickLoading = new Set();

@@ -114,4 +114,4 @@ I18N.add({
   'Regelbrott': 'Fouls', 'Offside': 'Offside', 'Gula kort': 'Yellow cards', 'Röda kort': 'Red cards', 'Räddningar': 'Saves',
 });
 I18N.add({ 'Nästa:': 'Next:', 'Nu:': 'Now:', '(Hemma) ·': '(Home) ·', '(Borta) ·': '(Away) ·' });
-I18N.add({ 'Följ fler lag': 'Follow more teams', 'Följ fler': 'Follow more', 'Genomskinligt glas': 'Translucent glass' });   // Design v6 (2026-12-16)
+I18N.add({ 'Genomskinligt glas': 'Translucent glass' });   // Design v6 (2026-12-16)

@@ -168,15 +168,16 @@ html:not([data-theme="chalk"]) .set-group-wrap > .card, html:not([data-theme="ch
 
 /* ---------- Menyraden: flytande glaskapsel (som 2026-11-21) med glidande lins ---------- */
 html:not([data-theme="chalk"]) :is(.tabbar, #nav) { position: fixed !important; z-index: 50; inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px !important;
-  max-width: 496px; margin-inline: auto !important; min-height: 0 !important; padding: 5px !important; gap: 0 !important;
+  max-width: min(496px, calc(100vw - 24px)); margin-inline: auto !important; min-height: 0 !important; padding: 5px !important; gap: 0 !important;
   display: flex; justify-content: space-around; border-radius: 999px !important;
   background: var(--g-fill) !important; -webkit-backdrop-filter: var(--g-blur) !important; backdrop-filter: var(--g-blur) !important;
   border: 1px solid var(--g-edge) !important; box-shadow: var(--g-hi), var(--g-shadow) !important; isolation: isolate;
-  transition: max-width .45s var(--g-spring), padding .3s var(--g-ease), transform .3s var(--g-ease); }
+  transition: max-width .5s var(--g-min-ease), padding .4s var(--g-min-ease), transform .3s var(--g-ease); }
 html:not([data-theme="chalk"]) :is(.tabbar, #nav)::before { content: '' !important; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--g-gloss); }
 html:not([data-theme="chalk"]) :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { position: relative; z-index: 1; flex: 1 1 0; max-width: 96px; min-width: 0; min-height: 54px !important; margin: 0 !important; padding: 4px 0 !important;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px !important; border-radius: 999px !important; background: none !important; box-shadow: none !important;
-  color: var(--on-surface) !important; font-size: .6875rem !important; line-height: .875rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-decoration: none; overflow: hidden; white-space: nowrap; }
+  color: var(--on-surface) !important; font-size: .6875rem !important; line-height: .875rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-decoration: none; overflow: hidden; white-space: nowrap;
+  transition: min-height .4s var(--g-min-ease), font-size .3s var(--g-ease), line-height .3s var(--g-ease), gap .3s var(--g-ease), padding .4s var(--g-min-ease), color .22s var(--g-ease) .16s; }
 html:not([data-theme="chalk"]) :is(.tabbar, #nav) > :is(.on, .active, [aria-current="page"]) { color: var(--primary-text, var(--primary)) !important; font-weight: 600 !important; }
 html:not([data-theme="chalk"]) :is(.tabbar .tab > span:first-child, #nav .pill) { width: 28px !important; height: 28px !important; background: none !important; border-radius: 0 !important; display: grid !important; place-items: center; font-size: 1.1rem; box-shadow: none !important; transition: none; }
 /* Linsen bakom vald flik (glass.js lägger in .g-lens och flyttar den med fjäder). Utan glass.js: platta på vald flik. */
@@ -191,8 +192,14 @@ html.g-lens-still .g-lens { transition: none; }
 .g-ico.g-pop { animation: g-pop .45s var(--g-spring); }
 @keyframes g-pop { 0% { scale: .7; } 60% { scale: 1.12; } 100% { scale: 1; } }
 /* Krympt vid skroll nedåt (iOS 26): bara ikonerna, smalare kapsel. Tryck eller skroll uppåt → full igen. */
+/* 2026-12-16: mjukare storleksbyte – bredd, höjd och etikett glider med samma mjuka kurva (lätt fjäder utan studs), linsen följer fliken bild för bild (glass.js follow()). */
+:root { --g-min-ease: cubic-bezier(.25,1.08,.4,1); }
 html.g-min:not([data-theme="chalk"]) :is(.tabbar, #nav) { max-width: 248px; padding: 3px !important; }
-html.g-min:not([data-theme="chalk"]) :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { min-height: 44px !important; font-size: 0 !important; line-height: 0 !important; gap: 0 !important; }
+html.g-min:not([data-theme="chalk"]) :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { min-height: 44px !important; padding: 0 !important; font-size: 0 !important; line-height: 0 !important; gap: 0 !important;
+  color: transparent !important; transition: min-height .4s var(--g-min-ease), font-size .3s var(--g-ease), line-height .3s var(--g-ease), gap .3s var(--g-ease), padding .4s var(--g-min-ease), color .1s linear; }
+/* Etiketten tonas: ut direkt vid krympning, in först när kapseln vuxit. Ikonen har egen färg och syns hela tiden. */
+html:not([data-theme="chalk"]) :is(.tabbar, #nav) > * > .g-has-ico { color: var(--on-surface) !important; }
+html:not([data-theme="chalk"]) :is(.tabbar, #nav) > :is(.on, .active, [aria-current="page"]) > .g-has-ico { color: var(--primary-text, var(--primary)) !important; }
 html.g-min .g-lens { top: 3px; bottom: 3px; }
 
 /* Runda 11: skarp ljuskant överst på kapseln (spekulär kant), svagare i mörkt läge. */
