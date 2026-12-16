@@ -172,17 +172,17 @@ html:not([data-theme="chalk"]) .set-group-wrap > .card, html:not([data-theme="ch
 
 /* ---------- Menyraden: flytande glaskapsel (som 2026-11-21) med glidande lins ---------- */
 html:not([data-theme="chalk"]) :is(.tabbar, #nav) { position: fixed !important; z-index: 50; inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px !important;
-  max-width: calc(var(--g-navw) - (var(--g-navw) - 248px) * var(--g-p)); margin-inline: auto !important; min-height: 0 !important; padding: calc(5px - 2px * var(--g-p)) !important; gap: 0 !important;
+  max-width: min(496px, calc(100vw - 24px)); margin-inline: auto !important; min-height: 0 !important; padding: 5px !important; gap: 0 !important;
   display: flex; justify-content: space-around; border-radius: 999px !important;
   background: var(--g-fill) !important; -webkit-backdrop-filter: var(--g-blur) !important; backdrop-filter: var(--g-blur) !important;
   border: 1px solid var(--g-edge) !important; box-shadow: var(--g-hi), var(--g-shadow) !important; isolation: isolate;
-  transition: max-width .45s var(--g-min-ease), padding .45s var(--g-min-ease), transform .3s var(--g-ease); }
+  transition: transform .3s var(--g-ease); }
 html:not([data-theme="chalk"]) :is(.tabbar, #nav)::before { content: '' !important; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--g-gloss); }
-html:not([data-theme="chalk"]) :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { position: relative; z-index: 1; flex: 1 1 0; max-width: 96px; min-width: 0; min-height: calc(54px - 10px * var(--g-p)) !important; margin: 0 !important; padding: calc(4px * (1 - var(--g-p))) 0 !important;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1px * (1 - var(--g-p))) !important; border-radius: 999px !important; background: none !important; box-shadow: none !important;
-  color: color-mix(in srgb, var(--on-surface) var(--g-lbl), transparent) !important; font-size: calc(.6875rem * (1 - var(--g-p))) !important; line-height: calc(.875rem * (1 - var(--g-p))) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-decoration: none; overflow: hidden; white-space: nowrap;
-  transition: min-height .45s var(--g-min-ease), font-size .45s var(--g-min-ease), line-height .45s var(--g-min-ease), gap .45s var(--g-min-ease), padding .45s var(--g-min-ease), color .3s var(--g-ease); }
-html:not([data-theme="chalk"]) :is(.tabbar, #nav) > :is(.on, .active, [aria-current="page"]) { color: color-mix(in srgb, var(--primary-text, var(--primary)) var(--g-lbl), transparent) !important; font-weight: 600 !important; }
+html:not([data-theme="chalk"]) :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { position: relative; z-index: 1; flex: 1 1 0; max-width: 96px; min-width: 0; min-height: 54px !important; margin: 0 !important; padding: 4px 0 !important;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px !important; border-radius: 999px !important; background: none !important; box-shadow: none !important;
+  color: var(--on-surface) !important; font-size: .6875rem !important; line-height: .875rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-decoration: none; overflow: hidden; white-space: nowrap;
+  transition: color .3s var(--g-ease); }
+html:not([data-theme="chalk"]) :is(.tabbar, #nav) > :is(.on, .active, [aria-current="page"]) { color: var(--primary-text, var(--primary)) !important; font-weight: 600 !important; }
 html:not([data-theme="chalk"]) :is(.tabbar .tab > span:first-child, #nav .pill) { width: 28px !important; height: 28px !important; background: none !important; border-radius: 0 !important; display: grid !important; place-items: center; font-size: 1.1rem; box-shadow: none !important; transition: none; }
 /* Linsen bakom vald flik (glass.js lägger in .g-lens och flyttar den med fjäder). Utan glass.js: platta på vald flik. */
 html:not([data-theme="chalk"]) :is(.tabbar, #nav):not(:has(.g-lens)) > :is(.on, .active, [aria-current="page"]) { background: var(--g-lens) !important; }
@@ -195,14 +195,6 @@ html.g-lens-still .g-lens { transition: none; }
 /* Runda 1: ikonen på vald flik studsar till. */
 .g-ico.g-pop { animation: g-pop .45s var(--g-spring); }
 @keyframes g-pop { 0% { scale: .7; } 60% { scale: 1.12; } 100% { scale: 1; } }
-/* Krympt vid skroll nedåt (iOS 26): bara ikonerna, smalare kapsel. Tryck eller skroll uppåt → full igen. */
-/* 2026-12-16: mjukare storleksbyte – bredd, höjd och etikett glider med samma mjuka kurva (lätt fjäder utan studs), linsen följer fliken bild för bild (glass.js follow()). */
-:root { --g-min-ease: cubic-bezier(.25,1.08,.4,1); }
-/* 2026-12-16: storleken följer skrollningen. glass.js sätter --g-p (0 = full, 1 = bara ikoner) i takt med skrollet; under skrollet
-   (html.g-pdrag) inga övergångar, så kapseln följer fingret. Släpps den mitt emellan glider den till närmaste läge med övergångarna ovan.
-   Etiketten tonas ut snabbare än kapseln krymper (--g-lbl), så den aldrig syns liten och halvt. */
-:root { --g-p: 0; --g-navw: min(496px, calc(100vw - 24px)); --g-lbl: clamp(0%, calc(100% - 180% * var(--g-p)), 100%); }
-html.g-pdrag :is(.tabbar, #nav), html.g-pdrag :is(.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a) { transition: none !important; }
 /* Ikonen har egen färg och syns hela tiden; bara etiketten tonas. */
 html:not([data-theme="chalk"]) :is(.tabbar, #nav) > * > .g-has-ico { color: var(--on-surface) !important; }
 html:not([data-theme="chalk"]) :is(.tabbar, #nav) > :is(.on, .active, [aria-current="page"]) > .g-has-ico { color: var(--primary-text, var(--primary)) !important; }
@@ -255,7 +247,7 @@ html:not([data-theme="chalk"]) dialog :is(.actions, .dlg-actions) > :is(.btn-tex
 html:not([data-theme="chalk"]) dialog :is(.actions, .dlg-actions) > :is(.danger, .btn-danger, .danger-fill) { background: color-mix(in srgb, var(--error) 14%, transparent) !important; color: var(--error) !important; }
 
 /* ---------- Toast (ersätter snackbar): glaskapsel överst ---------- */
-html:not([data-theme="chalk"]) #snackbar { top: calc(60px + env(safe-area-inset-top)) !important; bottom: auto !important; z-index: 70; width: auto !important; max-width: min(520px, calc(100vw - 32px)); min-height: 48px;
+html:not([data-theme="chalk"]) #snackbar { top: calc(60px + env(safe-area-inset-top)) !important; bottom: auto !important; z-index: 70; width: max-content !important; min-width: min(320px, calc(100vw - 32px)); max-width: min(520px, calc(100vw - 32px)) !important;   /* 2026-12-16: max-content – med left: 50% blev "auto" bara halva skärmen bred */ min-height: 48px;
   padding: 4px 6px 4px 18px !important; border-radius: 999px !important; border: 1px solid var(--g-edge);
   background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
   color: var(--on-surface) !important; box-shadow: var(--g-hi), var(--g-shadow) !important; font-size: .9375rem; font-weight: 500; }
@@ -372,3 +364,22 @@ html:not([data-theme="chalk"]) .g-sico > svg { position: absolute; left: 14px; t
 html:not([data-theme="chalk"]) .g-sico + input[type="search"] { padding-left: 42px !important; }
 html[data-theme="chalk"] .g-sico { display: none; }
 @media (prefers-reduced-motion: reduce) { .topbar .g-ttl, .topbar .brand { transition: none !important; } }
+
+/* 2026-12-16: dra-för-att-uppdatera – webbläsarens egen omladdning ska inte starta samtidigt som appens (dubbel cirkel som hängde kvar). */
+html[data-ptr] { overscroll-behavior-y: contain; }
+
+/* 2026-12-16: Installera som app ser ut som rutan Ny version finns / Ladda om: glaskapsel, text till vänster, grå rund knapp, ✕.
+   Ligger kvar i flödet överst (inte flytande), så den aldrig krockar med en toast. Stegen (iPhone) blir ett glaskort under. */
+html:not([data-theme="chalk"]) .g-inst { margin: 8px 16px 0 !important; min-height: 48px; padding: 4px 4px 4px 18px !important; gap: 6px !important; border-radius: 26px !important;
+  border: 1px solid var(--g-edge); background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  color: var(--on-surface) !important; box-shadow: var(--g-hi), var(--g-shadow); font-size: .9375rem !important; font-weight: 500; animation: g-inst-in .45s var(--g-spring) both; }
+html:not([data-theme="chalk"]) .g-inst .g-inst-txt > :first-child { font-weight: 500 !important; }
+html:not([data-theme="chalk"]) .g-inst .g-inst-txt > :nth-child(2) { color: var(--on-surface-variant); opacity: 1 !important; }
+html:not([data-theme="chalk"]) .g-inst:not(.g-inapp) .g-inst-txt > :nth-child(2) { display: none; }   /* en rad som Ladda om; undertexten bara i andra appars webbläsare */
+html:not([data-theme="chalk"]) .g-inst .g-inst-go { min-height: 38px !important; padding: 0 14px !important; border-radius: 999px !important; background: var(--surface-container-high) !important; color: var(--on-surface) !important; font-weight: 600 !important; }
+html:not([data-theme="chalk"]) .g-inst .g-inst-x { min-width: 38px !important; min-height: 38px !important; border-radius: 999px !important; color: var(--on-surface-variant) !important; }
+html:not([data-theme="chalk"]) .g-inst.g-open { border-radius: 22px 22px 0 0 !important; }
+html:not([data-theme="chalk"]) .g-inst-steps { margin: 0 16px !important; border: 1px solid var(--g-edge); border-top: 0; border-radius: 0 0 22px 22px !important;
+  background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); color: var(--on-surface) !important; box-shadow: var(--g-shadow); }
+@keyframes g-inst-in { from { transform: translateY(-12px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .g-inst { animation: none !important; } }

@@ -154,37 +154,17 @@
     });
   }
 
-  // Skroll: glas på toppraden; menyraden krymper i takt med skrollet nedåt och växer i takt uppåt.
+  // Skroll: glas på toppraden. Menyraden har alltid full storlek (krympningen togs bort 2026-12-16).
   let lastY = 0, ticking = false;
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const y = Math.max(0, scrollY), dy = y - lastY;
+      const y = Math.max(0, scrollY);
       root.classList.toggle('g-scrolled', y > 4); smallTitle();
-      if (!still() && !document.querySelector('dialog[open]')) {
-        // 2026-12-16: menyn krymper i takt med skrollet (RANGE px nedåt = helt krympt) och växer lika mycket uppåt.
-        // Nära toppen är den alltid hel (taket (y - TOP) / RANGE). Studs förbi botten (iOS) räknas inte.
-        const max = document.documentElement.scrollHeight - innerHeight;
-        if (y <= max) { const np = Math.max(0, Math.min(1, prog + dy / RANGE, (y - TOP) / RANGE)); setP(np, Math.abs(np - prog) > 0.34); }   // stort hopp (t.ex. till toppen vid flikbyte): glid
-        clearTimeout(snapT); snapT = setTimeout(snap, 140);
-      }
       lastY = y;
     });
   }
-  const RANGE = 90, TOP = 40;
-  let prog = 0, snapT = 0;
-  function setP(p, animate) {
-    p = Math.max(0, Math.min(1, p));
-    if (p === prog && !animate) return;
-    prog = p; root.classList.toggle('g-pdrag', !animate);
-    root.style.setProperty('--g-p', String(Math.round(p * 1000) / 1000));
-    root.classList.toggle('g-min', p > 0.999);
-    if (animate) follow(520); else lens('follow');
-  }
-  // Släppt mitt emellan: glid till närmaste läge.
-  function snap() { if (prog > 0 && prog < 1) setP(prog > 0.5 ? 1 : 0, true); else { root.classList.remove('g-pdrag'); if (performance.now() > followEnd) follow(0); } }   // en pågående glidning avbryts inte
-  function setMin(v) { clearTimeout(snapT); setP(v ? 1 : 0, true); }
   // 2026-12-16: under storleksbytet följer linsen fliken varje bildruta (inga hopp), sedan vanlig fjäder igen.
   let followRaf = 0, followEnd = 0;
   function follow(ms) {
@@ -241,23 +221,32 @@
 
   // Dra nedåt för att uppdatera (bara appar med html[data-ptr]).
   function pullToRefresh() {
+    // 2026-12-16: cirkeln fastnade ibland – nu tas den alltid bort: vid avbruten beröring (touchcancel), vid ny beröring,
+    // när appen göms och senast 900 ms efter att uppdateringen startat.
     let y0 = null, pull = 0, ind = null;
     const ok = (e) => root.dataset.ptr != null && scrollY <= 0 && !document.querySelector('dialog[open]') && !(e.target.closest && e.target.closest('input, textarea, select, .no-swipe, nav'));
-    document.addEventListener('touchstart', (e) => { y0 = ok(e) && e.touches.length === 1 ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+    const drop = () => { if (ind) ind.remove(); ind = null; y0 = null; pull = 0; };
+    const sweep = () => { drop(); document.querySelectorAll('.g-ptr').forEach((e) => e.remove()); };
+    document.addEventListener('touchstart', (e) => { drop(); y0 = ok(e) && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
     document.addEventListener('touchmove', (e) => {
-      if (y0 == null) return; pull = Math.max(0, e.touches[0].clientY - y0);
-      if (pull < 8) return;
+      if (y0 == null) return;
+      if (scrollY > 0 || e.touches.length !== 1) { drop(); return; }   // sidan började skrolla eller två fingrar: avbryt
+      pull = Math.max(0, e.touches[0].clientY - y0);
+      if (pull < 8) { if (ind) { ind.remove(); ind = null; } return; }
       if (!ind) { ind = document.createElement('div'); ind.className = 'g-ptr'; ind.setAttribute('aria-hidden', 'true'); document.body.appendChild(ind); }
       const p = Math.min(1, pull / 90);
       ind.style.opacity = String(p); ind.style.transform = `translateY(${p * 24 - 20}px) scale(${.6 + p * .4})`; ind.style.setProperty('--g-rot', p * 300 + 'deg');
       ind.classList.toggle('g-ready', pull >= 90);   // runda 17
     }, { passive: true });
     document.addEventListener('touchend', () => {
-      if (y0 == null || !ind) { y0 = null; return; }
-      const go = pull >= 90, el = ind; y0 = null; ind = null;
-      if (go) { el.classList.add('g-spin'); document.dispatchEvent(new CustomEvent('glass:refresh')); setTimeout(() => el.remove(), 900); }
+      if (!ind) { drop(); return; }
+      const go = pull >= 90, el = ind; ind = null; drop();
+      if (go) { el.classList.add('g-spin'); setTimeout(() => el.remove(), 900); document.dispatchEvent(new CustomEvent('glass:refresh')); }
       else el.remove();
     });
+    document.addEventListener('touchcancel', drop);
+    document.addEventListener('visibilitychange', sweep);
+    addEventListener('pagehide', sweep);
   }
 
   // Dubbeltryck: hjärta + händelse.
@@ -295,7 +284,7 @@
       // Runda 4: tryck på vald flik igen rullar mjukt till toppen (som iOS).
       let wasOn = false;
       nav.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('a, button'); wasOn = !!t && (t.classList.contains('on') || t.classList.contains('active') || t.getAttribute('aria-current') === 'page'); }, { passive: true });
-      nav.addEventListener('click', () => { const was = wasOn; wasOn = false; if (root.classList.contains('g-min')) { setMin(false); return; } if (was && scrollY > 0) scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); });
+      nav.addEventListener('click', () => { const was = wasOn; wasOn = false; if (was && scrollY > 0) scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); });
     }
     addEventListener('resize', () => { lens(true); segs(true); });
     addEventListener('scroll', onScroll, { passive: true });

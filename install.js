@@ -30,24 +30,25 @@
     if (!main) return;
     bar = mk('div', null, { display: 'flex', alignItems: 'center', gap: '8px', margin: '8px 12px 0', padding: '8px 4px 8px 14px',
       borderRadius: '16px', background: 'var(--primary-container, #e8def8)', color: 'var(--on-primary-container, #1d192b)', fontSize: '.875rem' });
+    bar.className = inApp ? 'g-inst g-inapp' : 'g-inst';   // 2026-12-16: med glass.css ser raden ut som rutan Ny version finns / Ladda om
     bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Installera som app');
     // 2026-11-18: text till vänster, tydlig knapp till höger (Installera på Android, Visa hur på iPhone).
-    const txt = mk('div', null, { flex: '1', minWidth: '0', lineHeight: '1.3' });
+    const txt = mk('div', null, { flex: '1', minWidth: '0', lineHeight: '1.3' }); txt.className = 'g-inst-txt';
     if (inApp) txt.append(mk('div', ios ? '🧭 Öppna i Safari' : '🧭 Öppna i Chrome', { fontWeight: '600' }), mk('div', 'Här går appen inte att installera, och det du sparar hamnar bara här', { fontSize: '.8125rem', opacity: '.85' }));
-    else txt.append(mk('div', '📲 Installera som app', { fontWeight: '600' }), mk('div', 'Öppnas snabbare och fungerar utan nät', { fontSize: '.8125rem', opacity: '.85' }));
+    else txt.append(mk('div', 'Installera som app', { fontWeight: '600' }), mk('div', 'Öppnas snabbare och fungerar utan nät', { fontSize: '.8125rem', opacity: '.85' }));
     const go = mk('button', inApp ? 'Öppna' : evt ? 'Installera' : 'Visa hur', { border: '0', borderRadius: '20px', padding: '0 18px', minHeight: '40px',
       background: 'var(--primary, #6750a4)', color: 'var(--on-primary, #fff)', font: 'inherit', fontWeight: '600', cursor: 'pointer', flex: 'none' });
-    go.type = 'button';
+    go.type = 'button'; go.className = 'g-inst-go';
     const x = mk('button', '✕', { border: '0', background: 'none', color: 'inherit', font: 'inherit', fontSize: '1rem', minWidth: '40px', minHeight: '40px', cursor: 'pointer' });
-    x.type = 'button'; x.setAttribute('aria-label', 'Stäng');
+    x.type = 'button'; x.className = 'g-inst-x'; x.setAttribute('aria-label', 'Stäng');
     const steps = mk('ol', null, { margin: '0 12px', padding: '8px 14px 10px 32px', fontSize: '.875rem', lineHeight: '1.5',
       borderRadius: '0 0 16px 16px', background: 'var(--primary-container, #e8def8)', color: 'var(--on-primary-container, #1d192b)' });
-    steps.hidden = true;
+    steps.hidden = true; steps.className = 'g-inst-steps';
     const list = inApp ? (ios ? ['Tryck på ⋯ eller Dela-knappen i appen du är i.', 'Välj Öppna i Safari (eller Öppna i webbläsare).', 'Installera sedan från Safari: Dela ⬆️ → Lägg till på hemskärmen.']
       : ['Tryck på ⋮ uppe till höger i appen du är i.', 'Välj Öppna i Chrome (eller Öppna i webbläsare).', 'Installera sedan från Chrome: ⋮ → Installera app.'])
       : ['Tryck på Dela ⬆️ längst ner i Safari.', 'Välj Lägg till på hemskärmen.', 'Tryck Lägg till. Öppna sedan appen från hemskärmen.'];
     for (const s of list) steps.append(mk('li', s));
-    const showSteps = (on) => { steps.hidden = !on; bar.style.borderRadius = on ? '16px 16px 0 0' : '16px'; };
+    const showSteps = (on) => { steps.hidden = !on; bar.style.borderRadius = on ? '16px 16px 0 0' : '16px'; bar.classList.toggle('g-open', on); };
     go.addEventListener('click', async () => {
       if (inApp) {
         // Samma adress (egen sida), bara öppnad i rätt webbläsare. Fungerar det inte syns stegen efter en stund.

@@ -1045,3 +1045,4 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #table-full table.full th.live-h { color: #34c759; } }
 /* 2026-12-16: versionen tillbaka i toppraden – vid stor text ska den gå ner på egen rad, inte krympa appnamnet. */
 .topbar .brand-wrap { min-width: min-content; }
+.topbar .brand-wrap #status { contain: inline-size; flex: 1 1 0; }   /* statusen räknas inte i min-bredden: den kortas med … i stället för att skjuta ner versionen */
