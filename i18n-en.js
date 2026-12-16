@@ -80,6 +80,7 @@ I18N.add({
 }, [
   [/^Du kan följa högst (\d+) lag$/, 'You can follow at most $1 teams'],
   [/^Följer inte (.+) längre$/, 'No longer following $1'],
+  [/^(Nästa|Föregående) matchdag · (.+)$/, (g, tr) => `${g[1] === 'Nästa' ? 'Next' : 'Previous'} match day · ${tr(g[2])}`],
   [/^(.+) återställd$/, (g, tr) => `${tr(g[1])} reset`],
   [/^Återställ (.+)$/, (g, tr) => `Reset ${tr(g[1])}`],
   // 2026-11-23: även med exportdatum och överhoppade lag

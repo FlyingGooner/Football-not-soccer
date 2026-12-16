@@ -1115,3 +1115,5 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 .fol .fn-list { display: flex; flex-direction: column; gap: 6px; margin: 0 8px 8px; }
 .fol .fn-list .fn { margin: 0; min-height: 56px; padding: 4px 6px; border-radius: 16px; }
 .fol .fn-list .fn .fn-time, .fol .fn-list .fn .fn-sc { font-size: 1rem; line-height: 1.2; }
+/* 2026-12-16: tom dag → knapp till nästa dag med matcher */
+#match-list > .dnext { display: flex; justify-content: center; margin: 10px 0 4px; }

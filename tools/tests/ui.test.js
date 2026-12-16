@@ -415,12 +415,20 @@ T.test('lagnamn i matchrad öppnar matchsidan; laget på matchsidan öppnar lage
   T.eq(T.$('#teambar-name').textContent, name);
   tab('matches');
 });
-T.test('Matcher utan matcher en dag: bara en kort rad', () => {
+T.test('Matcher utan matcher en dag: kort rad och knapp till nästa matchdag', () => {
   const ids = pickerLeagues(layout), saved = ids.map((id) => L(id).league);
   ids.forEach((id) => { L(id).league = L(id).league.filter((m) => new Date(m.date) - Date.now() > 2 * 864e5); });
   renderLeagueMatches();
   T.eq(T.$('#match-list .dempty').textContent, 'Inga matcher den här dagen.');
-  T.ok(!T.$('#match-list .btn'), 'ingen knapp');
+  // 2026-12-16: knapp till nästa dag med matcher (slipper bläddra)
+  const nb = T.$('#match-list .dnext button');
+  T.ok(nb && /^Nästa matchdag · .+$/.test(nb.textContent), 'knapp: när matcherna drar igång igen (SPEC Tomt läge)');
+  click(nb);
+  T.ok(T.$('#match-list .lm') && !T.$('#match-list .dempty'), 'knappen → dagen med matcher');
+  ids.forEach((id) => { L(id).league = saved[ids.indexOf(id)].filter((m) => new Date(m.date) - Date.now() < -2 * 864e5); }); setDay(0); renderLeagueMatches();
+  T.ok(/^Föregående matchdag · /.test(T.$('#match-list .dnext button')?.textContent || ''), 'inga kommande: knapp till föregående matchdag');
+  ids.forEach((id) => { L(id).league = []; }); renderLeagueMatches();
+  T.ok(!T.$('#match-list .dnext'), 'inga matcher alls: ingen knapp');
   ids.forEach((id, i) => { L(id).league = saved[i]; });
   setDay(0);
 });

@@ -200,7 +200,15 @@ function renderLeagueMatches() {
   const box = $('match-list'), done = (l) => fx.loaded(box, l, '.dleague, .dempty');   // 2026-12-12: korten tonar upp när datan kommit
   if (secs.length) { fill(box, secs); done(false); return; }
   if (loading) { fill(box, el('p', { class: 'muted fx-loading', text: 'Laddar…' }), el('div', { 'aria-hidden': 'true' }, [0, 1].map(() => [el('div', { class: 'fx-skel h' }), el('div', { class: 'fx-skel' }), el('div', { class: 'fx-skel' })]))); done(true); return; }   // skelett som skimrar
-  fill(box, el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' })); done(false);
+  // 2026-12-16 (SPEC Tomt läge): tom dag → knapp till närmaste dag med match i de valda ligorna, framåt i första hand
+  // (när matcherna drar igång igen), annars bakåt. Bara inom de dagar som pilarna når (DAY_MAX).
+  const keys = new Set(ids.flatMap((id) => (L(id).league || []).map((m) => fmtDayKey.format(m.date))));
+  const find = (dir) => { for (let o = dayOff + dir; Math.abs(o) <= DAY_MAX; o += dir) if (keys.has(fmtDayKey.format(dayAt(o)))) return o; return null; };
+  const fwd = find(1), to = fwd ?? find(-1);
+  fill(box, el('p', { class: 'dempty muted', text: 'Inga matcher den här dagen.' }),
+    to == null ? null : el('div', { class: 'dnext' }, el('button', { type: 'button', class: 'btn tonal', on: { click: () => setDay(to) } },
+      `${fwd != null ? 'Nästa matchdag' : 'Föregående matchdag'} · ${fmtDate.format(dayAt(to))}`)));
+  done(false);
 }
 
 // Tabell: swipe → next/previous league in the picker.

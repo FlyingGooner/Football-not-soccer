@@ -50,7 +50,7 @@ Samma struktur som simple-nutrition (beslut 2026-11-11): rubrikrad med appens na
 - **Utseende (2026-12-12):** varje liga är ett eget kort med ligans färg som accent (märkesruta vid rubriken och en svag ton överst; färgerna i `styles.css`, `.dleague[data-lg]`). Ingen logotyp eller typsnitt från ligorna.
 - **Matchrader (2026-12-12):** minuten i en egen kolumn till vänster och en lika bred tom kolumn till höger, så att tid och ställning alltid står mitt på raden. Alla rader är lika höga (52 px), med tid eller ställning.
 - **Innehåll:** dagens matcher under varje liga i ligaväljarens urval och ordning (Inställningar → Utseende → Ligor), en liten rubrik per liga, matcherna i avsparksordning. Ligor utan matcher den dagen visas inte. Ingen ligaväljare i Matcher (den finns kvar i Tabell).
-- **Tomt läge:** "Inga matcher den här dagen." och knappen **Nästa matchdag · datum** (annars Föregående matchdag).
+- **Tomt läge:** "Inga matcher den här dagen." och knappen **Nästa matchdag · datum** (annars Föregående matchdag). (Återinförd 2026-12-16: närmaste dag inom ±14 dagar i de valda ligorna, framåt i första hand.)
 - **Hämtning:** alla ligor i urvalet hämtas per månad som tidigare (leagueJob), parallellt; under pågående match uppdateras alla pågående matcher.
 - **Matchrad, ihopfälld:** hemmalag (märke, namn), mitten, bortalag. Namn kortas med ellips, mitten står alltid centrerad. Radhöjd som i Tabell.
   - Kommande: avsparkstid.
