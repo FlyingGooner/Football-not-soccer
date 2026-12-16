@@ -199,7 +199,7 @@ function renderLeagueMatches() {
   })].filter(Boolean);
   const box = $('match-list'), done = (l) => fx.loaded(box, l, '.dleague, .dempty');   // 2026-12-12: korten tonar upp när datan kommit
   if (secs.length) { fill(box, secs); done(false); return; }
-  if (loading) { fill(box, el('p', { class: 'muted fx-loading', text: 'Laddar…' }), el('div', { 'aria-hidden': 'true' }, [0, 1].map(() => [el('div', { class: 'fx-skel h' }), el('div', { class: 'fx-skel' }), el('div', { class: 'fx-skel' })]))); done(true); return; }   // skelett som skimrar
+  if (loading) { fill(box, el('p', { class: 'sr-only', role: 'status', text: 'Laddar…' }), el('div', { 'aria-hidden': 'true' }, [0, 1].map(() => [el('div', { class: 'fx-skel h' }), el('div', { class: 'fx-skel' }), el('div', { class: 'fx-skel' })]))); done(true); return; }   // skelett som skimrar
   // 2026-12-16 (SPEC Tomt läge): tom dag → knapp till närmaste dag med match i de valda ligorna, framåt i första hand
   // (när matcherna drar igång igen), annars bakåt. Bara inom de dagar som pilarna når (DAY_MAX).
   const keys = new Set(ids.flatMap((id) => (L(id).league || []).map((m) => fmtDayKey.format(m.date))));

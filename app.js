@@ -30,6 +30,8 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 
 // ---------- DOM helpers (textContent + setAttribute only) ----------
+// B34 (2026-12-16): skelett i stället för texten "Laddar…" (texten finns kvar för skärmläsare).
+function skel(n = 2) { return el('div', { role: 'status', class: 'skel-box' }, el('span', { class: 'sr-only', text: 'Laddar…' }), Array.from({ length: n }, () => el('div', { class: 'fx-skel', 'aria-hidden': 'true' }))); }
 function el(tag, props = {}, ...children) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {

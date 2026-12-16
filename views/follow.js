@@ -43,7 +43,7 @@ function renderFollowed() {
     el('div', { class: 'lag-open fol-h', role: 'button', tabindex: 0, 'aria-label': `Visa ${t.name}`, on: { click: () => openTeam(t, t.leagueId), keydown: (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTeam(t, t.leagueId); } } } },
       logo(t.logo), el('span', { class: 'fol-n', 'data-no-tr': '', text: t.name }), folForm(t, ms).btn, rankOf(t) ? el('span', { class: 'fol-rk', text: rankOf(t) }) : null, el('span', { class: 'chv', 'aria-hidden': 'true' })),
     folForm(t, ms).list,
-    !ms ? el('p', { class: 'muted small fol-msg', text: navigator.onLine ? 'Laddar…' : 'Offline – ingen sparad data' })
+    !ms ? (navigator.onLine ? skel(2) : el('p', { class: 'muted small fol-msg', text: 'Offline – ingen sparad data' }))
       // 2026-12-14: senast spelade och nästa (eller pågående) match under varandra, utan rubriker – resultatet eller tiden i mitten säger vilken.
       : el('div', { class: 'fn-list' }, last ? folNext(last, t) : null, next ? folNext(next, t) : el('p', { class: 'muted small fol-msg', text: 'Ingen inplanerad match' })))),
   teams.follow.length < TEAM_MAX ? el('button', { type: 'button', class: 'btn text fol-add', 'data-open-pick': '', text: '+ Följ fler lag', on: { click: openPicker } }) : null);

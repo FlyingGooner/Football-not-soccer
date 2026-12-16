@@ -80,7 +80,7 @@ html.g-scrolled:not([data-theme="chalk"]) .topbar { background: var(--g-fill-str
 html:not([data-theme="chalk"]) .topbar .brand { display: inline-flex; align-items: center; padding: 0; background: none; color: var(--on-surface);
   font-size: 1.5rem !important; line-height: 1.75rem !important; font-weight: 700 !important; letter-spacing: -.035em !important; white-space: nowrap; border-radius: 0; }
 /* Runda 5: appnamnet krymper lite när innehållet rullar under toppraden. */
-html:not([data-theme="chalk"]) .topbar .brand { transform-origin: left center; transition: transform .3s var(--g-ease); }
+html:not([data-theme="chalk"]) .topbar .brand { transform-origin: left center; transition: transform .3s var(--g-ease), opacity .2s var(--g-ease); }
 html.g-scrolled:not([data-theme="chalk"]) .topbar .brand { transform: scale(.82); }
 html:not([data-theme="chalk"]) .topbar .brand::before, html:not([data-theme="chalk"]) .topbar .brand::after { content: none !important; }
 html:not([data-theme="chalk"]) :is(.topbar .version, .topbar #version) { display: none !important; }
@@ -307,6 +307,9 @@ html:not([data-theme="chalk"]) #snackbar #snack-action, html:not([data-theme="ch
 .g-empty-ico { width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--on-surface); display: grid; place-items: center; font-size: 2.25rem; }
 .g-empty h3 { margin: 6px 0 0; font-size: 1.375rem; font-weight: 800; letter-spacing: -.02em; }
 .g-empty p { margin: 0; color: var(--on-surface-variant); max-width: 300px; }
+.g-empty-ico > svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.g-empty-ico > svg .g-f { display: none; }
+.g-empty > .btn, .g-empty > button { margin-top: 8px; }
 
 /* Skelett vid laddning (B34). */
 .g-skel { border-radius: 16px; background: var(--surface-container); position: relative; overflow: hidden; }
@@ -349,3 +352,18 @@ html[data-glass="off"]:not([data-theme="chalk"]) { --g-fill: var(--surface-conta
   .g-ptr.g-ready { animation: none !important; }
   :is(button, .tab, .chip):active { transform: none !important; }
 }
+
+/* A8 (2026-12-16): liten centrerad rubrik i toppraden när vyns stora rubrik rullat under den (glass.js smallTitle). Appnamnet tonas bort så länge. */
+html:not([data-theme="chalk"]) .topbar .g-ttl { position: absolute; left: 50%; bottom: 12px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 1.0625rem/1.375rem var(--font); color: var(--on-surface); pointer-events: none; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s var(--g-ease), transform .3s var(--g-ease); }
+html.g-ttl-on:not([data-theme="chalk"]) .topbar .g-ttl { opacity: 1; transform: translate(-50%, 0); }
+html.g-ttl-on:not([data-theme="chalk"]) .topbar .brand { opacity: 0; }
+html:not([data-theme="chalk"]) .topbar .g-ttl.g-ttl-left { left: max(16px, env(safe-area-inset-left)); max-width: 40%; transform: translate(0, 6px); }
+html.g-ttl-on:not([data-theme="chalk"]) .topbar .g-ttl.g-ttl-left { transform: none; }
+html[data-theme="chalk"] .g-ttl { display: none; }
+/* A15 (2026-12-16): förstoringsglas i sökfälten (glass.js lägger in .g-sico före fältet). */
+html:not([data-theme="chalk"]) .g-sico { display: block; position: relative; height: 0; pointer-events: none; }
+html:not([data-theme="chalk"]) .g-sico > svg { position: absolute; left: 14px; top: 12px; width: 20px; height: 20px; fill: none; stroke: var(--on-surface-variant); stroke-width: 1.8; stroke-linecap: round; }
+html:not([data-theme="chalk"]) .g-sico + input[type="search"] { padding-left: 42px !important; }
+html[data-theme="chalk"] .g-sico { display: none; }
+@media (prefers-reduced-motion: reduce) { .topbar .g-ttl, .topbar .brand { transition: none !important; } }

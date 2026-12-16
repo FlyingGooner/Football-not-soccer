@@ -43,7 +43,9 @@
   let keep = null;   // avtryck från före ändringen; null = allt får växa
   function take() {
     if (!main || reduced()) return;
-    const rs = rows(), ks = keyed(rs);
+    const rs = rows();
+    if (rs.length > 50) { snap = null; return; }   // D75 (2026-12-16): långa listor mäts inte – mätningen kostar mer än glidningen ger
+    const ks = keyed(rs);
     const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement), parentCls: r.parentElement ? r.parentElement.className : null }));
     snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));

@@ -49,9 +49,9 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 
 ## Installera som app
 
-![Android: Chrome-menyn ⋮ → Installera app](manual/install-android.png)
+![Android: Chrome-menyn ⋮ → Installera app](manual/install-android.webp)
 - **Android (Chrome):** öppna appens länk, tryck ⋮ uppe till höger och välj **Installera app**.
 
-![iPhone: Safari → Dela → Lägg till på hemskärmen](manual/install-ios.png)
+![iPhone: Safari → Dela → Lägg till på hemskärmen](manual/install-ios.webp)
 - **iPhone (Safari):** öppna länken i Safari, tryck **Dela** (rutan med pilen) och välj **Lägg till på hemskärmen** → **Lägg till**.
 - Installerad fungerar appen som en vanlig app, även utan nät.

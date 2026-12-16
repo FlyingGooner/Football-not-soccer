@@ -48,6 +48,7 @@
     archive: ['M3.5 4.5h17v4h-17ZM5 8.5v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10M10 12.5h4', 'M3.5 4.5h17v4h-17ZM5 10h14v8.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z'],
     ball: [C(12, 12, 8.5) + 'M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8ZM12 8.2V3.5M15.2 10.5l4.4-1.4M14 14.3l2.7 3.8M10 14.3l-2.7 3.8M8.8 10.5 4.4 9.1'],
     star: ['M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z', 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z'],
+    search: ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.3 15.3 20 20'],
     heart: ['M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z', 'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z'],
     list: ['M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'],
     cart: ['M3 4h2.5l2.2 11h10.6L20.5 7.5H6.4M9.5 20h.01M17 20h.01', 'M3 4h2.5l.6 3h14.4l-2.2 8H7.7ZM9.5 20h.01M17 20h.01'],
@@ -68,6 +69,34 @@
     const set = ICONS[name] || ICONS.list;
     set.forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (set.length > 1) p.setAttribute('class', i ? 'g-f' : 'g-o'); s.appendChild(p); });
     return s;
+  }
+  // A15 (2026-12-16): förstoringsglas i sökfälten. Läggs före fältet (fältet flyttas inte, så fokus och text står kvar).
+  function searchIcons() {
+    document.querySelectorAll('.g-empty-ico[data-icon]:not(.g-done)').forEach((e) => { if (ICONS[e.dataset.icon]) { e.replaceChildren(svg(e.dataset.icon)); } e.classList.add('g-done'); });   // B37: linjeikon i tomma lägen
+    document.querySelectorAll('input[type="search"]').forEach((i) => {
+      if (i.__gs || !i.parentElement) return; i.__gs = true;
+      if (/^(inline-)?(flex|grid)/.test(getComputedStyle(i.parentElement).display)) return;   // i en rad: ingen plats för markören
+      const s = document.createElement('span'); s.className = 'g-sico'; s.setAttribute('aria-hidden', 'true'); s.appendChild(svg('search'));
+      i.before(s);
+    });
+  }
+  // A8 (2026-12-16): när vyns stora rubrik rullat in under toppraden visas den liten och centrerad där (som iOS).
+  let ttlBar = null, ttlEl = null;
+  function smallTitle() {
+    const bar = ttlBar && ttlBar.isConnected ? ttlBar : (ttlBar = document.querySelector('.topbar')); if (!bar) return;
+    const t = Array.from(document.querySelectorAll('.view-title')).find((e) => e.offsetParent);
+    const show = !!t && t.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom - 4;
+    if (show) {
+      if (!ttlEl || !ttlEl.isConnected) { ttlEl = document.createElement('span'); ttlEl.className = 'g-ttl'; ttlEl.setAttribute('aria-hidden', 'true'); ttlEl.setAttribute('data-no-tr', ''); bar.appendChild(ttlEl); }
+      if (ttlEl.textContent !== t.textContent) {
+        ttlEl.textContent = t.textContent; ttlEl.classList.remove('g-ttl-left');
+        // Krockar den centrerade rubriken med något till höger (t.ex. Powers elområde): till vänster, där appnamnet stod.
+        const r = ttlEl.getBoundingClientRect(), x0 = innerWidth / 2 - r.width / 2 - 8, x1 = innerWidth / 2 + r.width / 2 + 8;
+        const hit = Array.from(bar.querySelectorAll('button, a, [role="status"], .top-r > *, .updated, .status')).some((e) => { if (e === ttlEl || e.closest('.brand')) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.left < x1 && b.right > x0; });
+        if (hit) ttlEl.classList.add('g-ttl-left');
+      }
+    }
+    root.classList.toggle('g-ttl-on', show);
   }
   const NAV = '.tabbar, #nav';
   const tabs = () => Array.from(document.querySelectorAll('.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a'));
@@ -132,7 +161,7 @@
     requestAnimationFrame(() => {
       ticking = false;
       const y = Math.max(0, scrollY), dy = y - lastY;
-      root.classList.toggle('g-scrolled', y > 4);
+      root.classList.toggle('g-scrolled', y > 4); smallTitle();
       if (!still()) {
         if (y < 80 || dy < -6) setMin(false);
         else if (dy > 8 && y > 160 && !document.querySelector('dialog[open]')) setMin(true);
@@ -238,7 +267,8 @@
     // Effektivisering (2026-12-16): linsen och segmentplattan mäts efter första ritningen. Förut tvingade mätningen fram en hel
     // layout innan sidan hade målats (35–55 ms vid start med 4× strypt CPU).
     requestAnimationFrame(() => setTimeout(() => { lens(true); segs(true); onScroll(); }, 0));
-    new MutationObserver(() => { arrows(); storiesIn(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => { arrows(); storiesIn(); searchIcons(); smallTitle(); }).observe(document.body, { childList: true, subtree: true });
+    searchIcons();
     new MutationObserver((list) => { if (list.some((m) => m.target.closest && m.target.closest(SEG))) segs(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden'] });
     // Runda 18: menyraden glider undan när ett fält får fokus (tangentbordet), tillbaka när fokus lämnar.
     const KB = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]';

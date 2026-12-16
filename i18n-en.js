@@ -115,3 +115,4 @@ I18N.add({
 });
 I18N.add({ 'Nästa:': 'Next:', 'Nu:': 'Now:', '(Hemma) ·': '(Home) ·', '(Borta) ·': '(Away) ·' });
 I18N.add({ 'Genomskinligt glas': 'Translucent glass' });   // Design v6 (2026-12-16)
+I18N.add({ 'Inga lag följda': 'No teams followed', 'Följ dina lag så ser du deras matcher och resultat här.': 'Follow your teams to see their matches and results here.' });   // B37 (2026-12-16)
