@@ -60,7 +60,9 @@
   const navButtons = () => Array.from(document.querySelectorAll('.tabbar button, #nav button, .tabbar a, #nav a'));
   const activeIdx = (bs) => bs.findIndex((b) => b.classList.contains('active') || b.classList.contains('on') || b.getAttribute('aria-current') || b.getAttribute('aria-selected') === 'true');
 
-  function cls(el, c, ms) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); el.__m3 = { c, t: performance.now(), ms, d: parseFloat(el.style.animationDelay) || 0 }; setTimeout(() => el.classList.remove(c), ms); }
+  // 2026-12-16 (snabbare): tvinga omberäkning (offsetWidth) bara när klassen redan sitter och animeringen måste börja om –
+  // förut en hel layout per element, varvat med läsningar (layout thrashing, ca 80 ms per flikbyte på en långsam telefon).
+  function cls(el, c, ms) { if (el.classList.contains(c)) { el.classList.remove(c); void el.offsetWidth; } el.classList.add(c); el.__m3 = { c, t: performance.now(), ms, d: parseFloat(el.style.animationDelay) || 0 }; setTimeout(() => el.classList.remove(c), ms); }
   // 2026-12-12: appen ritar om samma vy medan den tonar in (t.ex. Power buddy när priserna kommit): det nya elementet fortsätter
   // det gamlas animering där den var (negativ fördröjning) i stället för att börja om från osynligt – det var blinket.
   const carried = new WeakSet();
@@ -91,18 +93,23 @@
     fadeUntil = performance.now() + 1500;
     // Barnen glider, inte main: en transform på main gör att fasta knappar (FAB) och klistrade rader hoppar under animeringen.
     const kids = Array.from(main.children).filter((k) => !k.hidden && k.offsetParent !== null || getComputedStyle(k).position === 'fixed');
-    kids.forEach((k) => {
-      const pos = getComputedStyle(k).position;
+    // Läs först (läge och position för alla), skriv sedan – annars räknas layouten om för varje element.
+    const info = kids.map((k) => [k, getComputedStyle(k).position, origin ? k.getBoundingClientRect() : null]);
+    info.forEach(([k, pos, r]) => {
       if (pos === 'fixed' || pos === 'sticky') { cls(k, 'm3-fade', 450); return; }
-      if (origin) { const r = k.getBoundingClientRect(); k.style.transformOrigin = '50% ' + Math.round(origin.top + origin.height / 2 - r.top) + 'px'; cls(k, 'm3-expand', 450); setTimeout(() => { k.style.transformOrigin = ''; }, 460); return; }
+      if (origin) { k.style.transformOrigin = '50% ' + Math.round(origin.top + origin.height / 2 - r.top) + 'px'; cls(k, 'm3-expand', 450); setTimeout(() => { k.style.transformOrigin = ''; }, 460); return; }
       cls(k, dir, 450);
     });
     if (origin) return growCharts();
     if (dir === 'm3-through') { growCharts(); pillIn(); return; }   // en enda rörelse för hela vyn, inga kort som kommer var för sig
-    let i = 0;
-    main.querySelectorAll('.card, section > h2, .view > *').forEach((c) => {
-      if (i >= 8 || c.closest('[hidden]') || kids.includes(c)) return;   // 2026-12-10: ett element som redan glider får ingen andra animering (blinkade och skakade)
-      const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0 || !r.height) return;   // 2026-12-10: bara kort som syns (raden låg förut i kommentaren)
+    let i = 0; const stag = [];
+    for (const c of main.querySelectorAll('.card, section > h2, .view > *')) {
+      if (stag.length >= 8) break;
+      if (c.closest('[hidden]') || kids.includes(c)) continue;   // 2026-12-10: ett element som redan glider får ingen andra animering (blinkade och skakade)
+      const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0 || !r.height) continue;   // 2026-12-10: bara kort som syns
+      stag.push(c);
+    }
+    stag.forEach((c) => {
       c.style.animationDelay = (i++ * 30) + 'ms'; cls(c, 'm3-stagger', 400 + i * 30);
       setTimeout(() => { c.style.animationDelay = ''; }, 420 + i * 35);
     });
@@ -145,21 +152,28 @@
   }
   function growCharts(late) {
     if (!late) chartUntil = performance.now() + 1500;
+    // 2026-12-16 (snabbare): först alla mätningar (storlek, getBBox, höjd), sedan alla klasser och fördröjningar – förut
+    // räknades layouten om för varje diagram och varje stapel.
+    const plan = [];
     main.querySelectorAll('svg').forEach((s) => {
       const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40 || (late && grown.has(s)) || s.closest('.m3-ghost')) return; grown.add(s);
       if (keep && keep.has(chartSig(s))) return;
       // Staplar (helst rect.bar): växer upp från nederkanten i en våg från vänster till höger. Bakgrunder och tryckytor rörs inte.
-      const all = Array.from(s.querySelectorAll('rect')), H = s.getBBox ? s.getBBox().height : 0;
-      let bars = all.filter((b) => b.classList.contains('bar')); const marked = bars.length > 0;
-      if (!bars.length) bars = all.filter((b) => !/\b(hit|band|bg)\b/.test(b.getAttribute('class') || '') && b.getBBox && b.getBBox().height > 1 && b.getBBox().height < H * 0.98);
+      let bars = Array.from(s.querySelectorAll('rect.bar')); const marked = bars.length > 0;
+      if (!marked) { const all = Array.from(s.querySelectorAll('rect')), H = s.getBBox ? s.getBBox().height : 0;
+        bars = all.filter((b) => { if (/\b(hit|band|bg)\b/.test(b.getAttribute('class') || '') || !b.getBBox) return false; const h = b.getBBox().height; return h > 1 && h < H * 0.98; }); }
+      plan.push([s, bars, marked, !!s.querySelector('path, polyline')]);
+    });
+    const barx = late ? [] : Array.from(main.querySelectorAll('[style*="width"]')).filter((el) => /%$/.test(el.style.width) && !el.children.length && el.offsetHeight <= 24);
+    plan.forEach(([s, bars, marked, line]) => {
       const n = bars.length;
       if (n >= (marked ? 1 : 2)) bars.forEach((b, i) => { if (n >= 3) b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); if (n >= 3) setTimeout(() => { b.style.animationDelay = ''; if (!b.getAttribute('style')) b.removeAttribute('style'); }, 900); });
-      else if (s.querySelector('path, polyline')) cls(s, 'm3-reveal', 700);
+      else if (line) cls(s, 'm3-reveal', 700);
     });
     // HTML-staplar (höjd i %, t.ex. Power buddys månad): samma våg uppåt, grupperade per diagram.
     htmlGroups(late).forEach((list) => { if (list.length < 3) return; if (keep && keep.has(groupSig(list))) { list.forEach((b) => grown.add(b)); return; } const n = list.length; list.forEach((b, i) => { grown.add(b); b.style.transformOrigin = '50% 100%'; b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); }); });
     if (late) return;
-    main.querySelectorAll('[style*="width"]').forEach((el) => { if (/%$/.test(el.style.width) && !el.children.length && el.offsetHeight <= 24) cls(el, 'm3-barx', 600); });
+    barx.forEach((el) => cls(el, 'm3-barx', 600));
     main.querySelectorAll('.fab').forEach((f) => cls(f, 'm3-pop', 400));
   }
 
@@ -205,7 +219,9 @@
         carry(list || []);
         growCharts(true);
         // Innehåll som kommer strax efter vybytet (t.ex. en tabell från cachen) tonar in i stället för att poppa upp.
-        if (performance.now() < fadeUntil) (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && !carried.has(n) && n.offsetHeight > 40 && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) cls(n, 'm3-fade', 400); }));
+        // 2026-12-16 (snabbare): läs alla höjder först, sätt klasserna sedan (förut en layout per ny rad – ca 80 ms för en tabell).
+        if (performance.now() < fadeUntil) { const add = []; (list || []).forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1 && !carried.has(n) && !n.closest('.m3-fade, .m3-fwd, .m3-back, .m3-stagger')) add.push(n); }));
+          add.filter((n) => n.offsetHeight > 40).forEach((n) => cls(n, 'm3-fade', 400)); }
       } finally { obs.takeRecords(); busy = false; }
       return;
     }
@@ -219,7 +235,7 @@
         const now = parts(); let n = 0;
         // Från den första delen som ändrats och nedåt glider allt tillsammans (annars rör sig halva vyn och resten hoppar).
         let from = now.findIndex(([, t]) => !p.parts.some(([, o]) => o === t));
-        if (from >= 0) now.slice(from).forEach(([el]) => { const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir === 'm3-fwd' ? 'm3-pg-fwd' : 'm3-pg-back', 450); n++; });
+        if (from >= 0) now.slice(from).map(([el]) => [el, getComputedStyle(el).position]).forEach(([el, pos]) => { if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir === 'm3-fwd' ? 'm3-pg-fwd' : 'm3-pg-back', 450); n++; });
         if (!n) viewIn(p.dir); else growCharts();
         viewOut(list || [], s, p.dir);   // 2026-12-12: det gamla innehållet glider ut medan det nya glider in (doppet till 55 % syntes som blink)
         return;

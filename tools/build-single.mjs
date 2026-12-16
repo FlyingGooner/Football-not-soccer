@@ -66,9 +66,11 @@ function addModule(rel) {
   moduleOut.push(`// ---- ${rel} ----\nconst ${name} = (() => {\n'use strict';\n${code}\nreturn { ${exps.join(', ')} };\n})();`);
   return name;
 }
+const bundled = new Set();   // alla moduler som paketerats (kontroll mot modulepreload, 2026-12-16)
 function bundleEntry(rel) {
   modules = new Map([[rel, '__entry']]); moduleOut = [];
   const code = convertImports(rel, read(rel));
+  for (const k of modules.keys()) bundled.add(k);
   return [...moduleOut, `// ---- ${rel} ----\n(() => {\n'use strict';\n${code}\n})();`].join('\n\n');
 }
 
@@ -92,10 +94,12 @@ const project = basename(ROOT);
 let version = '?';
 try { const m = /APP_VERSION\s*=\s*['"]([^'"]+)/.exec(read('version.js')); if (m) version = m[1]; } catch { /* no version.js */ }
 let html = read('index.html');
+const preloads = new Set();
 html = html.replace(/(<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=")([^"]*)(")/i, (_, a, c, b) => a + patchCsp(c) + b);
 html = html.replace(/[ \t]*<link\b[^>]*>\r?\n?/gi, (tag) => {
   const rel = (attr(tag, 'rel') || '').toLowerCase(), href = attr(tag, 'href'), indent = /^[ \t]*/.exec(tag)[0];
   if (rel === 'manifest') return '';
+  if (rel === 'modulepreload') { preloads.add(clean(href)); return ''; }   // 2026-12-16: allt ligger i filen, inget att förladda
   if (!isLocal(href)) return tag;
   if (rel === 'stylesheet') return `${indent}<style>\n${protect(read(clean(href)), 'style')}\n${indent}</style>\n`;
   if (/\bicon\b/.test(rel)) return tag.replace(href, dataUri(href));
@@ -116,4 +120,10 @@ const oi = process.argv.indexOf('--out');
 const out = oi > 0 ? resolve(process.argv[oi + 1]) : join(ROOT, 'dist', project + '.html');
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html, 'utf8');
+// index.html förladdar modulerna (modulepreload) så att de hämtas samtidigt: varna om någon saknas i listan.
+if (preloads.size) {
+  const miss = [...bundled].filter((m) => !preloads.has(m)), extra = [...preloads].filter((m) => !bundled.has(m));
+  if (miss.length) console.warn('Varning: lägg till <link rel="modulepreload"> i index.html för: ' + miss.join(', '));
+  if (extra.length) console.warn('Varning: modulepreload för fil som inte importeras: ' + extra.join(', '));
+}
 console.log(`Built ${out} (${Math.round(Buffer.byteLength(html) / 1024)} KB, v${version})`);
