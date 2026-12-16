@@ -341,7 +341,7 @@
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
       if (b && bs.includes(b)) { const a = activeIdx(bs), n = bs.indexOf(b); if (a !== n) { pending = { t: performance.now(), kind: 'tab', dir: a < 0 ? 'm3-fade' : (n > a ? 'm3-fwd' : 'm3-back') }; return; } }
       // Växlare utanför vyn (t.ex. 15m/60m i toppen): diagrammet växer fram på nytt (2026-12-10).
-      const tg = e.target.closest && e.target.closest('[role="group"] button, [aria-pressed]');
+      const tg = e.target.closest && e.target.closest('[role="group"] button, [aria-pressed], .topbar button');   // 2026-12-16: även knappar i toppraden (Powers elområde): tomt kort i två bildrutor annars
       if (tg && !main.contains(tg) && !tg.closest('.tabbar, #nav, dialog')) { pending = { t: performance.now(), kind: 'chart' }; return; }
       // 2026-12-11: flikar inne i en vy (.seg/role=tab, t.ex. Senaste · Varor · Rätter): sidledsglidning efter flikens plats (innehållet byts, radglidning syntes inte).
       const sg = e.target.closest && e.target.closest('.seg, [role="tab"]');
@@ -354,6 +354,8 @@
       const pg = e.target.closest && e.target.closest('button, a');
       if (pg && main.contains(pg)) {
         const lab = (pg.getAttribute('aria-label') || pg.title || '') + ' ' + pg.textContent.trim();
+        const md = pg.dataset.m3Dir;   // 2026-12-16: knappen anger själv riktningen (t.ex. "Idag" från en annan dag), fwd eller back
+        if (md === 'fwd' || md === 'back') { take(); pending = { t: performance.now(), kind: 'page', dir: md === 'fwd' ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
         const tx = pg.textContent.trim(), back = /föreg|förra|tidigare|dagen före|prev|previous|earlier|day before/i.test(lab) || /^[◀‹←❮<]$/.test(tx), fwd = /nästa|senare|dagen efter|next|later|day after/i.test(lab) || /^[▶›→❯>]$/.test(tx);
         if (back !== fwd && lab.length < 40) { take(); pending = { t: performance.now(), kind: 'page', dir: fwd ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }   // take: svep klickar knappen utan pointerdown
       }
