@@ -154,7 +154,7 @@
     });
   }
 
-  // Skroll: glas på toppraden, menyraden krymper nedåt och växer uppåt.
+  // Skroll: glas på toppraden; menyraden krymper i takt med skrollet nedåt och växer i takt uppåt.
   let lastY = 0, ticking = false;
   function onScroll() {
     if (ticking) return; ticking = true;
@@ -162,18 +162,33 @@
       ticking = false;
       const y = Math.max(0, scrollY), dy = y - lastY;
       root.classList.toggle('g-scrolled', y > 4); smallTitle();
-      if (!still()) {
-        if (y < 80 || dy < -6) setMin(false);
-        else if (dy > 8 && y > 160 && !document.querySelector('dialog[open]')) setMin(true);
+      if (!still() && !document.querySelector('dialog[open]')) {
+        // 2026-12-16: menyn krymper i takt med skrollet (RANGE px nedåt = helt krympt) och växer lika mycket uppåt.
+        // Nära toppen är den alltid hel (taket (y - TOP) / RANGE). Studs förbi botten (iOS) räknas inte.
+        const max = document.documentElement.scrollHeight - innerHeight;
+        if (y <= max) { const np = Math.max(0, Math.min(1, prog + dy / RANGE, (y - TOP) / RANGE)); setP(np, Math.abs(np - prog) > 0.34); }   // stort hopp (t.ex. till toppen vid flikbyte): glid
+        clearTimeout(snapT); snapT = setTimeout(snap, 140);
       }
       lastY = y;
     });
   }
-  function setMin(v) { if (root.classList.contains('g-min') === v) return; root.classList.toggle('g-min', v); follow(560); }
+  const RANGE = 90, TOP = 40;
+  let prog = 0, snapT = 0;
+  function setP(p, animate) {
+    p = Math.max(0, Math.min(1, p));
+    if (p === prog && !animate) return;
+    prog = p; root.classList.toggle('g-pdrag', !animate);
+    root.style.setProperty('--g-p', String(Math.round(p * 1000) / 1000));
+    root.classList.toggle('g-min', p > 0.999);
+    if (animate) follow(520); else lens('follow');
+  }
+  // Släppt mitt emellan: glid till närmaste läge.
+  function snap() { if (prog > 0 && prog < 1) setP(prog > 0.5 ? 1 : 0, true); else { root.classList.remove('g-pdrag'); if (performance.now() > followEnd) follow(0); } }   // en pågående glidning avbryts inte
+  function setMin(v) { clearTimeout(snapT); setP(v ? 1 : 0, true); }
   // 2026-12-16: under storleksbytet följer linsen fliken varje bildruta (inga hopp), sedan vanlig fjäder igen.
-  let followRaf = 0;
+  let followRaf = 0, followEnd = 0;
   function follow(ms) {
-    cancelAnimationFrame(followRaf); const end = performance.now() + ms;
+    cancelAnimationFrame(followRaf); const end = followEnd = performance.now() + ms;
     const nav = document.querySelector(NAV), l = nav && nav.querySelector(':scope > .g-lens');
     const step = (t) => { lens('follow'); if (t < end) followRaf = requestAnimationFrame(step); else if (l) requestAnimationFrame(() => { l.style.transition = ''; }); };
     followRaf = requestAnimationFrame(step);
