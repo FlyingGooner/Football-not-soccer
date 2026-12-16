@@ -3,7 +3,7 @@
 // - Egna linjeikoner i menyraden (kontur, fylld på vald flik). Emojin ligger kvar som dold text, så textContent och tester är oförändrade.
 //   Flik med data-icon="namn" använder det namnet; annars översätts emojin via MAP. Okända tecken (t.ex. Footballs klubbmärke) rörs inte.
 // - Linsen bakom vald flik glider med fjäder. Menyraden krymper när man rullar nedåt och växer tillbaka uppåt eller vid tryck.
-// - Toppraden får glas när innehållet rullar under den (html.g-scrolled).
+// - Toppraden rullar med sidan (svävar aldrig över innehållet); html.g-scrolled sätts fortfarande.
 // - Sheets: dialoger stängs genom att dra nedåt (skickar 'cancel' som Esc, så att appens Bakåt-logik gäller).
 // - Dra nedåt för att uppdatera: bara om appen satt html[data-ptr]; skickar händelsen 'glass:refresh' på document.
 // - Dubbeltryck på [data-dbl]: hjärta som poppar och händelsen 'glass:dbltap' (detail = elementet).
@@ -80,24 +80,7 @@
       i.before(s);
     });
   }
-  // A8 (2026-12-16): när vyns stora rubrik rullat in under toppraden visas den liten och centrerad där (som iOS).
-  let ttlBar = null, ttlEl = null;
-  function smallTitle() {
-    const bar = ttlBar && ttlBar.isConnected ? ttlBar : (ttlBar = document.querySelector('.topbar')); if (!bar) return;
-    const t = Array.from(document.querySelectorAll('.view-title')).find((e) => e.offsetParent);
-    const show = !!t && t.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom - 4;
-    if (show) {
-      if (!ttlEl || !ttlEl.isConnected) { ttlEl = document.createElement('span'); ttlEl.className = 'g-ttl'; ttlEl.setAttribute('aria-hidden', 'true'); ttlEl.setAttribute('data-no-tr', ''); bar.appendChild(ttlEl); }
-      if (ttlEl.textContent !== t.textContent) {
-        ttlEl.textContent = t.textContent; ttlEl.classList.remove('g-ttl-left');
-        // Krockar den centrerade rubriken med något till höger (t.ex. Powers elområde): till vänster, där appnamnet stod.
-        const r = ttlEl.getBoundingClientRect(), x0 = innerWidth / 2 - r.width / 2 - 8, x1 = innerWidth / 2 + r.width / 2 + 8;
-        const hit = Array.from(bar.querySelectorAll('button, a, [role="status"], .top-r > *, .updated, .status')).some((e) => { if (e === ttlEl || e.closest('.brand')) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.left < x1 && b.right > x0; });
-        if (hit) ttlEl.classList.add('g-ttl-left');
-      }
-    }
-    root.classList.toggle('g-ttl-on', show);
-  }
+  // A8 (liten rubrik i toppraden) togs bort 2026-12-16: toppraden rullar med sidan och svävar aldrig över innehållet.
   const NAV = '.tabbar, #nav';
   const tabs = () => Array.from(document.querySelectorAll('.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a'));
   function icons() {
@@ -161,7 +144,7 @@
     requestAnimationFrame(() => {
       ticking = false;
       const y = Math.max(0, scrollY);
-      root.classList.toggle('g-scrolled', y > 4); smallTitle();
+      root.classList.toggle('g-scrolled', y > 4);
       lastY = y;
     });
   }
@@ -271,7 +254,7 @@
     // Effektivisering (2026-12-16): linsen och segmentplattan mäts efter första ritningen. Förut tvingade mätningen fram en hel
     // layout innan sidan hade målats (35–55 ms vid start med 4× strypt CPU).
     requestAnimationFrame(() => setTimeout(() => { lens(true); segs(true); onScroll(); }, 0));
-    new MutationObserver(() => { arrows(); storiesIn(); searchIcons(); smallTitle(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => { arrows(); storiesIn(); searchIcons(); }).observe(document.body, { childList: true, subtree: true });
     searchIcons();
     new MutationObserver((list) => { if (list.some((m) => m.target.closest && m.target.closest(SEG))) segs(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden'] });
     // Runda 18: menyraden glider undan när ett fält får fokus (tangentbordet), tillbaka när fokus lämnar.

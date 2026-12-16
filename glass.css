@@ -72,16 +72,14 @@ html:not([data-theme="chalk"]) body::before { content: none !important; }
 :where(button, a, summary, input, select, textarea, [role=button], [tabindex]):focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 70%, var(--on-surface)); outline-offset: 2px; }
 ::selection { background: color-mix(in srgb, var(--primary) 30%, transparent); }
 
-/* ---------- Toppraden (Instagram: ordmärke till vänster, knappar till höger; glas när innehållet rullar under) ---------- */
-html:not([data-theme="chalk"]) .topbar { position: sticky; top: 0; z-index: 40; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))) 0 calc(-1 * max(16px, env(safe-area-inset-right)));
+/* ---------- Toppraden (ordmärke till vänster, knappar till höger). Rullar med sidan och svävar aldrig över innehållet (2026-12-16). ---------- */
+html:not([data-theme="chalk"]) .topbar { position: relative; top: auto; z-index: 1; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))) 0 calc(-1 * max(16px, env(safe-area-inset-right)));
   padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)) !important; min-height: 52px;
   background: transparent; transition: background-color .25s var(--g-ease), box-shadow .25s var(--g-ease); }
-html.g-scrolled:not([data-theme="chalk"]) .topbar { background: var(--g-fill-strong); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: 0 .5px 0 var(--outline-variant); }
 html:not([data-theme="chalk"]) .topbar .brand { display: inline-flex; align-items: center; padding: 0; background: none; color: var(--on-surface);
   font-size: 1.5rem !important; line-height: 1.75rem !important; font-weight: 700 !important; letter-spacing: -.035em !important; white-space: nowrap; border-radius: 0; }
 /* Runda 5: appnamnet krymper lite när innehållet rullar under toppraden. */
 html:not([data-theme="chalk"]) .topbar .brand { transform-origin: left center; transition: transform .3s var(--g-ease), opacity .2s var(--g-ease); }
-html.g-scrolled:not([data-theme="chalk"]) .topbar .brand { transform: scale(.82); }
 html:not([data-theme="chalk"]) .topbar .brand::before, html:not([data-theme="chalk"]) .topbar .brand::after { content: none !important; }
 /* 2026-12-16: versionen som liten grå rad under appnamnet (.brand-col = namn + version), som i Power buddy – tar ingen plats bland knapparna. */
 .topbar .brand-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
@@ -353,20 +351,12 @@ html[data-glass="off"]:not([data-theme="chalk"]) { --g-fill: var(--surface-conta
   :is(button, .tab, .chip):active { transform: none !important; }
 }
 
-/* A8 (2026-12-16): liten centrerad rubrik i toppraden när vyns stora rubrik rullat under den (glass.js smallTitle). Appnamnet tonas bort så länge. */
-html:not([data-theme="chalk"]) .topbar .g-ttl { position: absolute; left: 50%; bottom: 12px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 600 1.0625rem/1.375rem var(--font); color: var(--on-surface); pointer-events: none; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s var(--g-ease), transform .3s var(--g-ease); }
-html.g-ttl-on:not([data-theme="chalk"]) .topbar .g-ttl { opacity: 1; transform: translate(-50%, 0); }
-html.g-ttl-on:not([data-theme="chalk"]) .topbar .brand { opacity: 0; }
-html:not([data-theme="chalk"]) .topbar .g-ttl.g-ttl-left { left: max(16px, env(safe-area-inset-left)); max-width: 40%; transform: translate(0, 6px); }
-html.g-ttl-on:not([data-theme="chalk"]) .topbar .g-ttl.g-ttl-left { transform: none; }
-html[data-theme="chalk"] .g-ttl { display: none; }
 /* A15 (2026-12-16): förstoringsglas i sökfälten (glass.js lägger in .g-sico före fältet). */
 html:not([data-theme="chalk"]) .g-sico { display: block; position: relative; height: 0; pointer-events: none; }
 html:not([data-theme="chalk"]) .g-sico > svg { position: absolute; left: 14px; top: 12px; width: 20px; height: 20px; fill: none; stroke: var(--on-surface-variant); stroke-width: 1.8; stroke-linecap: round; }
 html:not([data-theme="chalk"]) .g-sico + input[type="search"] { padding-left: 42px !important; }
 html[data-theme="chalk"] .g-sico { display: none; }
-@media (prefers-reduced-motion: reduce) { .topbar .g-ttl, .topbar .brand { transition: none !important; } }
+
 
 /* 2026-12-16: dra-för-att-uppdatera – webbläsarens egen omladdning ska inte starta samtidigt som appens (dubbel cirkel som hängde kvar). */
 html[data-ptr] { overscroll-behavior-y: contain; }
