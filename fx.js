@@ -86,8 +86,13 @@ const fx = (() => {
   // motion.js räknar lagnamnen (role=button) som egna rader, men inte raden för en kommande match (den går inte att trycka på):
   // när raderna gled (t.ex. en match fälldes ihop) for namnen iväg ensamma och tid och märken stod kvar. Glidningen flyttas här
   // till hela matchraden innan något hunnit ritas (observatören skapas efter motion.js och körs därför direkt efter den).
+  // 2026-12-16 (snabbare): motion.js skapar radglidningar bara strax efter något användaren gör (tryck, ändring, Enter, Bakåt –
+  // och följer upp i högst 800 ms). document.getAnimations() tvingar fram en stilberäkning, så den körs bara i det fönstret;
+  // start, liveuppdateringar och data som laddas hoppar över den helt.
+  let lastInput = -1e9;
+  ['pointerdown', 'click', 'change', 'input', 'keydown', 'popstate'].forEach((t) => addEventListener(t, () => { lastInput = performance.now(); }, true));
   function adopt() {
-    if (!document.getAnimations) return;
+    if (!document.getAnimations || performance.now() - lastInput > 1200 || !document.querySelector('main .tlink')) return;
     const rows = new Map();
     document.getAnimations().forEach((a) => {
       const t = a.effect && a.effect.target;
