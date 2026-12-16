@@ -235,6 +235,7 @@
       if (p.kind === 'tab') { viewIn('m3-through'); viewOut(list || [], s, 'm3-through'); return; }   // 2026-12-12: fade through (M3 för menyraden)   // viewOut efter: spökena ska inte få vyns animering
       if (p.kind === 'chart') { grown = new WeakSet(); growCharts(); return; }
       if (p.kind === 'page') {   // bara delarna som ändrats glider; rubriker som är kvar står still
+        if (s && s.kids && swapped(s.kids)) { viewIn(p.dir); viewOut(list || [], s, p.dir); return; }   // 2026-12-16: pilen bytte hela vyn (t.ex. ← på Footballs lagsida): vyövergång
         const now = parts(); let n = 0;
         // Från den första delen som ändrats och nedåt glider allt tillsammans (annars rör sig halva vyn och resten hoppar).
         let from = now.findIndex(([, t]) => !p.parts.some(([, o]) => o === t));

@@ -149,7 +149,8 @@ function renderTable() {
   const box = $('table-full'), same = box.__fxLeague === league && !box.__fxLoading;   // samma liga igen (t.ex. live): raderna glider till sina nya platser
   if (box.__fxLeague !== league) formOpen = null;
   box.__fxLeague = league;
-  if (!rows || !rows.length) { fill(box, noTable()); fx.loaded(box, true); return; }
+  // 2026-12-16: medan ligan hämtas visas skelettrader, inte "Ingen tabell tillgänglig" (blinkade vid byte av liga).
+  if (!rows || !rows.length) { fill(box, (leagueTimer || busy) && navigator.onLine ? skel(6) : noTable()); fx.loaded(box, true); return; }
   const draw = () => renderTableRows(rows, isLive);
   if (same) fx.flip(() => box.querySelectorAll('tr[data-team]'), (r) => r.dataset.team, draw); else draw();
   fx.loaded(box, false, 'tr, h3, .legend');

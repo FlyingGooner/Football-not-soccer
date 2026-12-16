@@ -62,11 +62,11 @@ function setLeague(id) {
   league = id;
   extra = { next: 0, past: 0 };
   store.set(CONFIG.keys.league, league);
-  if (view === 'table') fx.swap($('table-card'), dir, render); else render();   // 2026-12-12: gamla tabellen glider ut, nya in (tryck och svep)
-  renderStatus(lastUpdated() ? 'Hämtar ny data…' : '');
-  // Debounce: swiping past several leagues only fetches the one you stop on.
+  // Debounce: swiping past several leagues only fetches the one you stop on. Sätts före render, så att tabellen visar skelett medan den hämtas.
   clearTimeout(leagueTimer);
   leagueTimer = setTimeout(() => { leagueTimer = null; refresh(); }, CONFIG.leagueDebounceMs);
+  if (view === 'table') fx.swap($('table-card'), dir, render); else render();   // 2026-12-12: gamla tabellen glider ut, nya in (tryck och svep)
+  renderStatus(lastUpdated() ? 'Hämtar ny data…' : '');
 }
 let leagueTimer = null;
 let pickFrom = 'team';   // view the picker's ← returns to
