@@ -90,7 +90,13 @@ function liveScore(r, lid, dot) {
 let formOpen = null;
 function tblForm(rs, id) {
   const open = formOpen === String(id);
-  return formBtn(rs, open, () => { formOpen = open ? null : String(id); renderTable(); });
+  return formBtn(rs, open, () => {
+    const box = $('table-full'), was = box.querySelector('tr.fexp > td > *');
+    if (was) fx.collapse(was);   // den gamla listan stängs mjukt (som en bild ovanpå) medan raderna glider upp
+    formOpen = open ? null : String(id); renderTable();
+    const now = box.querySelector('tr.fexp > td > *');
+    if (now) fx.reveal(now);
+  });
 }
 const formRows = (r, lid, cols) => el('tr', { class: 'fexp' }, el('td', { colspan: cols }, formList(formMatches(r.id, L(lid).league), r.id)));
 function tableRow(r, lid, rows, pickable) {

@@ -107,5 +107,14 @@ const fx = (() => {
   }
   const start = () => { const m = document.querySelector('main'); if (m) new MutationObserver(adopt).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); };
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
-  return { off, slideIn, ghost, swap, stagger, flip, origin, loaded, anim, EMPH, ACC, STD };
+  // 2026-12-16: utfällning i en lista (formen i Tabell): innehållet öppnas uppifrån och ned i samma takt som raderna under glider
+  // (flip, 520 ms), och stängs på samma sätt – förut poppade det upp direkt medan raderna gled, och försvann direkt (hackigt).
+  function reveal(n) {
+    if (off() || !visible(n)) return;
+    anim(n, [{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 520, easing: STD });
+  }
+  function collapse(n) {
+    return ghost(n, [{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 60% 0)', opacity: 0 }], { ms: 200, ease: STD, z: '0' });   // snabbt: raderna under ska inte glida över den
+  }
+  return { off, slideIn, ghost, swap, stagger, flip, origin, loaded, anim, reveal, collapse, EMPH, ACC, STD };
 })();

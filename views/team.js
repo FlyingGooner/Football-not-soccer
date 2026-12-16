@@ -29,7 +29,7 @@ function renderTeam() {
   // 2026-12-12: formen som prickar (som i tabellen); tryck fäller ut matcherna under lagraden.
   const fm = td ? td.matches.filter((m) => m.state === 'post' && m.leagueId === team.leagueId && resultOf(m, team.id)).slice(-5) : [];
   if (!fm.length) teamFormOpen = false;
-  fill($('team-form'), fm.length ? formBtn(fm.map((m) => resultOf(m, team.id)), teamFormOpen, () => { teamFormOpen = !teamFormOpen; renderTeam(); }) : null);
+  fill($('team-form'), fm.length ? formBtn(fm.map((m) => resultOf(m, team.id)), teamFormOpen, () => { const fl0 = $('team-form-list').firstElementChild; if (teamFormOpen && fl0) fx.collapse(fl0); teamFormOpen = !teamFormOpen; renderTeam(); if (teamFormOpen) { const n = $('team-form-list').firstElementChild; if (n) fx.reveal(n); } }) : null);
   const fl = $('team-form-list'); fl.hidden = !teamFormOpen; fill(fl, teamFormOpen ? formList(fm, team.id) : null);
 }
 // Compact list under Nästa/Senaste match: first `n` rows, Visa fler expands the rest (session only).

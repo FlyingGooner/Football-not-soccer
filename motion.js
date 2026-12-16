@@ -44,12 +44,13 @@
   function take() {
     if (!main || reduced()) return;
     const rs = rows();
-    if (rs.length > 50) { snap = null; return; }   // D75 (2026-12-16): långa listor mäts inte – mätningen kostar mer än glidningen ger
-    const ks = keyed(rs);
-    const os = rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement), parentCls: r.parentElement ? r.parentElement.className : null }));
-    snap = { y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
+    // D75 (2026-12-16): långa listor mäts inte rad för rad – mätningen kostar mer än glidningen ger. Men vyernas lägen sparas ändå,
+    // annars fick ett vybyte från en lång lista (Footballs tabell → lag, och Bakåt) ingen övergång alls (2026-12-16 kväll).
+    const light = rs.length > 150, ks = light ? [] : keyed(rs);
+    const os = light ? [] : rs.map((r) => ({ el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement), parentCls: r.parentElement ? r.parentElement.className : null }));
+    snap = { light, y: scrollY, x: scrollX, t: performance.now(), byEl: new Map(os.map((o) => [o.el, o])), rows: new Map(os.map((o, i) => [ks[i], o])), byPos: new Map(os.map((o, i) => [posKey(o.el), [ks[i], o]])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, dlgRect(d)));
-    snap.kids = shown();
+    snap.kids = shown(); snap.tab = activeIdx(navButtons());   // 2026-12-16: vald flik – byter Bakåt flik är det alltid ett vybyte
     snap.charts = chartSigs();   // 2026-12-12: diagram som redan syns växer inte om när något annat ändras (Power buddy: Imorgon fälldes ut och Idag växte igen)
     snap.boxes = new Map(); Array.from(main.children).forEach((k) => { snap.boxes.set(k, k.getBoundingClientRect()); Array.from(k.children).forEach((c) => snap.boxes.set(c, c.getBoundingClientRect())); });   // för utgående vy (viewOut)
     snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
@@ -243,7 +244,9 @@
         return;
       }
       if (!s) return;
+      if (p.from === 'pop' && s.tab >= 0 && activeIdx(navButtons()) !== s.tab) { viewIn('m3-back'); viewOut(list || [], s, 'm3-back'); return; }   // Bakåt till en annan flik (även med få rader, t.ex. Task buddy)
       if (s.kids && swapped(s.kids)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); viewOut(list || [], s, p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // en annan sektion visas = ny vy
+      if (s.light) return;   // lång lista: ingen radglidning (D75)
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
       // Saknas en match på text: samma plats och sort (byPos). Den gamla nyckeln räknas då inte som borta.
       rs.forEach((r, i) => { if ((s.byEl && s.byEl.has(r)) || s.rows.has(ks[i])) return; const pk = posKey(r), hit = pk && s.byPos && s.byPos.get(pk); if (hit && !seen.has(hit[0])) { seen.add(hit[0]); s.rows.set(ks[i], hit[1]); } });
@@ -364,7 +367,6 @@
     // Skrivning i ett sökfält som filtrerar en lista: raderna som är kvar glider ihop.
     addEventListener('input', (e) => { const t = e.target; if (t.matches && t.matches('input[type=search], input:not([type]), input[type=text]') && main.contains(t)) { take(); pending = { t: performance.now(), kind: 'flip', typing: true }; } }, true);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') take(); if (e.key === 'Enter') { take(); pending = { t: performance.now(), kind: 'flip' }; } }, true);
-    addEventListener('popstate', () => { take(); pending = { t: performance.now(), kind: 'flip', from: 'pop' }; }, true);
     // Utfällning (<details>) ändrar inte innehållet: kör samma rad-glidning direkt, så raderna under inte hoppar.
     // 2026-12-11: sköts nu av observatören (attributet open) samma bildruta; toggle-händelsen kom efteråt och glidningen startade en gång till (blink i Shopping buddys Statistik).
     document.addEventListener('close', (e) => { const d = e.target; if (d.classList) d.classList.remove('m3-grow'); if (d.tagName === 'DIALOG' && !d.classList.contains('m3-ghost')) dlgGhost(d, snap && snap.dlgs.get(d) || d.__m3rect); }, true);
@@ -382,5 +384,8 @@
       }
     }).observe(document.body, { attributes: true, attributeFilter: ['open', 'hidden'], subtree: true });
   }
+  // Bakåt: registreras direkt när skriptet laddas (före appens egna skript), så att ögonblicksbilden tas innan appen byter vy.
+  // 2026-12-16: förut registrerades den i start() – efter appens popstate-hanterare – och Bakåt fick då ingen övergång alls.
+  addEventListener('popstate', () => { take(); pending = { t: performance.now(), kind: 'flip', from: 'pop' }; }, true);
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
 })();
