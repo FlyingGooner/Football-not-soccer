@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="motion.css">
-  <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="glass.css">
   <!-- 2026-12-16: skripten i <head> med defer och blocking="render": sidan målas först när appen har ritat sin vy (ingen tom ram under laddningen). -->
   <script defer blocking="render" src="boot-guard.js" data-prefix="fns"></script>
   <script defer blocking="render" src="i18n.js"></script>
@@ -25,7 +25,7 @@
   <script defer blocking="render" src="i18n-en.js"></script>
   <script defer blocking="render" src="version.js"></script>
   <script defer blocking="render" src="motion.js"></script>
-  <script defer blocking="render" src="polish.js"></script>
+  <script defer blocking="render" src="glass.js"></script>
   <script defer blocking="render" src="apps.js"></script>
   <script defer blocking="render" src="backup.js"></script>
   <script defer blocking="render" src="store.js"></script>
@@ -48,7 +48,8 @@
 <main>
   <!-- Matcher: vald liga -->
   <section class="view" id="view-matches">
-    <div class="day-bar" id="day-bar" aria-label="Svep åt sidan för att byta dag"></div>
+    <div class="g-stories fol-stories no-swipe" id="fol-stories" role="list" aria-label="Följda lag" hidden></div>
+  <div class="day-bar" id="day-bar" aria-label="Svep åt sidan för att byta dag"></div>
     <section class="card" id="card-matches">
       <div id="match-list"><span class="muted">Laddar…</span></div>
     </section>
@@ -141,6 +142,7 @@
         <summary class="sec-sum"><span class="set-title">Språk</span><span class="set-hint" id="hint-lang"></span></summary>
         <div class="set-body">
           <label class="field"><span>Språk</span><select id="s-lang"></select></label>
+          <label class="field g-sw"><span>Genomskinligt glas</span><input type="checkbox" role="switch" id="s-glass"></label>
         </div>
       </details>
       <details class="card set-sec" id="card-data">

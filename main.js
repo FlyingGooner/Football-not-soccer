@@ -7,7 +7,7 @@ function render() {
     t.classList.toggle('on', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   }
-  arrange(); renderPickers(); renderLeagueMatches(); renderTable(); renderTeam(); renderFollowed(); renderTeamPicker(); renderSettings(); renderLayout(); renderPwd();
+  arrange(); renderPickers(); renderLeagueMatches(); renderStories(); renderTable(); renderTeam(); renderFollowed(); renderTeamPicker(); renderSettings(); renderLayout(); renderPwd();
   if (mp) renderMatch();
 }
 
@@ -172,6 +172,11 @@ document.addEventListener('visibilitychange', () => {
   if (filePick) { filePick = false; scheduleLive(); return; }
   go(view);
 });
+
+// Dra nedåt för att uppdatera (Design v6, glass.js): samma som när appen visas igen.
+document.documentElement.dataset.ptr = '';
+{ const sg = $('s-glass'); if (sg) { sg.checked = self.Glass ? self.Glass.on : true; sg.addEventListener('change', () => self.Glass?.set(sg.checked)); } }   // Inställningar → Allmänt → Språk
+document.addEventListener('glass:refresh', () => go(view, true, false));
 
 // ---------- Refresh: what the open tab shows ----------
 let busy = false, again = false;

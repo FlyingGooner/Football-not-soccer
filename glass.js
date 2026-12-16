@@ -1,0 +1,200 @@
+// glass.js – Design v6 (Liquid Glass, mönster från Instagram på iOS), 2026-12-16. Gemensam fil från template; ändra bara i template/ och kopiera ut oförändrad.
+// Vanligt skript, inga beroenden, ändrar aldrig appens data. Laddas efter motion.js. Ersätter polish.js (M3 Design v5).
+// - Egna linjeikoner i menyraden (kontur, fylld på vald flik). Emojin ligger kvar som dold text, så textContent och tester är oförändrade.
+//   Flik med data-icon="namn" använder det namnet; annars översätts emojin via MAP. Okända tecken (t.ex. Footballs klubbmärke) rörs inte.
+// - Linsen bakom vald flik glider med fjäder. Menyraden krymper när man rullar nedåt och växer tillbaka uppåt eller vid tryck.
+// - Toppraden får glas när innehållet rullar under den (html.g-scrolled).
+// - Sheets: dialoger stängs genom att dra nedåt (skickar 'cancel' som Esc, så att appens Bakåt-logik gäller).
+// - Dra nedåt för att uppdatera: bara om appen satt html[data-ptr]; skickar händelsen 'glass:refresh' på document.
+// - Dubbeltryck på [data-dbl]: hjärta som poppar och händelsen 'glass:dbltap' (detail = elementet).
+// - Utseende → Glas av: html[data-glass="off"] läses från <prefix>.glass (prefix från boot-guard.js data-prefix).
+// Allt rörligt stängs av vid "minska rörelse" och under automatiska tester (navigator.webdriver), om inte self.M3_FORCE.
+(function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const root = document.documentElement;
+  const mq = self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => (mq && mq.matches) || (navigator.webdriver && !self.M3_FORCE);
+
+  // Glas av/på (inställning per app). Prefixet hämtas från startskyddets data-prefix.
+  const pfx = (document.querySelector('script[data-prefix]') || {}).dataset?.prefix || '';
+  const GKEY = pfx ? pfx + '.glass' : '';
+  function readGlass() { try { return GKEY ? localStorage.getItem(GKEY) : null; } catch { return null; } }
+  function applyGlass() { if (readGlass() === 'off') root.dataset.glass = 'off'; else delete root.dataset.glass; }
+  applyGlass();
+  self.Glass = {
+    get on() { return readGlass() !== 'off'; },
+    set(on) { try { if (GKEY) { if (on) localStorage.removeItem(GKEY); else localStorage.setItem(GKEY, 'off'); } } catch { /* blockerad lagring: bara den här gången */ } if (on) delete root.dataset.glass; else root.dataset.glass = 'off'; },
+    heart, icon: (n) => svg(n),
+  };
+
+  // Linjeikoner, 24 × 24, linje 1,6 px. [kontur, fylld (valfri)]. Egna former (inga SF Symbols eller Material Symbols).
+  const C = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  function gear() {   // kugghjul: 8 kuggar, räknas ut en gång
+    let d = '';
+    for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8 - Math.PI / 16, r = i % 2 ? 7.2 : 9.6;
+      const a2 = a + Math.PI / 8; const p = (an, rr) => `${(12 + rr * Math.cos(an)).toFixed(2)} ${(12 + rr * Math.sin(an)).toFixed(2)}`;
+      d += (i ? 'L' : 'M') + p(a, r) + 'L' + p(a2, r); }
+    return d + 'Z';
+  }
+  const G = gear();
+  const ICONS = {
+    cal: ['M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2ZM4.5 9.5h15M8.5 3v3M15.5 3v3', 'M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3h-15ZM8.5 3v3M15.5 3v3M4.5 11h15v7.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z'],
+    month: ['M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2ZM4.5 9.5h15M8.5 3v3M15.5 3v3M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01', 'M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3h-15ZM4.5 11h15v7.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z'],
+    bars: ['M5 20v-7M12 20V5M19 20v-10', 'M3.5 20h3v-8h-3ZM10.5 20h3V4h-3ZM17.5 20h3V9h-3Z'],
+    trend: ['M3.5 17 9.5 11l4 4 7-7.5M15 7.5h5.5V13'],
+    gear: [G + C(12, 12, 3), G],
+    clip: ['M8.5 4.5h-2a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-2M8.5 3.5h7v3h-7ZM8.5 11h7M8.5 15h5', 'M8.5 4.5h-2a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-2v3h-7Z'],
+    archive: ['M3.5 4.5h17v4h-17ZM5 8.5v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10M10 12.5h4', 'M3.5 4.5h17v4h-17ZM5 10h14v8.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z'],
+    ball: [C(12, 12, 8.5) + 'M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8ZM12 8.2V3.5M15.2 10.5l4.4-1.4M14 14.3l2.7 3.8M10 14.3l-2.7 3.8M8.8 10.5 4.4 9.1'],
+    star: ['M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z', 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z'],
+    heart: ['M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z', 'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z'],
+    list: ['M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'],
+    cart: ['M3 4h2.5l2.2 11h10.6L20.5 7.5H6.4M9.5 20h.01M17 20h.01', 'M3 4h2.5l.6 3h14.4l-2.2 8H7.7ZM9.5 20h.01M17 20h.01'],
+    history: ['M4 12a8 8 0 1 0 2.3-5.6M4 4v3.5h3.5M12 8v4.5l3 2'],
+    bolt: ['M13.5 3 5.5 13.5H12L10.5 21l8-10.5H12Z', 'M13.5 3 5.5 13.5H12L10.5 21l8-10.5H12Z'],
+    map: ['M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2ZM9 4.5v13M15 6.5v13', 'M9 4.5 3.5 6.5v13L9 17.5ZM15 6.5 20.5 4.5v13L15 19.5ZM10.5 5l3 1v13l-3-1Z'],
+    home: ['M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z', 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z'],
+    plus: ['M12 5v14M5 12h14'],
+    user: [C(12, 8.5, 4) + 'M4.5 20.5a7.5 7.5 0 0 1 15 0', C(12, 8.5, 4) + 'M4.5 20.5a7.5 7.5 0 0 1 15 0Z'],
+    prev: ['M14.5 5.5 8 12l6.5 6.5'],
+    next: ['M9.5 5.5 16 12l-6.5 6.5'],
+  };
+  const MAP = { '📅': 'cal', '📆': 'cal', '🗓': 'month', '📊': 'bars', '📈': 'trend', '⚙': 'gear', '📋': 'clip', '🗄': 'archive', '⚽': 'ball', '⭐': 'star', '☆': 'heart', '📝': 'list', '🛒': 'cart', '🕘': 'history', '⚡': 'bolt', '🗺': 'map', '🏠': 'home', '👤': 'user' };
+
+  function svg(name) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); s.setAttribute('class', 'g-ico');
+    const set = ICONS[name] || ICONS.list;
+    set.forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (set.length > 1) p.setAttribute('class', i ? 'g-f' : 'g-o'); s.appendChild(p); });
+    return s;
+  }
+  const NAV = '.tabbar, #nav';
+  const tabs = () => Array.from(document.querySelectorAll('.tabbar .tab, .tabbar > a, .tabbar > button, #nav > button, #nav > a'));
+  function icons() {
+    tabs().forEach((t) => {
+      const sp = t.querySelector('.pill') || t.querySelector(':scope > span:first-child');
+      if (!sp || sp.querySelector('.g-ico, img')) return;   // klubbmärke (Footballs favorit) rörs inte
+      const name = t.dataset.icon || sp.dataset.icon || MAP[(sp.textContent || '').replace(/️/g, '').trim()];
+      if (!name || !ICONS[name]) return;
+      sp.classList.add('g-has-ico'); sp.appendChild(svg(name));
+    });
+  }
+  const ARROW = { '◀': 'prev', '‹': 'prev', '❮': 'prev', '▶': 'next', '›': 'next', '❯': 'next' };
+  function arrows() {
+    document.querySelectorAll('main button, .monthbar button, .day-nav button').forEach((b) => {
+      if (b.children.length) return; const name = ARROW[(b.textContent || '').trim()]; if (!name) return;
+      b.classList.add('g-has-ico', 'g-arrow'); b.appendChild(svg(name));
+    });
+  }
+
+  // Linsen bakom vald flik.
+  let lensRaf = 0;
+  function lens(instant) {
+    const nav = document.querySelector(NAV); if (!nav) return;
+    let l = nav.querySelector(':scope > .g-lens');
+    if (!l) { l = document.createElement('span'); l.className = 'g-lens'; l.setAttribute('aria-hidden', 'true'); nav.prepend(l); instant = true; }
+    const on = tabs().find((t) => t.classList.contains('on') || t.classList.contains('active') || t.getAttribute('aria-current') === 'page');
+    if (!on || on.hidden) { l.style.opacity = '0'; return; }
+    const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect();   // läs först, skriv sedan
+    if (instant || still()) root.classList.add('g-lens-still');
+    l.style.opacity = '1'; l.style.width = r.width + 'px'; l.style.transform = `translateX(${r.left - nr.left - nav.clientLeft}px)`;
+    if (instant || still()) { cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('g-lens-still'))); }
+  }
+
+  // Skroll: glas på toppraden, menyraden krymper nedåt och växer uppåt.
+  let lastY = 0, ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = Math.max(0, scrollY), dy = y - lastY;
+      root.classList.toggle('g-scrolled', y > 4);
+      if (!still()) {
+        if (y < 80 || dy < -6) setMin(false);
+        else if (dy > 8 && y > 160 && !document.querySelector('dialog[open]')) setMin(true);
+      }
+      lastY = y;
+    });
+  }
+  function setMin(v) { if (root.classList.contains('g-min') === v) return; root.classList.toggle('g-min', v); setTimeout(() => lens(true), 0); setTimeout(() => lens(true), 460); }
+
+  // Sheets: dra nedåt i övre delen (eller när innehållet är högst upp) stänger.
+  function sheetDrag() {
+    let d = null, y0 = 0, dy = 0, t0 = 0;
+    document.addEventListener('pointerdown', (e) => {
+      const dlg = e.target.closest && e.target.closest('dialog[open]');
+      if (!dlg || dlg.classList.contains('g-center') || e.pointerType === 'mouse' && e.button) return;
+      if (e.target.closest('input, textarea, select, [contenteditable], button, a')) return;
+      const top = dlg.getBoundingClientRect().top;
+      if (e.clientY - top > 56 && dlg.scrollTop > 0) return;
+      d = dlg; y0 = e.clientY; dy = 0; t0 = performance.now();
+    }, { passive: true });
+    document.addEventListener('pointermove', (e) => {
+      if (!d) return; dy = Math.max(0, e.clientY - y0);
+      if (dy > 4) { d.classList.add('g-drag'); d.style.transform = `translateY(${dy}px)`; }
+    }, { passive: true });
+    const end = () => {
+      if (!d) return; const dlg = d, v = dy / Math.max(1, performance.now() - t0); d = null;
+      dlg.classList.remove('g-drag');
+      if (dy > 110 || (dy > 40 && v > .6)) {
+        dlg.style.transform = '';
+        const ev = new Event('cancel', { cancelable: true });
+        if (dlg.dispatchEvent(ev)) dlg.close();
+      } else if (dy > 4) { dlg.classList.add('g-snap'); dlg.style.transform = ''; setTimeout(() => dlg.classList.remove('g-snap'), 400); }
+    };
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  }
+
+  // Dra nedåt för att uppdatera (bara appar med html[data-ptr]).
+  function pullToRefresh() {
+    let y0 = null, pull = 0, ind = null;
+    const ok = (e) => root.dataset.ptr != null && scrollY <= 0 && !document.querySelector('dialog[open]') && !(e.target.closest && e.target.closest('input, textarea, select, .no-swipe, nav'));
+    document.addEventListener('touchstart', (e) => { y0 = ok(e) && e.touches.length === 1 ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (y0 == null) return; pull = Math.max(0, e.touches[0].clientY - y0);
+      if (pull < 8) return;
+      if (!ind) { ind = document.createElement('div'); ind.className = 'g-ptr'; ind.setAttribute('aria-hidden', 'true'); document.body.appendChild(ind); }
+      const p = Math.min(1, pull / 90);
+      ind.style.opacity = String(p); ind.style.transform = `translateY(${p * 24 - 20}px) scale(${.6 + p * .4})`; ind.style.setProperty('--g-rot', p * 300 + 'deg');
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (y0 == null || !ind) { y0 = null; return; }
+      const go = pull >= 90, el = ind; y0 = null; ind = null;
+      if (go) { el.classList.add('g-spin'); document.dispatchEvent(new CustomEvent('glass:refresh')); setTimeout(() => el.remove(), 900); }
+      else el.remove();
+    });
+  }
+
+  // Dubbeltryck: hjärta + händelse.
+  function heart(x, y) {
+    if (still()) return;
+    const h = document.createElement('div'); h.className = 'g-heart'; h.style.left = x + 'px'; h.style.top = y + 'px';
+    const s = svg('heart'); s.removeAttribute('class'); h.appendChild(s); document.body.appendChild(h);
+    setTimeout(() => h.remove(), 900);
+  }
+  function doubleTap() {
+    let last = 0, lastEl = null;
+    document.addEventListener('pointerup', (e) => {
+      const t = e.target.closest && e.target.closest('[data-dbl]'); if (!t) { lastEl = null; return; }
+      const now = performance.now();
+      if (t === lastEl && now - last < 320) { lastEl = null; heart(e.clientX, e.clientY); t.dispatchEvent(new CustomEvent('glass:dbltap', { bubbles: true, detail: t })); return; }
+      lastEl = t; last = now;
+    });
+  }
+
+  function start() {
+    icons(); arrows(); lens(true);
+    new MutationObserver(arrows).observe(document.body, { childList: true, subtree: true });   // direkt (före nästa bild), så att tecknet aldrig blinkar fram
+    const nav = document.querySelector(NAV);
+    if (nav) {
+      new MutationObserver(() => { icons(); lens(); }).observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-current', 'hidden'] });
+      nav.addEventListener('click', () => setMin(false));
+    }
+    addEventListener('resize', () => lens(true));
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('storage', (e) => { if (e.key === GKEY) applyGlass(); });
+    onScroll(); sheetDrag(); pullToRefresh(); doubleTap();
+  }
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
+})();
