@@ -225,10 +225,12 @@
   }
 
   function start() {
-    icons(); arrows(); lens(true);
+    icons(); arrows();
+    // Effektivisering (2026-12-16): linsen och segmentplattan mäts efter första ritningen. Förut tvingade mätningen fram en hel
+    // layout innan sidan hade målats (35–55 ms vid start med 4× strypt CPU).
+    requestAnimationFrame(() => setTimeout(() => { lens(true); segs(true); onScroll(); }, 0));
     new MutationObserver(() => { arrows(); storiesIn(); }).observe(document.body, { childList: true, subtree: true });
     new MutationObserver((list) => { if (list.some((m) => m.target.closest && m.target.closest(SEG))) segs(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden'] });
-    segs(true);
     // Runda 18: menyraden glider undan när ett fält får fokus (tangentbordet), tillbaka när fokus lämnar.
     const KB = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]';
     document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches(KB) && !e.target.closest('dialog')) root.classList.add('g-kbd'); });
@@ -244,7 +246,7 @@
     addEventListener('resize', () => { lens(true); segs(true); });
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('storage', (e) => { if (e.key === GKEY) applyGlass(); });
-    onScroll(); sheetDrag(); pullToRefresh(); doubleTap(); toastSwipe(); storiesIn();
+    sheetDrag(); pullToRefresh(); doubleTap(); toastSwipe(); storiesIn();
   }
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
 })();

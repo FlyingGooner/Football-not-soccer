@@ -165,7 +165,7 @@ function scheduleLive() {
   }, Math.max(0, CONFIG.livePollMs - (Date.now() - liveTry)));
 }
 let liveAt = 0, liveTry = 0;   // senaste lyckade live-hämtning, senaste försök (styr nästa, även vid fel)
-setInterval(() => { document.querySelectorAll('[data-kickoff]').forEach((n) => { n.textContent = countdown(new Date(n.dataset.kickoff) - Date.now()); }); }, 30000);
+setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-kickoff]').forEach((n) => { n.textContent = countdown(new Date(n.dataset.kickoff) - Date.now()); }); }, 30000);
 let filePick = false;   // returning from the file picker is not "reopening the app"
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearTimeout(liveTimer); if (!filePick) { teamOpen.next = teamOpen.last = false; } return; }   // 2026-12-02: mål, kort och utfällda listor (Matcher, favoritlaget) fälls ihop när appen lämnas
