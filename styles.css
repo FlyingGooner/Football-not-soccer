@@ -1043,3 +1043,5 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 
 /* Kontrasttestet (2026-12-16): rubriken Live i tabellen ljusare grön i mörkt läge (minst 4,5:1 mot svart). */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #table-full table.full th.live-h { color: #34c759; } }
+/* 2026-12-16: versionen tillbaka i toppraden – vid stor text ska den gå ner på egen rad, inte krympa appnamnet. */
+.topbar .brand-wrap { min-width: min-content; }

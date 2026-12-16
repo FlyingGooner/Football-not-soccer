@@ -83,7 +83,11 @@ html:not([data-theme="chalk"]) .topbar .brand { display: inline-flex; align-item
 html:not([data-theme="chalk"]) .topbar .brand { transform-origin: left center; transition: transform .3s var(--g-ease), opacity .2s var(--g-ease); }
 html.g-scrolled:not([data-theme="chalk"]) .topbar .brand { transform: scale(.82); }
 html:not([data-theme="chalk"]) .topbar .brand::before, html:not([data-theme="chalk"]) .topbar .brand::after { content: none !important; }
-html:not([data-theme="chalk"]) :is(.topbar .version, .topbar #version) { display: none !important; }
+/* 2026-12-16: versionen tillbaka i toppraden som en liten etikett (användaren vill se när en ny version kommit). */
+html:not([data-theme="chalk"]) :is(.topbar .version, .topbar #version) { position: static !important; display: inline-flex !important; align-items: center; flex: none; height: 24px !important; padding: 0 9px !important; border: 0 !important; border-radius: 999px !important; font-size: .75rem !important; font-weight: 500 !important; line-height: 1 !important; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--surface-container-high) !important; color: var(--on-surface-variant) !important; opacity: 1 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+/* Stor text: får namn och version inte plats på en rad flyttar versionen ner till höger i stället för att krocka. */
+html:not([data-theme="chalk"]) .topbar { flex-wrap: wrap; row-gap: 4px; }
+html:not([data-theme="chalk"]) .topbar > :is(.version, #version) { margin-left: auto; }
 html:not([data-theme="chalk"]) body { padding-top: 0; }
 
 /* ---------- Rubriker (iOS typskala) ---------- */
