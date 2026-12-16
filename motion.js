@@ -364,5 +364,5 @@
       }
     }).observe(document.body, { attributes: true, attributeFilter: ['open', 'hidden'], subtree: true });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
 })();

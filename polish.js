@@ -64,5 +64,5 @@
     const nav = document.querySelector(".tabbar, #nav"); if (!nav) return;
     new MutationObserver(() => icons()).observe(nav, { childList: true, subtree: true });   // appar som byter språk eller ritar om menyraden
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", start); else start();
 })();

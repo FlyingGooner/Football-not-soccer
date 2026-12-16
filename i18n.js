@@ -230,5 +230,6 @@
   ], true);
   self.I18N = { LANGS, lang, chosen, guess, setLang, tr, add, start, ask, missing, setKey: (k, d) => { KEY = k; if (d in LANGS) def = d; document.documentElement.lang = lang(); }, known: (x) => map.has(x) || enVals.has(x), locale: () => (lang() === 'en' ? 'en-GB' : 'sv-SE') };
   document.documentElement.lang = lang();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
+  // 2026-12-16: apparna laddar skripten med defer (readyState 'interactive') – vänta ändå till DOMContentLoaded, då ordlistan (i18n-en.js) och appen har körts.
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

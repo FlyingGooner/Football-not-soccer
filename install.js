@@ -69,5 +69,5 @@
 
   addEventListener('beforeinstallprompt', (e) => { evt = e; show(); });   // Android: går att installera, inte redan installerad
   addEventListener('appinstalled', () => { evt = null; hide(); });
-  if (iosSafari || inApp) (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', show) : show());
+  if (iosSafari || inApp) (document.readyState !== 'complete' ? document.addEventListener('DOMContentLoaded', show) : show());
 })();

@@ -101,6 +101,6 @@ const fx = (() => {
     rows.forEach(([kf, tm], row) => anim(row, kf, { duration: tm.duration, easing: tm.easing, delay: tm.delay }));
   }
   const start = () => { const m = document.querySelector('main'); if (m) new MutationObserver(adopt).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
   return { off, slideIn, ghost, swap, stagger, flip, origin, loaded, anim, EMPH, ACC, STD };
 })();
