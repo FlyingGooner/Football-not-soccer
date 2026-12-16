@@ -24,9 +24,19 @@ function renderStatus(msg, isError) {
   const s = $('status'), base = view === 'settings' ? null : lastUpdated(), parts = [];
   const t = base && liveAt > base && currentMatches().some((m) => m.state === 'in') ? liveAt : base;   // live-hämtningen räknas (2026-12-09)
   s.className = isError ? 'error' : msg ? 'msg' : '';   // 2026-12-12: står bredvid appnamnet (en rad), hela texten som title
-  if (t) parts.push(`Uppdaterad ${new Date(t).toDateString() === new Date().toDateString() ? '' : fmtDate.format(t) + ' '}${fmtTime.format(t)}`);
+  // 2026-12-16: tiden för senaste hämtning står inte längre bredvid appnamnet (syntes knappt) utan längst ner i Inställningar.
+  // Bredvid namnet bara meddelanden (Hämtar ny data…, Offline, fel).
   if (msg) parts.push(msg);
   s.textContent = parts.join(' · '); s.title = s.textContent;
+  const lt = t || latestFetch(), u = $('foot-upd');
+  if (u) u.textContent = lt ? `Senast uppdaterad ${new Date(lt).toDateString() === new Date().toDateString() ? '' : fmtDate.format(lt) + ' '}${fmtTime.format(lt)}` : 'Inte uppdaterad än';
+}
+// Senaste lyckade hämtningen av något (ligor, lag, pågående match) – visas längst ner i Inställningar.
+function latestFetch() {
+  let t = liveAt || 0;
+  for (const e of Object.values(cache.leagues || {})) for (const v of Object.values((e && e.updatedAt) || {})) t = Math.max(t, v || 0);
+  for (const e of Object.values(cache.teams || {})) t = Math.max(t, (e && e.ts) || 0);
+  return t || null;
 }
 // ---------- Card order (as simple-nutrition): ↑ ↓ moves, ●/○ shows/hides ----------
 function arrange() {

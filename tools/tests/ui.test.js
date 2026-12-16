@@ -456,7 +456,8 @@ T.test('anrop: snabbt ligabyte hämtar bara sista ligan, samma URL högst en gå
 });
 T.test('Lag: all-schema (2 anrop), vänskapsmatcher bort, live var 20:e sekund', async () => {
   T.eq(CONFIG.livePollMs, 20000);
-  T.ok(/^Uppdaterad (\S.* )?\d{2}[:.]\d{2}/.test(T.$('#status').textContent), 'kort statusrad: ' + T.$('#status').textContent);
+  T.ok(!/Uppdaterad/.test(T.$('#status').textContent), 'tiden står inte bredvid namnet: ' + T.$('#status').textContent);   // 2026-12-16: flyttad till Inställningar
+  T.ok(/^Senast uppdaterad (\S.* )?\d{2}[:.]\d{2}/.test(T.$('#foot-upd').textContent), 'tiden längst ner i Inställningar: ' + T.$('#foot-upd').textContent);
   const urls = __calls.map((c) => c.url).filter((u) => u.includes('/teams/'));
   T.ok(urls.length > 0 && urls.every((u) => /soccer\/all\/teams\/\d+\/schedule/.test(u) || /soccer\/[a-z.]+\/teams\/\d+$/.test(u)), urls.join());
   T.ok(Object.values(cache.teams).every((t) => t.matches.every((m) => m.leagueId !== 'club.friendly' && m.id !== '1')), 'vänskapsmatch borttagen');
