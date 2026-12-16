@@ -11,7 +11,10 @@
   const chosen = () => read() in LANGS;
   let def = null;   // fast standardspråk; annars svenska (2026-11-15: svenska är standard överallt)
   const guess = () => def || 'sv';
-  const lang = () => (chosen() ? read() : guess());
+  // 2026-12-16 (snabbare): språket läses en gång (tr() anropas för varje text och läste localStorage varje gång).
+  // Nollställs av setLang och setKey; ett språkbyte laddar ändå om sidan.
+  let cur = null;
+  const lang = () => cur || (cur = chosen() ? read() : guess());
   const map = new Map();
   const pats = [], late = [];
   const missing = new Set();
@@ -31,7 +34,18 @@
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
     const core = m[2];
     let out = map.get(core);
-    if (out == null) {
+    if (out == null && memo.has(core)) out = memo.get(core);   // 2026-12-16: mönster och datumord prövas en gång per text
+    else if (out == null) {
+      out = viaPatterns(core);
+      if (memo.size > 3000) memo.clear();
+      memo.set(core, out);
+    }
+    return out == null ? s : m[1] + out + m[3];
+  }
+  const memo = new Map();
+  function viaPatterns(core) {
+    let out = null;
+    {
       for (const [re, rep] of pats.concat(late)) {   // appens mönster först, de gemensamma (late) sist
         const g = re.exec(core);
         if (g) { const r = typeof rep === 'function' ? rep(g, tr) : rep.replace(/\$(\d)/g, (_, i) => tr(g[i] ?? '')); if (r != null) { out = r; break; } }
@@ -45,7 +59,7 @@
       if (w !== core && !/\p{L}{3,}/u.test(rest)) out = w;   // bara datumord kvar → ok; annars hellre hela texten på svenska
       else if (SV.test(core)) missing.add(core);
     }
-    return out == null ? s : m[1] + out + m[3];
+    return out;
   }
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   const skip = (n) => {
@@ -87,6 +101,7 @@
     if (!(l in LANGS)) return;
     const was = lang();
     try { localStorage.setItem(KEY, l); } catch { /* blocked */ }
+    cur = null; memo.clear();
     if (reload && l !== was) location.reload(); else document.documentElement.lang = l;
   }
   // Liten fristående ruta för appar utan välkomstruta. onDone körs när ett språk är valt (direkt om det redan är valt).
@@ -109,6 +124,7 @@
   const add = (dict, patterns, isLate) => {
     for (const [k, v] of Object.entries(dict || {})) { map.set(k, v); enVals.add(v); }
     for (const p of patterns || []) (isLate ? late : pats).push(p);
+    memo.clear();
   };
 
   // Gemensamma texter: backup.js, lösenordsrutan och kortet Data (samma i alla appar).
@@ -228,7 +244,7 @@
     [/^Senaste backup: (.+)\. Spara en ny så att du inte tappar din data\.$/, 'Last backup: $1. Save a new one so you do not lose your data.'],
     [/^Senaste backup: (.+)$/, 'Last backup: $1'],
   ], true);
-  self.I18N = { LANGS, lang, chosen, guess, setLang, tr, add, start, ask, missing, setKey: (k, d) => { KEY = k; if (d in LANGS) def = d; document.documentElement.lang = lang(); }, known: (x) => map.has(x) || enVals.has(x), locale: () => (lang() === 'en' ? 'en-GB' : 'sv-SE') };
+  self.I18N = { LANGS, lang, chosen, guess, setLang, tr, add, start, ask, missing, setKey: (k, d) => { KEY = k; cur = null; memo.clear(); if (d in LANGS) def = d; document.documentElement.lang = lang(); }, known: (x) => map.has(x) || enVals.has(x), locale: () => (lang() === 'en' ? 'en-GB' : 'sv-SE') };
   document.documentElement.lang = lang();
   // 2026-12-16: apparna laddar skripten med defer (readyState 'interactive') – vänta ändå till DOMContentLoaded, då ordlistan (i18n-en.js) och appen har körts.
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
