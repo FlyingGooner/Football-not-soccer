@@ -32,6 +32,13 @@ function go(v, fetch = true, push = true) {
   if (!fetch || view === 'settings' || view === 'pick' || (view === 'fav' && !team) || (view === 'team' && !teams.follow.length)) { scheduleLive(); return; }
   refresh();   // fetches only what is no longer valid in the cache
 }
+// 2026-12-17: utfällt innehåll tonar in bara när användaren själv fäller ut (styles.css, d-in). I nästa bildruta, när den är
+// öppen: Chrome startar inte animeringen om klassen sätts medan innehållet är dolt.
+document.addEventListener('click', (ev) => {
+  const d = ev.target.closest && ev.target.closest('summary') && ev.target.closest('summary').parentElement;
+  if (!(d instanceof HTMLDetailsElement) || d.open) return;
+  requestAnimationFrame(() => { if (!d.open) return; d.classList.add('d-in'); setTimeout(() => d.classList.remove('d-in'), 420); });
+}, true);
 $('tabbar').addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-view]');
   if (!t) return;
