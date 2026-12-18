@@ -8,6 +8,7 @@ self.MY_APPS = [
   ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'],
   ['Task buddy', 'Stress-control', 'Stress-control.html'],
   ['Power buddy', 'Power-buddy', 'power-buddy.html'],
+  ['Airline buddy', 'Airline-simulator', 'airline-buddy.html'],
   ['Template', 'Template', 'template.html'],
 ];
 // Rader för appen own (repo-namnet). Returnerar ett DocumentFragment.
