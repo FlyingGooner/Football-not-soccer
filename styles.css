@@ -1048,3 +1048,8 @@ main > .view > .view-title { padding-inline: 8px; }   /* rubriken i linje med ap
 /* 2026-12-16: versionen tillbaka i toppraden – vid stor text ska den gå ner på egen rad, inte krympa appnamnet. */
 .topbar .brand-wrap { min-width: min-content; }
 .topbar .brand-wrap #status { contain: inline-size; flex: 1 1 0; }   /* statusen räknas inte i min-bredden: den kortas med … i stället för att skjuta ner versionen */
+/* 2026-12-18: dagraden ser kompakt ut (36 px) men tar emot tryck på 44 px (HIG) */
+.day-bar .dnav, .day-bar .dtitle { position: relative; }
+.day-bar .dnav::after, .day-bar .dtitle::after { content: ''; position: absolute; inset: -4px 0; }
+/* 2026-12-18: liga-rubriken i Matcher är 44 px hög att trycka på; negativa marginaler håller samma luft som förut */
+#match-list > .dleague > .dl-h.tap { box-sizing: border-box; min-height: 44px; margin-top: -6px; margin-bottom: -1px; }

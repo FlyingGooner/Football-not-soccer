@@ -78,3 +78,20 @@ main .m3-fwd, main .m3-back { animation-duration: 300ms; animation-delay: 70ms; 
 main .m3-expand { animation: m3-expand 340ms var(--m3-emph-dec) 60ms both; }   /* 2026-12-12: efter spökets 90 ms */
 @keyframes m3-expand { from { opacity: 0; scale: 1 .82; } 30% { opacity: 1; } to { opacity: 1; scale: 1 1; } }
 @media (prefers-reduced-motion: reduce) { main .m3-expand { animation: none !important; } }
+/* 2026-12-18: fade through enligt M3. Opaciteten tonas för sig (mjukt, 180 ms) och rörelsen för sig (emphasized decelerate, 300 ms),
+   båda efter att det gamla tonat bort (90 ms). Förut följde opaciteten rörelsekurvan: 0 → 52 % på en bildruta, 20 ms före
+   spökets slut, så gammalt och nytt syntes samtidigt (dubbelbild). */
+main .m3-fwd, main.m3-fwd { animation: m3-op 180ms cubic-bezier(.2, 0, .2, 1) 90ms both, m3-mv-fwd 300ms var(--m3-emph-dec) 90ms both; }
+main .m3-back, main.m3-back { animation: m3-op 180ms cubic-bezier(.2, 0, .2, 1) 90ms both, m3-mv-back 300ms var(--m3-emph-dec) 90ms both; }
+main .m3-through, main.m3-through { transform-origin: 50% 0; animation: m3-op 180ms cubic-bezier(.2, 0, .2, 1) 90ms both, m3-mv-grow 300ms var(--m3-emph-dec) 90ms both; }
+main .m3-pg-fwd { animation: m3-op 150ms cubic-bezier(.2, 0, .2, 1) 90ms both, m3-mv-pg-fwd 240ms var(--m3-emph-dec) 90ms both; }
+main .m3-pg-back { animation: m3-op 150ms cubic-bezier(.2, 0, .2, 1) 90ms both, m3-mv-pg-back 240ms var(--m3-emph-dec) 90ms both; }
+main .m3-expand { animation: m3-op 180ms cubic-bezier(.2, 0, .2, 1) 90ms both, m3-mv-expand 340ms var(--m3-emph-dec) 90ms both; }
+@keyframes m3-op { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m3-mv-expand { from { scale: 1 .82; } to { scale: 1 1; } }
+@keyframes m3-mv-fwd { from { translate: 24px 0; } to { translate: 0 0; } }
+@keyframes m3-mv-back { from { translate: -24px 0; } to { translate: 0 0; } }
+@keyframes m3-mv-grow { from { scale: .97; } to { scale: 1; } }
+@keyframes m3-mv-pg-fwd { from { translate: 16px 0; } to { translate: 0 0; } }
+@keyframes m3-mv-pg-back { from { translate: -16px 0; } to { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { main .m3-fwd, main .m3-back, main .m3-through, main .m3-pg-fwd, main .m3-pg-back, main.m3-fwd, main.m3-back, main.m3-through, main .m3-expand { animation: none !important; } }

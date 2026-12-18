@@ -130,12 +130,16 @@
   // 2026-12-12: utgående vy. Appen byter vyn på en gång, så den gamla försvann en bildruta innan den nya tonat in (tom skärm = blink).
   // Den gamla vyns delar ligger nu kvar som bilder där de var och tonar ut åt motsatt håll medan den nya kommer in.
   function viewOut(list, s, dir) {
-    if (!s || !s.boxes || exact()) return;
+    // 2026-12-18: tonar inget gammalt bort (inga spöken) väntar den nya vyn inte 90 ms – annars blinkar en tom skärm.
+    const now = () => main.querySelectorAll('.m3-fwd, .m3-back, .m3-through, .m3-expand, .m3-pg-fwd, .m3-pg-back').forEach((k) => { k.style.animationDelay = '0ms'; setTimeout(() => { k.style.animationDelay = ''; }, 500); });
+    if (!s || !s.boxes || exact()) return now();
     const olds = [];
     list.forEach((m) => m.removedNodes.forEach((n) => { if (n.nodeType === 1 && s.boxes.has(n) && m.target.isConnected) olds.push([n, s.boxes.get(n), m.target]); }));
     s.boxes.forEach((r, k) => { if (k.isConnected && k.parentElement === main && k.hidden && s.kids && s.kids.get(k) === false) olds.push([k.cloneNode(true), r, main, true]); });   // vyer som döljs (Football, Budget buddy)
     const dx = dir === 'm3-fwd' ? -24 : dir === 'm3-back' ? 24 : 0, thr = dir === 'm3-through';
-    olds.filter(([, r]) => r.width && r.height && r.bottom > 0 && r.top < innerHeight).slice(0, 12).forEach(([n, r, par, kept]) => {
+    const vis = olds.filter(([, r]) => r.width && r.height && r.bottom > 0 && r.top < innerHeight).slice(0, 12);
+    if (!vis.length) return now();
+    vis.forEach(([n, r, par, kept]) => {
       const g = n; g.hidden = false; g.classList.add('m3-ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
       // 2026-12-12: en kopia av en vy som bara döljs behåller sina id (en kort stund): appens regler som #lista .rad gäller då även
       // spöket, som annars tappade sin stil och såg trasigt ut medan det tonade bort. Originalet ligger före i dokumentet,

@@ -68,6 +68,7 @@ html:not([data-theme="chalk"]) body { background: var(--surface); color: var(--o
   padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 html:not([data-theme="chalk"]) body::before { content: none !important; }
 :where(h1, h2, h3, .view-title) { text-wrap: balance; }
+:where(p, li, dd, figcaption, .muted) { text-wrap: pretty; }   /* 2026-12-18: inga ensamma ord på sista raden */
 :where(.num, .stat-n, .big-n, time) { font-variant-numeric: tabular-nums; }
 :where(button, a, summary, input, select, textarea, [role=button], [tabindex]):focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 70%, var(--on-surface)); outline-offset: 2px; }
 ::selection { background: color-mix(in srgb, var(--primary) 30%, transparent); }
@@ -376,3 +377,6 @@ html:not([data-theme="chalk"]) .g-inst-steps { margin: 0 16px !important; border
   background: var(--g-fill-strong) !important; -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); color: var(--on-surface) !important; box-shadow: var(--g-shadow); }
 @keyframes g-inst-in { from { transform: translateY(-12px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .g-inst { animation: none !important; } }
+/* 2026-12-18: tryckytor minst 44 px (Apples HIG, WCAG 2.5.5) – länkarna i Alla mina appar var 24 px höga */
+.dl-app { row-gap: 0 !important; }
+.dl-app .link { display: inline-flex; align-items: center; min-height: 44px; }
