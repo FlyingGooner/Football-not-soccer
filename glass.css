@@ -170,6 +170,9 @@ html:not([data-theme="chalk"]) .set-group-wrap > summary::after { content: ''; f
 html:not([data-theme="chalk"]) .set-group-wrap[open] > summary::after { transform: rotate(135deg); }
 html:not([data-theme="chalk"]) .set-group-wrap > summary > :first-child { flex: none; white-space: nowrap; font-weight: 500; }
 html:not([data-theme="chalk"]) .set-group-wrap > summary .set-hint { flex: 1 1 auto; min-width: 0; text-align: right; color: var(--on-surface-variant); font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 2026-12-18: en lång sammanfattning får två rader i stället för "…" (informationen ska synas) */
+html:not([data-theme="chalk"]) .set-group-wrap > summary .set-hint { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; text-wrap: balance; }
+.set-hint .hint-seg { white-space: nowrap; }
 html:not([data-theme="chalk"]) .set-group-wrap > .card, html:not([data-theme="chalk"]) .set-group-wrap > section { border-radius: 0; margin: 0 !important; box-shadow: inset 0 .5px 0 var(--outline-variant); }
 
 /* ---------- Menyraden: flytande glaskapsel (som 2026-11-21) med glidande lins ---------- */
