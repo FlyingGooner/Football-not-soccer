@@ -385,3 +385,8 @@ html:not([data-theme="chalk"]) .g-inst-steps { margin: 0 16px !important; border
 /* 2026-12-18: tryckytor minst 44 px (Apples HIG, WCAG 2.5.5) – länkarna i Alla mina appar var 24 px höga */
 .dl-app { row-gap: 0 !important; }
 .dl-app .link { display: inline-flex; align-items: center; min-height: 44px; }
+/* 2026-12-18: chips och segment (32–36 px) tar emot tryck på 44 px utan att se större ut (HIG, WCAG 2.5.5) */
+:is(.chip, .seg, .filt) { position: relative; }
+:is(.chip, .seg)::after { content: ''; position: absolute; inset: -6px -2px; }
+/* 2026-12-18: samma för sammanfattningen på undersidornas rader (t.ex. Måltider: Frukost, Lunch, Mellanmål, Middag) */
+.set-hint { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; text-wrap: balance; }
