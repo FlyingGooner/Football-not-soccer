@@ -127,6 +127,7 @@ let peekFrom = 'matches';            // the tab peek was opened from; that tab s
 let peek = null;               // a team opened by tapping it (e.g. in Tabell), shown under Favorit until another tab
 let league = DEFAULT_LEAGUE;     // chosen league for Matcher and Tabell
 let layout = {};              // card order per view (Inställningar → Utseende)
+let dayFail = false;              // 2026-12-18: senaste hämtningen av Matcher misslyckades helt (felläge i stället för eviga skelett)
 let goals = Object.create(null); // fns.goals.v1: goals of played matches fetched via summary
 let view = 'matches';
 let liveTimer = null;

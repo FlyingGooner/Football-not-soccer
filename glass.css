@@ -123,6 +123,8 @@ html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn-text, .chip, .ico
 html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn.filled, .weigh-save) { transition: transform .15s var(--g-ease), filter .15s; }
 html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn.filled, .weigh-save):active { filter: brightness(.9); }
 html:not([data-theme="chalk"]) :is(.card[role="button"], button.card, .list-row, .case-row, .lag-open, .fn, .lm):active { transform: scale(.985); transition: transform .12s var(--g-ease); }
+/* 2026-12-18: släpper man fjädrar knappen tillbaka (förut hoppade den: övergången fanns bara medan fingret var nere) */
+html:not([data-theme="chalk"]) :is(.btn-text, .icon, .zone-tile, .prog-row, .card[role="button"], button.card, .case-row, .lag-open, .fn, .lm):not(:active) { transition: transform .38s var(--g-spring); }
 
 /* ---------- Segment (iOS segmented control): glidande vit platta på grå botten ---------- */
 html:not([data-theme="chalk"]) :is(.res-tog, .seg-group, .segmented) { display: inline-flex; padding: 2px; gap: 0; border: 0 !important; border-radius: 999px; background: var(--surface-container-high); overflow: visible; }

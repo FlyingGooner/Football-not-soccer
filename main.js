@@ -270,10 +270,12 @@ async function refreshDay() {
   const now = Date.now(), ids = pickerLeagues(layout);
   const all = await Promise.allSettled(ids.map((id) => { L(id).used = now; const j = leagueJob(id, now); return j ? j.then((apply) => { apply(); }) : null; }).filter(Boolean));
   trimCache(); saveCache();
+  dayFail = all.length > 0 && all.every((x) => x.status === 'rejected');
   if (view !== 'matches') { again = true; return; }
   render();
   const failed = all.filter((x) => x.status === 'rejected').length;
-  if (failed) renderStatus(!navigator.onLine ? 'Offline – visar sparad data' : failed === all.length ? 'Kunde inte hämta data – visar sparad data' : 'Viss data kunde inte hämtas', true);
+  const nothing = dayFail && ids.every((id) => !L(id).league);   // 2026-12-18: inget sparat att visa – säg inte "visar sparad data"
+  if (failed) renderStatus(nothing ? (navigator.onLine ? 'Kunde inte hämta data' : 'Offline') : !navigator.onLine ? 'Offline – visar sparad data' : failed === all.length ? 'Kunde inte hämta data – visar sparad data' : 'Viss data kunde inte hämtas', true);
   else renderStatus();
 }
 

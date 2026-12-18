@@ -199,6 +199,10 @@ function renderLeagueMatches() {
   })].filter(Boolean);
   const box = $('match-list'), done = (l) => fx.loaded(box, l, '.dleague, .dempty');   // 2026-12-12: korten tonar upp när datan kommit
   if (secs.length) { fill(box, secs); done(false); return; }
+  if (loading && dayFail) {   // 2026-12-18: inget sparat och hämtningen misslyckades – fel med Försök igen, inte skelett för evigt
+    fill(box, el('div', { class: 'dempty' }, el('p', { class: 'error', text: navigator.onLine ? 'Kunde inte hämta data. Kontrollera nätet och försök igen.' : 'Offline – ingen sparad data' }),
+      el('button', { type: 'button', class: 'btn tonal', text: 'Försök igen', on: { click: () => { dayFail = false; render(); refresh(); } } }))); done(true); return;
+  }
   if (loading) { fill(box, el('p', { class: 'sr-only', role: 'status', text: 'Laddar…' }), el('div', { 'aria-hidden': 'true' }, [0, 1].map(() => [el('div', { class: 'fx-skel h' }), el('div', { class: 'fx-skel' }), el('div', { class: 'fx-skel' })]))); done(true); return; }   // skelett som skimrar
   // 2026-12-16 (SPEC Tomt läge): tom dag → knapp till närmaste dag med match i de valda ligorna, framåt i första hand
   // (när matcherna drar igång igen), annars bakåt. Bara inom de dagar som pilarna når (DAY_MAX).
