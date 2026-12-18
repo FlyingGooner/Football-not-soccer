@@ -116,6 +116,8 @@ html:not([data-theme="chalk"]) .btn-danger { background: color-mix(in srgb, var(
 html:not([data-theme="chalk"]) .icon { background: var(--surface-container); color: var(--on-surface); border: 0; }
 html:not([data-theme="chalk"]) .icon.sm { background: transparent; }
 html:not([data-theme="chalk"]) .chip { border-radius: 999px; border: 0; background: var(--surface-container); color: var(--on-surface); font-weight: 500; }
+/* 2026-12-18: i kort syntes ovalda chips inte som knappar (samma grå som kortet) – nästa gråton, som Enligt plan/Fusk */
+html:not([data-theme="chalk"]) :is(.card, .set-body, .set-sec) .chip { background: var(--surface-container-high); }
 html:not([data-theme="chalk"]) .chip.on, html:not([data-theme="chalk"]) .chip[aria-pressed="true"] { background: var(--on-surface); color: var(--surface); }
 html:not([data-theme="chalk"]) :is(button, .tab, .chip, .card[data-act], summary):active { transition: transform .12s var(--g-ease); }
 html:not([data-theme="chalk"]) :is(.btn-filled, .primary, .btn-text, .chip, .icon, .zone-tile, .prog-row):active { transform: scale(.96); }
